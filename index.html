@@ -732,12 +732,23 @@
 
             <!-- Email / Quick Dispatch -->
             <form onsubmit="handleEmailSend(event)" class="space-y-3 pt-2 border-t border-cream-200">
-                <label class="block text-xs font-bold uppercase tracking-wider text-emerald-950">Open Email Client with Link</label>
+                <label class="block text-xs font-bold uppercase tracking-wider text-emerald-950">Send via Outlook</label>
+                <div class="grid grid-cols-1 gap-2">
+                    <button type="button" onclick="copyRichOutlookEmail()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-950 hover:bg-emerald-800 text-gold-300 text-xs sm:text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2 border border-gold-500/30">
+                        <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                        <span>Copy Email with Clickable Link (Paste in Outlook)</span>
+                    </button>
+                </div>
+                <div class="relative flex py-1 items-center">
+                    <div class="flex-grow border-t border-cream-200"></div>
+                    <span class="flex-shrink mx-2 text-[10px] uppercase tracking-wider text-stone-400">or launch draft directly</span>
+                    <div class="flex-grow border-t border-cream-200"></div>
+                </div>
                 <input type="email" id="recipient-email-input" required placeholder="recipient@example.com"
                     class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-800">
-                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-crimson-700 to-crimson-600 hover:from-crimson-600 hover:to-crimson-500 text-white text-sm font-semibold shadow-md transition flex items-center justify-center gap-2">
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-crimson-700 to-crimson-600 hover:from-crimson-600 hover:to-crimson-500 text-white text-xs sm:text-sm font-semibold shadow-md transition flex items-center justify-center gap-2">
                     <i data-lucide="mail" class="w-4 h-4"></i>
-                    <span>Compose Email with Envelope Link</span>
+                    <span>Open Outlook Draft (Press Enter after link)</span>
                 </button>
             </form>
 
@@ -1133,28 +1144,30 @@
         });
 
         function encodeGiftPayload() {
-            const payload = {
-                t: state.themeId,
-                r: state.recipient,
-                s: state.sender,
-                h: state.headline,
-                m: state.message,
-                f: state.font,
-                sf: state.senderFont,
-                a: state.customAccent,
-                sn: state.snowEnabled ? 1 : 0,
-                st: state.placedStickers.map(item => [item.emoji, Math.round(item.x), Math.round(item.y)]),
-                ga: state.giftAttached ? 1 : 0,
-                b: state.brandId,
-                cb: state.customBrandName,
-                am: getEffectiveAmount(),
-                gc: state.giftCode.trim(),
-                gp: state.giftPin.trim(),
-                ge: state.giftExpiry.trim(),
-                gu: state.giftRedeemUrl.trim(),
-                gn: state.giftNotes.trim()
-            };
-            const json = JSON.stringify(payload);
+            const brand = GIFT_BRANDS.find(b => b.id === state.brandId) || GIFT_BRANDS[0];
+            // Compact array format omitting defaults so the shareable URL stays short
+            const compact = [
+                state.themeId,
+                state.recipient,
+                state.sender,
+                state.headline,
+                state.message,
+                state.font,
+                state.senderFont,
+                state.customAccent || '',
+                state.snowEnabled ? 1 : 0,
+                state.placedStickers.map(item => [item.emoji, Math.round(item.x), Math.round(item.y)]),
+                state.giftAttached ? 1 : 0,
+                state.brandId,
+                state.brandId === 'custom' ? state.customBrandName : '',
+                getEffectiveAmount(),
+                state.giftCode.trim(),
+                state.giftPin.trim(),
+                state.giftExpiry.trim(),
+                state.giftRedeemUrl.trim() === (brand.defaultUrl || '') ? '' : state.giftRedeemUrl.trim(),
+                state.giftNotes.trim() === (brand.defaultNotes || '') ? '' : state.giftNotes.trim()
+            ];
+            const json = JSON.stringify(compact);
             const bytes = new TextEncoder().encode(json);
             let binary = '';
             bytes.forEach(b => binary += String.fromCharCode(b));
@@ -1169,7 +1182,34 @@
                 const bytes = new Uint8Array(binary.length);
                 for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
                 const json = new TextDecoder().decode(bytes);
-                return JSON.parse(json);
+                const parsed = JSON.parse(json);
+                // Support both new compact array format and legacy object format
+                if (Array.isArray(parsed)) {
+                    const brandId = parsed[11] || 'sodexo';
+                    const brand = GIFT_BRANDS.find(b => b.id === brandId) || GIFT_BRANDS[0];
+                    return {
+                        t: parsed[0],
+                        r: parsed[1],
+                        s: parsed[2],
+                        h: parsed[3],
+                        m: parsed[4],
+                        f: parsed[5],
+                        sf: parsed[6],
+                        a: parsed[7] || null,
+                        sn: parsed[8],
+                        st: parsed[9],
+                        ga: parsed[10],
+                        b: brandId,
+                        cb: parsed[12],
+                        am: parsed[13],
+                        gc: parsed[14],
+                        gp: parsed[15],
+                        ge: parsed[16],
+                        gu: parsed[17] !== '' ? parsed[17] : (brand.defaultUrl || ''),
+                        gn: parsed[18] !== '' ? parsed[18] : (brand.defaultNotes || '')
+                    };
+                }
+                return parsed;
             } catch (e) {
                 console.error('Failed to decode gift link payload:', e);
                 return null;
@@ -2040,6 +2080,45 @@
             showToast('Shareable envelope link copied to clipboard!');
         }
 
+        async function copyRichOutlookEmail() {
+            const shareUrl = document.getElementById('share-url-input').value;
+            const recipientName = (state.recipient || 'Friend').trim();
+            const senderName = (state.sender || 'Us').trim();
+
+            const htmlContent = `
+                <div style="font-family: 'Segoe UI', Arial, sans-serif; color: #1c1917; line-height: 1.6;">
+                    <p>Maligayang Pasko, <strong>${recipientName}</strong>!</p>
+                    <p>${senderName} sent you a sealed holiday greeting with a little festive surprise tucked inside.</p>
+                    <p style="margin: 20px 0;">
+                        <a href="${shareUrl}" style="display: inline-block; background-color: #991b1b; color: #ffffff; text-decoration: none; font-weight: bold; padding: 12px 24px; border-radius: 10px; border: 2px solid #d4a338;">
+                            🎁 Tap Here to Open Your Holiday Envelope
+                        </a>
+                    </p>
+                    <p style="font-size: 12px; color: #57534e;">
+                        Or click this direct link: <a href="${shareUrl}" style="color: #062c22; font-weight: 600;">Open Holiday Card &amp; Gift</a>
+                    </p>
+                    <p>Warmest holiday wishes,<br><strong>${senderName}</strong></p>
+                </div>
+            `;
+            const plainText = `Maligayang Pasko, ${recipientName}!\n\n${senderName} sent you a sealed holiday greeting with a little festive surprise tucked inside.\n\nOpen your holiday envelope here:\n${shareUrl}\n\nWarmest holiday wishes,\n${senderName}`;
+
+            try {
+                if (navigator.clipboard && window.ClipboardItem) {
+                    const htmlBlob = new Blob([htmlContent], { type: 'text/html' });
+                    const textBlob = new Blob([plainText], { type: 'text/plain' });
+                    await navigator.clipboard.write([
+                        new ClipboardItem({ 'text/html': htmlBlob, 'text/plain': textBlob })
+                    ]);
+                    showToast('Copied formatted email! Open Outlook and press Ctrl+V.');
+                    return;
+                }
+            } catch (err) {
+                console.warn('Rich clipboard fallback:', err);
+            }
+            copyTextToClipboard(plainText);
+            showToast('Copied email text! Paste in Outlook and press Enter after the link.');
+        }
+
         function handleEmailSend(e) {
             e.preventDefault();
             const email = document.getElementById('recipient-email-input').value;
@@ -2047,10 +2126,10 @@
             const recipientName = (state.recipient || 'Friend').trim();
             const senderName = (state.sender || 'Us').trim();
             const subject = encodeURIComponent(`🎄 Special Holiday Delivery for ${recipientName} from ${senderName}`);
-            const body = encodeURIComponent(`Maligayang Pasko, ${recipientName}!\n\n${senderName} sent you a sealed holiday greeting with a little festive surprise tucked inside.\n\nTap the link below to break the wax seal and open your holiday envelope:\n${shareUrl}\n\nWarmest holiday wishes,\n${senderName}`);
+            const body = encodeURIComponent(`Maligayang Pasko, ${recipientName}!\n\n${senderName} sent you a sealed holiday greeting with a little festive surprise tucked inside.\n\nTap the link below to break the wax seal and open your holiday envelope:\n${shareUrl} \n\nWarmest holiday wishes,\n${senderName}`);
             window.open(`mailto:${email}?subject=${subject}&body=${body}`, '_blank');
             closeShareModal();
-            showToast(`Opened email draft for ${email}!`);
+            showToast(`Opened Outlook draft! Tip: Click at the end of the link & press Spacebar to make it clickable.`);
         }
 
         function copyTextToClipboard(text) {
