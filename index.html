@@ -191,6 +191,11 @@
 
             <!-- Action Controls -->
             <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="openBulkModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-cream-50 border border-gold-500/40 text-xs sm:text-sm font-medium transition shadow-sm">
+                    <i data-lucide="users" class="w-4 h-4 text-gold-300"></i>
+                    <span class="hidden md:inline">Bulk Batch (Excel / CSV)</span>
+                    <span class="md:hidden">Batch</span>
+                </button>
                 <button id="btn-recipient-preview" onclick="openRecipientExperience()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-gold-300 border border-gold-500/40 text-xs sm:text-sm font-medium transition shadow-sm">
                     <i data-lucide="mail-open" class="w-4 h-4"></i>
                     <span>Preview Envelope</span>
@@ -385,13 +390,20 @@
 
                         <!-- Simulated Gift Code & Regenerate -->
                         <div class="p-3.5 rounded-xl bg-cream-100 border border-cream-200 space-y-2">
-                            <div class="flex items-center justify-between">
+                            <div class="flex flex-wrap items-center justify-between gap-1.5">
                                 <span class="text-xs font-bold uppercase tracking-wider text-emerald-950">Voucher Issuance Mode</span>
-                                <button type="button" onclick="prepareNextBatchRecipient()" title="Keep card design & amount, clear recipient & voucher code for next person"
-                                    class="inline-flex items-center gap-1 text-[11px] font-semibold text-crimson-700 hover:text-crimson-600 bg-crimson-50 px-2.5 py-1 rounded-lg border border-crimson-200 transition">
-                                    <i data-lucide="user-plus" class="w-3 h-3"></i>
-                                    <span>Next Recipient</span>
-                                </button>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="openBulkModal()" title="Paste a full Excel or CSV list of staff names and Sodexo+ codes"
+                                        class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-950 hover:bg-emerald-900 hover:text-gold-300 bg-gold-300/40 px-2.5 py-1 rounded-lg border border-gold-500/40 transition">
+                                        <i data-lucide="file-spreadsheet" class="w-3 h-3"></i>
+                                        <span>Bulk Batch (Excel / CSV)</span>
+                                    </button>
+                                    <button type="button" onclick="prepareNextBatchRecipient()" title="Keep card design & amount, clear recipient & voucher code for next person"
+                                        class="inline-flex items-center gap-1 text-[11px] font-semibold text-crimson-700 hover:text-crimson-600 bg-crimson-50 px-2.5 py-1 rounded-lg border border-crimson-200 transition">
+                                        <i data-lucide="user-plus" class="w-3 h-3"></i>
+                                        <span>Next Recipient</span>
+                                    </button>
+                                </div>
                             </div>
 
                             <!-- Mode Switcher: Manual Issued Code vs Demo Generator -->
@@ -763,6 +775,112 @@
         </div>
     </div>
 
+    <!-- MODAL 3: BULK BATCH GENERATOR (EXCEL / CSV) -->
+    <div id="bulk-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-4xl w-full p-5 sm:p-7 shadow-2xl border border-cream-200 my-auto max-h-[92vh] flex flex-col">
+            <!-- Modal Header -->
+            <div class="flex items-start justify-between gap-4 pb-4 border-b border-cream-200 shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-950 text-gold-300 flex items-center justify-center shrink-0">
+                        <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-serif text-xl sm:text-2xl font-bold text-emerald-950">Bulk Batch Generator (Excel / CSV)</h3>
+                        <p class="text-xs text-stone-500">Uses your active card theme, message, signature, and <span id="bulk-template-summary" class="font-semibold text-emerald-900">Sodexo+ / Pluxee (₱1,000)</span> template for every recipient.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeBulkModal()" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Scrollable Modal Body -->
+            <div class="flex-1 overflow-y-auto py-4 space-y-5 pr-1">
+                <!-- Local File Warning if opened from Downloads -->
+                <div id="bulk-local-file-warning" class="hidden p-3 rounded-xl bg-crimson-50 border border-crimson-200 text-crimson-900 text-xs flex items-start gap-2">
+                    <i data-lucide="globe" class="w-4 h-4 text-crimson-600 shrink-0 mt-0.5"></i>
+                    <div>
+                        <p class="font-bold">Open from your live GitHub Pages site first!</p>
+                        <p class="text-[11px] text-crimson-800 mt-0.5">You are currently running from <code class="font-mono">file:///</code>. Open <code class="font-mono">https://clinkit-star.github.io/ClinkIT-Star/</code> so generated batch links work for your staff.</p>
+                    </div>
+                </div>
+
+                <!-- Paste Input Section -->
+                <div class="space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label for="bulk-input-textarea" class="text-xs font-bold uppercase tracking-wider text-emerald-950">
+                            Paste Rows from Excel or CSV
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="loadSampleBulkList()" class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-900 hover:text-emerald-700 bg-cream-100 hover:bg-cream-200 px-3 py-1 rounded-lg border border-stone-200 transition">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-gold-600"></i>
+                                <span>Load Sample List</span>
+                            </button>
+                            <button type="button" onclick="clearBulkList()" class="text-xs text-stone-500 hover:text-crimson-600 underline">
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-stone-500">
+                        Columns: <code class="bg-cream-100 px-1.5 py-0.5 rounded font-mono text-stone-700">Recipient Name, Email, Voucher Code, CVV/PIN, Amount (Optional)</code> — copy cells straight from Excel or separate with commas.
+                    </p>
+                    <textarea id="bulk-input-textarea" rows="5"
+                        placeholder="Juan Dela Cruz, juan.delacruz@company.com, 0001928374, 4821&#10;Maria Santos, maria.santos@company.com, 0005647382, 9104, 1500&#10;Mark Reyes, mark.reyes@company.com, 0008372615, 3319"
+                        class="w-full p-3.5 rounded-2xl border border-stone-300 bg-cream-50/60 font-mono text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-800 resize-y"></textarea>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                        <span id="bulk-parsed-hint" class="text-xs text-stone-500">Ready to parse Excel or CSV rows</span>
+                        <button type="button" onclick="generateBulkBatchLinks()" class="px-5 py-2.5 rounded-xl bg-emerald-950 hover:bg-emerald-800 text-gold-300 text-xs sm:text-sm font-bold shadow-md transition flex items-center gap-2 border border-gold-500/30">
+                            <i data-lucide="wand-2" class="w-4 h-4"></i>
+                            <span>Generate All Gift Links</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Generated Batch Results Table -->
+                <div id="bulk-results-section" class="hidden space-y-3 pt-3 border-t border-cream-200">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-600"></span>
+                            <h4 class="text-sm font-bold text-emerald-950">Generated Recipient Links (<span id="bulk-result-count">0</span>)</h4>
+                        </div>
+                        <span class="text-[11px] text-stone-500">Click <strong>Copy Outlook Email</strong> then paste (<kbd class="px-1.5 py-0.5 bg-stone-100 border rounded text-[10px]">Ctrl+V</kbd>) into Outlook</span>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-2xl border border-cream-200 shadow-sm">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-emerald-950 text-gold-300 uppercase tracking-wider text-[10px]">
+                                    <th class="py-2.5 px-3 font-bold">#</th>
+                                    <th class="py-2.5 px-3 font-bold">Recipient &amp; Email</th>
+                                    <th class="py-2.5 px-3 font-bold">Voucher &amp; Value</th>
+                                    <th class="py-2.5 px-3 font-bold text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bulk-results-tbody" class="divide-y divide-cream-200 bg-white">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="pt-4 border-t border-cream-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <p class="text-[11px] text-stone-500">
+                    Sending to 20+ staff? Export the CSV below and use <strong>Word + Outlook Mail Merge</strong>.
+                </p>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="btn-download-bulk-csv" onclick="downloadBulkCsv()" disabled
+                        class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-crimson-700 to-crimson-600 hover:from-crimson-600 hover:to-crimson-500 disabled:opacity-40 disabled:pointer-events-none text-white text-xs font-bold shadow-md transition flex items-center gap-2">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Download CSV for Outlook Mail Merge</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Hidden HTML5 Canvas for High-Res Card PNG Export -->
     <canvas id="export-canvas" width="1080" height="1200" class="hidden"></canvas>
 
@@ -880,6 +998,94 @@
                 badgeBg: 'rgba(229, 190, 99, 0.15)',
                 canvasBg1: '#1c1917',
                 canvasBg2: '#292524'
+            },
+            {
+                id: 'poinsettia-velvet',
+                name: 'Poinsettia Velvet',
+                bg: 'linear-gradient(145deg, #4c0519 0%, #9f1239 52%, #881337 100%)',
+                border: '#fde68a',
+                text: '#fff1f2',
+                accent: '#fde68a',
+                badgeBg: 'rgba(253, 230, 138, 0.16)',
+                canvasBg1: '#4c0519',
+                canvasBg2: '#9f1239'
+            },
+            {
+                id: 'sugarplum-night',
+                name: 'Sugarplum Night',
+                bg: 'linear-gradient(145deg, #2e1065 0%, #581c87 55%, #3b0764 100%)',
+                border: '#f5d0fe',
+                text: '#faf5ff',
+                accent: '#f5d0fe',
+                badgeBg: 'rgba(245, 208, 254, 0.16)',
+                canvasBg1: '#2e1065',
+                canvasBg2: '#581c87'
+            },
+            {
+                id: 'frosted-sage',
+                name: 'Frosted Sage',
+                bg: 'linear-gradient(145deg, #134e4a 0%, #0f766e 55%, #115e59 100%)',
+                border: '#ccfbf1',
+                text: '#f0fdfa',
+                accent: '#99f6e4',
+                badgeBg: 'rgba(153, 246, 228, 0.16)',
+                canvasBg1: '#134e4a',
+                canvasBg2: '#0f766e'
+            },
+            {
+                id: 'gingerbread-spice',
+                name: 'Gingerbread',
+                bg: 'linear-gradient(145deg, #431407 0%, #7c2d12 55%, #5c1d0c 100%)',
+                border: '#fed7aa',
+                text: '#fff7ed',
+                accent: '#fdba74',
+                badgeBg: 'rgba(253, 186, 116, 0.16)',
+                canvasBg1: '#431407',
+                canvasBg2: '#7c2d12'
+            },
+            {
+                id: 'aurora-borealis',
+                name: 'Northern Lights',
+                bg: 'linear-gradient(145deg, #042f2e 0%, #065f46 48%, #1e1b4b 100%)',
+                border: '#6ee7b7',
+                text: '#ecfdf5',
+                accent: '#6ee7b7',
+                badgeBg: 'rgba(110, 231, 183, 0.16)',
+                canvasBg1: '#042f2e',
+                canvasBg2: '#1e1b4b'
+            },
+            {
+                id: 'peppermint-cream',
+                name: 'Peppermint Frost',
+                bg: 'linear-gradient(145deg, #fff1f2 0%, #ffe4e6 55%, #fecdd3 100%)',
+                border: '#be123c',
+                text: '#881337',
+                accent: '#be123c',
+                badgeBg: 'rgba(190, 18, 60, 0.10)',
+                canvasBg1: '#fff1f2',
+                canvasBg2: '#fecdd3'
+            },
+            {
+                id: 'capiz-lantern',
+                name: 'Capiz Pearl',
+                bg: 'linear-gradient(145deg, #fffbeb 0%, #fef3c7 55%, #fde68a 100%)',
+                border: '#b45309',
+                text: '#78350f',
+                accent: '#b45309',
+                badgeBg: 'rgba(180, 83, 9, 0.12)',
+                canvasBg1: '#fffbeb',
+                canvasBg2: '#fde68a'
+            },
+            {
+                id: 'pine-garland',
+                name: 'Garland & Berry',
+                bg: 'linear-gradient(145deg, #14532d 0%, #166534 52%, #7f1d1d 100%)',
+                border: '#fde047',
+                text: '#fefce8',
+                accent: '#fde047',
+                badgeBg: 'rgba(253, 224, 71, 0.16)',
+                canvasBg1: '#14532d',
+                canvasBg2: '#7f1d1d'
             }
         ];
 
@@ -887,6 +1093,8 @@
             { name: 'Champagne Gold', hex: '#f3d999' },
             { name: 'Warm Tangerine', hex: '#fdba74' },
             { name: 'Crimson Berry', hex: '#fca5a5' },
+            { name: 'Sugarplum Rose', hex: '#f5d0fe' },
+            { name: 'Mint Aurora', hex: '#6ee7b7' },
             { name: 'Ice Blue', hex: '#bae6fd' },
             { name: 'Antique Brass', hex: '#b58420' },
             { name: 'Pure Snow', hex: '#ffffff' }
@@ -1143,12 +1351,18 @@
             }
         });
 
-        function encodeGiftPayload() {
-            const brand = GIFT_BRANDS.find(b => b.id === state.brandId) || GIFT_BRANDS[0];
+        function encodeGiftPayload(overrides = {}) {
+            const brandId = overrides.brandId || state.brandId;
+            const brand = GIFT_BRANDS.find(b => b.id === brandId) || GIFT_BRANDS[0];
+            const recipientVal = overrides.recipient !== undefined ? overrides.recipient : state.recipient;
+            const amountVal = overrides.amount !== undefined ? overrides.amount : getEffectiveAmount();
+            const codeVal = overrides.giftCode !== undefined ? overrides.giftCode : state.giftCode;
+            const pinVal = overrides.giftPin !== undefined ? overrides.giftPin : state.giftPin;
+
             // Compact array format omitting defaults so the shareable URL stays short
             const compact = [
                 state.themeId,
-                state.recipient,
+                recipientVal,
                 state.sender,
                 state.headline,
                 state.message,
@@ -1158,11 +1372,11 @@
                 state.snowEnabled ? 1 : 0,
                 state.placedStickers.map(item => [item.emoji, Math.round(item.x), Math.round(item.y)]),
                 state.giftAttached ? 1 : 0,
-                state.brandId,
-                state.brandId === 'custom' ? state.customBrandName : '',
-                getEffectiveAmount(),
-                state.giftCode.trim(),
-                state.giftPin.trim(),
+                brandId,
+                brandId === 'custom' ? state.customBrandName : '',
+                amountVal,
+                String(codeVal || '').trim(),
+                String(pinVal || '').trim(),
                 state.giftExpiry.trim(),
                 state.giftRedeemUrl.trim() === (brand.defaultUrl || '') ? '' : state.giftRedeemUrl.trim(),
                 state.giftNotes.trim() === (brand.defaultNotes || '') ? '' : state.giftNotes.trim()
@@ -1262,8 +1476,8 @@
             return true;
         }
 
-        function buildRecipientShareUrl() {
-            const encoded = encodeGiftPayload();
+        function buildRecipientShareUrl(overrides = {}) {
+            const encoded = encodeGiftPayload(overrides);
             const baseUrl = window.location.href.split('#')[0].split('?')[0];
             return `${baseUrl}#gift=${encoded}`;
         }
@@ -1839,233 +2053,232 @@
 
             envelope.classList.add('envelope-open');
 
-            // Trigger celebratory confetti burst
             if (typeof confetti === 'function') {
                 confetti({
-                    particleCount: 70,
-                    spread: 65,
-                    origin: { y: 0.55 },
-                    colors: ['#d4a338', '#b91c1c', '#0b3d30', '#ffffff']
+                    particleCount: 80,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#d4a338', '#f3d999', '#b91c1c', '#10b981', '#ffffff']
                 });
             }
 
-            // Transition to unfolded card view after flap opens
             setTimeout(() => {
                 document.getElementById('envelope-stage').classList.add('hidden');
-                const unfoldedStage = document.getElementById('unfolded-stage');
-                unfoldedStage.classList.remove('hidden');
-
-                // Clone the live card cleanly for recipient view
-                const liveCard = document.getElementById('live-card');
-                const clonedCard = liveCard.cloneNode(true);
-                clonedCard.id = 'recipient-cloned-card';
-                // Remove click-to-delete pointer events on stickers in recipient mode
-                clonedCard.querySelectorAll('button').forEach(btn => {
-                    btn.onclick = null;
-                    btn.classList.remove('cursor-pointer', 'hover:scale-125');
-                });
-
-                const cardMount = document.getElementById('recipient-card-mount');
-                cardMount.innerHTML = '';
-                cardMount.appendChild(clonedCard);
-
-                // Render interactive claimable E-Gift Card if attached
-                renderRecipientGiftCard();
-            }, 950);
+                mountRecipientCardAndGift();
+                document.getElementById('unfolded-stage').classList.remove('hidden');
+                lucide.createIcons();
+            }, 850);
         }
 
-        function renderRecipientGiftCard() {
+        function mountRecipientCardAndGift() {
+            const cardMount = document.getElementById('recipient-card-mount');
             const giftMount = document.getElementById('recipient-gift-mount');
+
+            // Clone live card without interactive sticker removal handlers
+            const liveCard = document.getElementById('live-card').cloneNode(true);
+            liveCard.removeAttribute('id');
+            liveCard.querySelectorAll('button').forEach(btn => {
+                btn.removeAttribute('onclick');
+                btn.classList.remove('cursor-pointer', 'hover:scale-125');
+            });
+            cardMount.innerHTML = '';
+            cardMount.appendChild(liveCard);
+
             if (!state.giftAttached) {
                 giftMount.innerHTML = '';
                 return;
             }
 
             const brand = getEffectiveBrand();
-            const amount = getEffectiveAmount();
-            const formattedPeso = formatPeso(amount);
-            const rawCode = (state.giftCode || '').trim() || 'PENDING-ISSUANCE';
+            const amount = formatPeso(getEffectiveAmount());
+            const rawCode = (state.giftCode || '').trim() || 'PENDING-CODE';
             const rawPin = (state.giftPin || '').trim();
-            const rawExpiry = (state.giftExpiry || '').trim();
-            const rawUrl = (state.giftRedeemUrl || '').trim();
-            const rawNotes = (state.giftNotes || '').trim();
+            const expiry = (state.giftExpiry || '').trim();
+            const redeemUrl = (state.giftRedeemUrl || '').trim();
+            const notes = (state.giftNotes || '').trim();
 
             giftMount.innerHTML = `
-                <div class="rounded-2xl p-5 sm:p-6 text-white shadow-2xl bg-gradient-to-br ${brand.gradient} border-2 border-gold-400/60 relative overflow-hidden space-y-4">
-                    <div class="gift-card-shine absolute inset-0 pointer-events-none"></div>
-                    <div class="relative z-10 flex items-center justify-between gap-4">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-3xl border border-white/25 shrink-0">
+                <div class="rounded-3xl p-6 text-white shadow-2xl bg-gradient-to-br ${brand.gradient} border-2 border-gold-400/50 space-y-4">
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-2xl border border-white/25">
                                 ${brand.icon}
                             </div>
                             <div>
-                                <span class="text-[11px] uppercase tracking-widest text-gold-300 font-bold block">Pamasko E-Gift For You</span>
-                                <h4 class="text-xl font-bold">${brand.displayName}</h4>
-                                <p class="text-[11px] text-white/75">${brand.tagline}</p>
+                                <span class="text-[10px] uppercase tracking-[0.2em] text-gold-300 font-bold block">Holiday E-Gift Enclosed</span>
+                                <h3 class="text-xl font-bold text-white">${brand.displayName}</h3>
+                                <p class="text-xs text-white/80">${brand.tagline}</p>
                             </div>
                         </div>
                         <div class="text-right shrink-0">
-                            <span class="text-3xl font-extrabold text-gold-300">${formattedPeso}</span>
-                            ${rawExpiry ? `<span class="block text-[10px] text-white/75 mt-0.5">Valid until ${rawExpiry}</span>` : ''}
+                            <span class="text-[10px] uppercase tracking-wider text-white/75 block">Gift Value</span>
+                            <span class="text-3xl font-extrabold text-gold-300">${amount}</span>
                         </div>
                     </div>
 
-                    <div class="relative z-10 pt-4 border-t border-white/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="space-y-1">
-                            <span class="text-[10px] uppercase tracking-widest text-white/75 block">Gift / Activation Code</span>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <p id="recipient-voucher-code" class="font-mono text-base sm:text-lg font-bold text-gold-200 tracking-wider">
-                                    ${state.codeClaimedInRecipient ? rawCode : '••••••' + (rawCode.length > 4 ? rawCode.slice(-4) : '') + ' (Tap to Claim)'}
-                                </p>
-                                ${state.codeClaimedInRecipient && rawPin ? `
-                                    <button type="button" onclick="copyVoucherPin()" title="Copy CVV / PIN"
-                                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/35 hover:bg-black/50 border border-white/20 font-mono text-xs text-white transition">
-                                        <span>CVV/PIN: <strong>${rawPin}</strong></span>
-                                        <i data-lucide="copy" class="w-3 h-3 text-gold-300"></i>
-                                    </button>
-                                ` : ''}
-                            </div>
-                        </div>
-                        <button type="button" onclick="claimRecipientGiftCard()"
-                            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-400 to-gold-500 hover:from-gold-300 hover:to-gold-400 text-emerald-950 font-bold text-xs sm:text-sm shadow-lg transition flex items-center justify-center gap-2 shrink-0">
+                    <div id="recipient-voucher-reveal-area" class="pt-4 border-t border-white/20">
+                        <button type="button" onclick="claimRecipientGift()"
+                            class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-gold-400 to-gold-500 hover:from-gold-300 hover:to-gold-400 text-emerald-950 font-extrabold text-sm shadow-lg transition flex items-center justify-center gap-2">
                             <i data-lucide="gift" class="w-4 h-4"></i>
-                            <span>${state.codeClaimedInRecipient ? 'Copy Gift Code' : 'Reveal & Claim Gift'}</span>
+                            <span>Tap to Reveal &amp; Claim Your ${amount} Gift</span>
                         </button>
                     </div>
 
-                    ${state.codeClaimedInRecipient ? `
-                        <div class="relative z-10 pt-3 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                            <p class="text-white/85 leading-relaxed flex-1">
-                                <span class="text-gold-300 font-semibold">How to redeem:</span> ${rawNotes || 'Present this code at any participating merchant.'}
-                            </p>
-                            <div class="flex items-center gap-2 shrink-0">
-                                ${rawUrl ? `
-                                    <a href="${rawUrl}" target="_blank" rel="noopener noreferrer"
-                                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-semibold transition">
-                                        <span>Redeem Online</span>
-                                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                                    </a>
-                                ` : ''}
-                                <button type="button" onclick="downloadVoucherReceipt()"
-                                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-black/30 hover:bg-black/45 border border-white/20 text-gold-200 font-semibold transition">
-                                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                                    <span>Save Voucher</span>
+                    <div id="recipient-voucher-details" class="hidden pt-4 border-t border-white/20 space-y-3">
+                        <div class="bg-black/30 rounded-2xl p-4 border border-white/15 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <span class="text-[10px] uppercase tracking-widest text-white/70 block">Voucher / Activation Code</span>
+                                    <code class="font-mono text-lg sm:text-xl font-extrabold tracking-wider text-gold-300 select-all">${rawCode}</code>
+                                </div>
+                                <button type="button" onclick="copyTextToClipboard('${rawCode.replace(/'/g, "\\'")}'); showToast('Voucher code copied!');"
+                                    class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold border border-white/25 transition flex items-center gap-1.5">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    <span>Copy Code</span>
                                 </button>
                             </div>
+
+                            ${rawPin ? `
+                            <div class="flex items-center justify-between pt-2 border-t border-white/10">
+                                <div>
+                                    <span class="text-[10px] uppercase tracking-widest text-white/70 block">CVV / Security PIN</span>
+                                    <code class="font-mono text-sm font-bold text-white select-all">${rawPin}</code>
+                                </div>
+                                <button type="button" onclick="copyTextToClipboard('${rawPin.replace(/'/g, "\\'")}'); showToast('PIN copied!');"
+                                    class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold transition">
+                                    Copy PIN
+                                </button>
+                            </div>` : ''}
+
+                            ${expiry ? `<p class="text-[11px] text-gold-200/90 pt-1">Valid Until: <strong>${expiry}</strong></p>` : ''}
                         </div>
-                    ` : ''}
+
+                        ${notes ? `<p class="text-xs text-white/85 leading-relaxed bg-white/10 rounded-xl p-3">${notes}</p>` : ''}
+
+                        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                            ${redeemUrl ? `
+                            <a href="${redeemUrl}" target="_blank" rel="noopener noreferrer"
+                                class="flex-1 py-2.5 px-4 rounded-xl bg-gold-400 hover:bg-gold-300 text-emerald-950 font-bold text-xs text-center shadow transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                <span>Redeem Online</span>
+                            </a>` : ''}
+                            <button type="button" onclick="downloadVoucherReceipt()"
+                                class="flex-1 py-2.5 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/25 transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                <span>Save Voucher Receipt</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             `;
+        }
+
+        function claimRecipientGift() {
+            state.codeClaimedInRecipient = true;
+            const revealArea = document.getElementById('recipient-voucher-reveal-area');
+            const detailsArea = document.getElementById('recipient-voucher-details');
+            if (revealArea) revealArea.classList.add('hidden');
+            if (detailsArea) detailsArea.classList.remove('hidden');
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 60,
+                    spread: 60,
+                    origin: { y: 0.7 }
+                });
+            }
             lucide.createIcons();
         }
 
-        function claimRecipientGiftCard() {
-            const rawCode = (state.giftCode || '').trim() || 'PENDING-ISSUANCE';
-            if (!state.codeClaimedInRecipient) {
-                state.codeClaimedInRecipient = true;
-                if (typeof confetti === 'function') {
-                    confetti({
-                        particleCount: 90,
-                        spread: 80,
-                        origin: { y: 0.7 }
-                    });
-                }
-                renderRecipientGiftCard();
-            }
-            copyTextToClipboard(rawCode);
-            showToast(`Gift code ${rawCode} copied to clipboard!`);
-        }
-
-        function copyVoucherPin() {
-            const rawPin = (state.giftPin || '').trim();
-            if (!rawPin) return;
-            copyTextToClipboard(rawPin);
-            showToast(`CVV / PIN ${rawPin} copied!`);
-        }
-
         function downloadVoucherReceipt() {
-            const canvas = document.getElementById('export-canvas');
-            const ctx = canvas.getContext('2d');
             const brand = getEffectiveBrand();
             const amount = formatPeso(getEffectiveAmount());
-            const rawCode = (state.giftCode || '').trim() || 'PENDING';
+            const rawCode = (state.giftCode || '').trim() || 'PENDING-CODE';
             const rawPin = (state.giftPin || '').trim();
-            const rawExpiry = (state.giftExpiry || '').trim();
+            const expiry = (state.giftExpiry || '').trim();
 
-            ctx.fillStyle = '#062c22';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            const receiptCanvas = document.createElement('canvas');
+            receiptCanvas.width = 900;
+            receiptCanvas.height = 540;
+            const ctx = receiptCanvas.getContext('2d');
+
+            const grad = ctx.createLinearGradient(0, 0, 900, 540);
+            grad.addColorStop(0, '#062c22');
+            grad.addColorStop(1, '#115342');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 900, 540);
 
             ctx.strokeStyle = '#d4a338';
-            ctx.lineWidth = 10;
-            ctx.strokeRect(48, 48, canvas.width - 96, canvas.height - 96);
+            ctx.lineWidth = 6;
+            ctx.strokeRect(24, 24, 852, 492);
 
             ctx.fillStyle = '#f3d999';
-            ctx.font = 'bold 28px Inter, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('NOËL & CO. DIGITAL E-GIFT VOUCHER', canvas.width / 2, 160);
+            ctx.font = 'bold 20px Inter, sans-serif';
+            ctx.fillText('HOLIDAY E-GIFT VOUCHER RECEIPT', 56, 76);
 
             ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 54px Inter, sans-serif';
-            ctx.fillText(brand.displayName, canvas.width / 2, 270);
+            ctx.font = 'bold 42px Inter, sans-serif';
+            ctx.fillText(`${brand.displayName} — ${amount}`, 56, 135);
 
-            ctx.fillStyle = '#f3d999';
-            ctx.font = '800 96px Inter, sans-serif';
-            ctx.fillText(amount, canvas.width / 2, 400);
+            ctx.fillStyle = '#e5be63';
+            ctx.font = '600 22px Inter, sans-serif';
+            ctx.fillText(`For: ${state.recipient || 'Valued Recipient'}`, 56, 185);
+            ctx.fillText(`From: ${state.sender || 'Warmest Wishes'}`, 56, 220);
 
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
-            ctx.fillRect(140, 470, canvas.width - 280, 220);
+            ctx.fillStyle = 'rgba(0,0,0,0.35)';
+            ctx.fillRect(56, 255, 788, 150);
             ctx.strokeStyle = '#f3d999';
-            ctx.lineWidth = 3;
-            ctx.strokeRect(140, 470, canvas.width - 280, 220);
+            ctx.lineWidth = 2;
+            ctx.strokeRect(56, 255, 788, 150);
 
-            ctx.fillStyle = '#cbd5e1';
-            ctx.font = 'bold 24px Inter, sans-serif';
-            ctx.fillText('GIFT / ACTIVATION CODE', canvas.width / 2, 530);
+            ctx.fillStyle = '#f3d999';
+            ctx.font = 'bold 16px Inter, sans-serif';
+            ctx.fillText('VOUCHER / ACTIVATION CODE', 82, 292);
 
             ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 52px monospace';
-            ctx.fillText(rawCode, canvas.width / 2, 605);
+            ctx.font = 'bold 36px monospace';
+            ctx.fillText(rawCode, 82, 340);
 
             if (rawPin) {
-                ctx.fillStyle = '#f3d999';
-                ctx.font = 'bold 30px monospace';
-                ctx.fillText(`CVV / PIN: ${rawPin}`, canvas.width / 2, 660);
+                ctx.font = 'bold 20px monospace';
+                ctx.fillStyle = '#fde68a';
+                ctx.fillText(`CVV / PIN: ${rawPin}`, 82, 380);
             }
 
-            ctx.fillStyle = '#e2e8f0';
-            ctx.font = '26px Inter, sans-serif';
-            if (rawExpiry) {
-                ctx.fillText(`Valid Until: ${rawExpiry}`, canvas.width / 2, 760);
+            if (expiry) {
+                ctx.font = '18px Inter, sans-serif';
+                ctx.fillStyle = '#e7e5e4';
+                ctx.fillText(`Valid Until: ${expiry}`, 56, 455);
             }
-            ctx.fillText(`For: ${state.recipient || 'Valued Recipient'}  •  From: ${state.sender || 'Sender'}`, canvas.width / 2, 820);
-
-            wrapCanvasText(ctx, state.giftNotes || brand.tagline, canvas.width / 2, 910, 780, 38);
 
             const link = document.createElement('a');
-            link.download = `${brand.displayName.replace(/[^a-z0-9]/gi, '-')}-Voucher.png`;
-            link.href = canvas.toDataURL('image/png');
+            link.download = `EGift-Voucher-${rawCode}.png`;
+            link.href = receiptCanvas.toDataURL('image/png');
             link.click();
-            showToast('E-Gift voucher receipt saved as PNG!');
+            showToast('Saved voucher receipt PNG!');
         }
 
         // ==========================================
-        // 6. SHARE, CLIPBOARD & CANVAS PNG EXPORT
+        // 6. SHARE & EXPORT MODAL LOGIC
         // ==========================================
         function openShareModal() {
             const shareUrl = buildRecipientShareUrl();
             document.getElementById('share-url-input').value = shareUrl;
-            const warningEl = document.getElementById('share-missing-code-warning');
+
+            const missingWarn = document.getElementById('share-missing-code-warning');
             if (state.giftAttached && !state.giftCode.trim()) {
-                warningEl.classList.remove('hidden');
+                missingWarn.classList.remove('hidden');
             } else {
-                warningEl.classList.add('hidden');
+                missingWarn.classList.add('hidden');
             }
-            const localWarningEl = document.getElementById('share-local-file-warning');
+
+            const localWarn = document.getElementById('share-local-file-warning');
             if (window.location.protocol === 'file:') {
-                localWarningEl.classList.remove('hidden');
+                localWarn.classList.remove('hidden');
             } else {
-                localWarningEl.classList.add('hidden');
+                localWarn.classList.add('hidden');
             }
+
             document.getElementById('share-modal').classList.remove('hidden');
             lucide.createIcons();
         }
@@ -2075,14 +2288,14 @@
         }
 
         function copyShareUrl() {
-            const input = document.getElementById('share-url-input');
-            copyTextToClipboard(input.value);
+            const url = document.getElementById('share-url-input').value;
+            copyTextToClipboard(url);
             showToast('Shareable envelope link copied to clipboard!');
         }
 
-        async function copyRichOutlookEmail() {
-            const shareUrl = document.getElementById('share-url-input').value;
-            const recipientName = (state.recipient || 'Friend').trim();
+        async function copyRichOutlookEmail(customShareUrl = null, customRecipient = null) {
+            const shareUrl = customShareUrl || document.getElementById('share-url-input').value;
+            const recipientName = (customRecipient || state.recipient || 'Friend').trim();
             const senderName = (state.sender || 'Us').trim();
 
             const htmlContent = `
@@ -2109,14 +2322,264 @@
                     await navigator.clipboard.write([
                         new ClipboardItem({ 'text/html': htmlBlob, 'text/plain': textBlob })
                     ]);
-                    showToast('Copied formatted email! Open Outlook and press Ctrl+V.');
+                    showToast(`Copied Outlook email for ${recipientName}! Press Ctrl+V in Outlook.`);
                     return;
                 }
             } catch (err) {
                 console.warn('Rich clipboard fallback:', err);
             }
             copyTextToClipboard(plainText);
-            showToast('Copied email text! Paste in Outlook and press Enter after the link.');
+            showToast(`Copied email text for ${recipientName}! Paste in Outlook and press Enter after link.`);
+        }
+
+        // ==========================================
+        // 7. BULK BATCH GENERATOR (EXCEL / CSV)
+        // ==========================================
+        let bulkBatchItems = [];
+
+        function openBulkModal() {
+            const brand = getEffectiveBrand();
+            const amount = formatPeso(getEffectiveAmount());
+            const summaryEl = document.getElementById('bulk-template-summary');
+            if (summaryEl) {
+                summaryEl.textContent = state.giftAttached
+                    ? `${brand.displayName} (${amount})`
+                    : 'Greeting Card Only (No E-Gift)';
+            }
+
+            const localWarn = document.getElementById('bulk-local-file-warning');
+            if (localWarn) {
+                if (window.location.protocol === 'file:') {
+                    localWarn.classList.remove('hidden');
+                } else {
+                    localWarn.classList.add('hidden');
+                }
+            }
+
+            document.getElementById('bulk-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeBulkModal() {
+            document.getElementById('bulk-modal').classList.add('hidden');
+        }
+
+        function loadSampleBulkList() {
+            const defaultAmt = getEffectiveAmount();
+            const sample = [
+                `Juan Dela Cruz, juan.delacruz@company.com, 0001928374, 4821, ${defaultAmt}`,
+                `Maria Clara Santos, maria.santos@company.com, 0005647382, 9104, ${defaultAmt}`,
+                `Mark Anthony Reyes, mark.reyes@company.com, 0008372615, 3319, ${defaultAmt}`
+            ].join('\n');
+            document.getElementById('bulk-input-textarea').value = sample;
+            generateBulkBatchLinks();
+        }
+
+        function clearBulkList() {
+            document.getElementById('bulk-input-textarea').value = '';
+            bulkBatchItems = [];
+            document.getElementById('bulk-results-section').classList.add('hidden');
+            document.getElementById('btn-download-bulk-csv').disabled = true;
+            document.getElementById('bulk-parsed-hint').textContent = 'Ready to parse Excel or CSV rows';
+        }
+
+        function parseSpreadsheetLine(line, delimiter) {
+            if (delimiter === '\t') {
+                return line.split('\t').map(cell => cell.trim());
+            }
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                    if (inQuotes && line[i + 1] === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (ch === ',' && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += ch;
+                }
+            }
+            result.push(current.trim());
+            return result;
+        }
+
+        function generateBulkBatchLinks() {
+            const rawText = document.getElementById('bulk-input-textarea').value.trim();
+            if (!rawText) {
+                showToast('Paste at least one row from Excel or CSV first.');
+                return;
+            }
+
+            const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const defaultAmount = getEffectiveAmount();
+            const parsed = [];
+
+            lines.forEach((line, index) => {
+                const delimiter = line.includes('\t') ? '\t' : ',';
+                const cols = parseSpreadsheetLine(line, delimiter);
+
+                // Skip header row if user copied column titles from Excel
+                if (
+                    index === 0 &&
+                    cols[0] &&
+                    /^(name|recipient|employee|staff)/i.test(cols[0]) &&
+                    cols[1] &&
+                    /email/i.test(cols[1])
+                ) {
+                    return;
+                }
+
+                const name = cols[0] || `Recipient ${parsed.length + 1}`;
+                const email = cols[1] || '';
+                const code = cols[2] || '';
+                const pin = cols[3] || '';
+                let rowAmount = defaultAmount;
+
+                if (cols[4]) {
+                    const numericAmt = Number(String(cols[4]).replace(/[^0-9.]/g, ''));
+                    if (numericAmt > 0) rowAmount = numericAmt;
+                }
+
+                const giftLink = buildRecipientShareUrl({
+                    recipient: name,
+                    giftCode: code,
+                    giftPin: pin,
+                    amount: rowAmount
+                });
+
+                parsed.push({
+                    idx: parsed.length + 1,
+                    name,
+                    email,
+                    code,
+                    pin,
+                    amount: rowAmount,
+                    giftLink
+                });
+            });
+
+            if (parsed.length === 0) {
+                showToast('No valid recipient rows found. Check your pasted columns.');
+                return;
+            }
+
+            bulkBatchItems = parsed;
+            renderBulkResultsTable();
+            document.getElementById('bulk-parsed-hint').textContent = `Successfully generated ${parsed.length} personalized envelope link${parsed.length > 1 ? 's' : ''}.`;
+            showToast(`Generated ${parsed.length} recipient gift links!`);
+        }
+
+        function escapeHtmlAttr(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function renderBulkResultsTable() {
+            const section = document.getElementById('bulk-results-section');
+            const tbody = document.getElementById('bulk-results-tbody');
+            const countEl = document.getElementById('bulk-result-count');
+            const downloadBtn = document.getElementById('btn-download-bulk-csv');
+
+            countEl.textContent = bulkBatchItems.length;
+            section.classList.remove('hidden');
+            downloadBtn.disabled = bulkBatchItems.length === 0;
+
+            tbody.innerHTML = bulkBatchItems.map((item, idx) => `
+                <tr class="hover:bg-cream-50/80 transition">
+                    <td class="py-3 px-3 font-mono text-stone-400 font-semibold">${item.idx}</td>
+                    <td class="py-3 px-3">
+                        <p class="font-bold text-emerald-950">${escapeHtmlAttr(item.name)}</p>
+                        <p class="text-[11px] text-stone-500">${item.email ? escapeHtmlAttr(item.email) : '<span class="italic text-stone-400">No email provided</span>'}</p>
+                    </td>
+                    <td class="py-3 px-3">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="font-mono font-bold text-stone-800 bg-cream-100 px-2 py-0.5 rounded border border-stone-200">
+                                ${item.code ? escapeHtmlAttr(item.code) : '<span class="text-amber-600">No Code</span>'}
+                            </span>
+                            ${item.pin ? `<span class="font-mono text-[11px] text-stone-500">PIN: ${escapeHtmlAttr(item.pin)}</span>` : ''}
+                        </div>
+                        <p class="text-[11px] font-semibold text-gold-600 mt-0.5">${formatPeso(item.amount)}</p>
+                    </td>
+                    <td class="py-3 px-3 text-right">
+                        <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
+                            <button type="button" onclick="copyBulkOutlookEmail(${idx})"
+                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-950 hover:bg-emerald-800 text-gold-300 font-semibold text-[11px] shadow-sm transition">
+                                <i data-lucide="mail" class="w-3 h-3"></i>
+                                <span>Copy Outlook Email</span>
+                            </button>
+                            <button type="button" onclick="copyBulkSingleLink(${idx})"
+                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-cream-100 hover:bg-cream-200 text-emerald-950 font-semibold text-[11px] border border-stone-200 transition">
+                                <i data-lucide="link" class="w-3 h-3"></i>
+                                <span>Copy Link</span>
+                            </button>
+                            <a href="${escapeHtmlAttr(item.giftLink)}" target="_blank" rel="noopener noreferrer"
+                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-cream-100 text-stone-700 font-semibold text-[11px] border border-stone-200 transition">
+                                <i data-lucide="external-link" class="w-3 h-3"></i>
+                                <span>Preview</span>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function copyBulkOutlookEmail(index) {
+            const item = bulkBatchItems[index];
+            if (!item) return;
+            copyRichOutlookEmail(item.giftLink, item.name);
+        }
+
+        function copyBulkSingleLink(index) {
+            const item = bulkBatchItems[index];
+            if (!item) return;
+            copyTextToClipboard(item.giftLink);
+            showToast(`Copied envelope link for ${item.name}!`);
+        }
+
+        function downloadBulkCsv() {
+            if (bulkBatchItems.length === 0) return;
+
+            const escapeCsv = (val) => {
+                const str = String(val ?? '');
+                if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+                    return `"${str.replace(/"/g, '""')}"`;
+                }
+                return str;
+            };
+
+            const header = ['Name', 'Email', 'VoucherCode', 'PIN', 'Amount', 'GiftLink'];
+            const rows = bulkBatchItems.map(item => [
+                escapeCsv(item.name),
+                escapeCsv(item.email),
+                escapeCsv(item.code),
+                escapeCsv(item.pin),
+                escapeCsv(item.amount),
+                escapeCsv(item.giftLink)
+            ].join(','));
+
+            const csvContent = '\uFEFF' + [header.join(','), ...rows].join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'Holiday-EGift-MailMerge-List.csv';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast(`Exported ${bulkBatchItems.length} rows to Holiday-EGift-MailMerge-List.csv!`);
         }
 
         function handleEmailSend(e) {
