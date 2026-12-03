@@ -1,0 +1,2197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noël & Co. — Holiday Greetings & E-Gift Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for Elegant Serif, Handwritten Script, Festive Decorative, and Modern Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Caveat:wght@600;700&family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=Mountains+of+Christmas:wght@700&family=Parisienne&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sacramento&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti for Celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            950: '#062c22',
+                            900: '#0b3d30',
+                            800: '#115342',
+                        },
+                        cream: {
+                            50: '#fdfbf7',
+                            100: '#f8f3e9',
+                            200: '#efe6d5',
+                        },
+                        crimson: {
+                            600: '#b91c1c',
+                            700: '#991b1b',
+                            800: '#7f1d1d',
+                        },
+                        gold: {
+                            300: '#f3d999',
+                            400: '#e5be63',
+                            500: '#d4a338',
+                            600: '#b58420',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        playfair: ['"Playfair Display"', 'Georgia', 'serif'],
+                        cinzel: ['"Cinzel Decorative"', 'Georgia', 'serif'],
+                        script: ['"Great Vibes"', 'cursive'],
+                        sacramento: ['"Sacramento"', 'cursive'],
+                        allura: ['"Allura"', 'cursive'],
+                        alexbrush: ['"Alex Brush"', 'cursive'],
+                        dancing: ['"Dancing Script"', 'cursive'],
+                        parisienne: ['"Parisienne"', 'cursive'],
+                        caveat: ['"Caveat"', 'cursive'],
+                        festive: ['"Mountains of Christmas"', 'cursive'],
+                        sans: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', 'sans-serif'],
+                        montserrat: ['"Montserrat"', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar & Keyframe Animations */
+        body {
+            background-color: #fdfbf7;
+            color: #1c1917;
+            overflow-x: hidden;
+        }
+
+        /* Subtle paper grain texture */
+        .paper-texture {
+            background-image: radial-gradient(rgba(180, 150, 100, 0.08) 1px, transparent 0);
+            background-size: 18px 18px;
+        }
+
+        /* Snowfall animation */
+        @keyframes fall {
+            0% {
+                transform: translateY(-10%) translateX(0px) rotate(0deg);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.9;
+            }
+            85% {
+                opacity: 0.9;
+            }
+            100% {
+                transform: translateY(560px) translateX(25px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -20px;
+            color: white;
+            user-select: none;
+            pointer-events: none;
+            animation: fall linear infinite;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+        }
+
+        /* 3D Envelope & Card Unfold Transitions */
+        .perspective-1000 {
+            perspective: 1200px;
+        }
+
+        .envelope-flap {
+            transform-origin: top center;
+            transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.4s;
+        }
+
+        .envelope-open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 5;
+        }
+
+        .wax-seal {
+            transition: transform 0.5s ease, opacity 0.4s ease;
+        }
+
+        .envelope-open .wax-seal {
+            transform: scale(0.7) translateY(-20px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .card-rise {
+            transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.45s, opacity 0.6s ease 0.45s;
+        }
+
+        /* Metallic shimmer effect on E-Gift Card */
+        .gift-card-shine {
+            background: linear-gradient(
+                115deg,
+                transparent 25%,
+                rgba(255, 255, 255, 0.22) 45%,
+                rgba(255, 255, 255, 0.35) 50%,
+                rgba(255, 255, 255, 0.22) 55%,
+                transparent 75%
+            );
+            background-size: 200% 100%;
+            animation: shimmer 5s infinite linear;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Custom scrollbar for studio sidebar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f8f3e9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d6cbb8;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #b58420;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-emerald-950 text-cream-50 border-b border-gold-500/30 sticky top-0 z-40 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Brand Identity -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-emerald-950 shadow-inner">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-serif text-xl sm:text-2xl font-bold tracking-wide text-gold-300 leading-none">
+                        Noël &amp; Co.
+                    </h1>
+                    <p class="text-[11px] text-cream-200/80 tracking-wider uppercase hidden sm:block">
+                        Holiday Greetings &amp; E-Gift Studio
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="btn-recipient-preview" onclick="openRecipientExperience()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-gold-300 border border-gold-500/40 text-xs sm:text-sm font-medium transition shadow-sm">
+                    <i data-lucide="mail-open" class="w-4 h-4"></i>
+                    <span>Preview Envelope</span>
+                </button>
+                <button onclick="openShareModal()" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-crimson-700 to-crimson-600 hover:from-crimson-600 hover:to-crimson-500 text-white text-xs sm:text-sm font-semibold transition shadow-md border border-gold-400/30">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    <span>Send &amp; Export</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast Notification Banner (Replaces alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Main Two-Column Studio Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+            <!-- LEFT COLUMN: Customizer Controls (5 cols on desktop) -->
+            <section class="lg:col-span-5 bg-white rounded-2xl shadow-lg border border-cream-200 overflow-hidden">
+                <!-- Studio Tabs -->
+                <div class="grid grid-cols-2 border-b border-cream-200 bg-cream-100/70 p-1.5 gap-1.5">
+                    <button id="tab-card" onclick="switchStudioTab('card')" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition bg-emerald-950 text-gold-300 shadow-sm">
+                        <i data-lucide="palette" class="w-4 h-4"></i>
+                        <span>1. Design Card</span>
+                    </button>
+                    <button id="tab-gift" onclick="switchStudioTab('gift')" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition text-stone-600 hover:text-emerald-950 hover:bg-cream-200/60">
+                        <i data-lucide="gift" class="w-4 h-4"></i>
+                        <span>2. Attach E-Gift</span>
+                        <span id="gift-badge" class="ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-crimson-600 text-white font-bold">₱1,000</span>
+                    </button>
+                </div>
+
+                <!-- PANEL 1: CARD CUSTOMIZER STUDIO -->
+                <div id="panel-card" class="p-5 sm:p-6 space-y-6 max-h-[calc(100vh-12rem)] overflow-y-auto">
+                    
+                    <!-- Holiday Theme Selector -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <label class="text-xs font-bold uppercase tracking-wider text-emerald-950">Festive Theme</label>
+                            <span id="current-theme-label" class="text-xs font-medium text-gold-600">Cozy Fireplace</span>
+                        </div>
+                        <div id="theme-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Recipient & Sender Inputs -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label for="input-recipient" class="block text-xs font-bold uppercase tracking-wider text-emerald-950 mb-1.5">Recipient Name</label>
+                            <input type="text" id="input-recipient" value="Tita Clara &amp; Family" maxlength="36" oninput="updateCardState('recipient', this.value)"
+                                class="w-full px-3.5 py-2 rounded-xl border border-stone-300 bg-cream-50/50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-800 focus:border-emerald-800 transition" placeholder="e.g., Ate Sarah">
+                        </div>
+                        <div>
+                            <label for="input-sender" class="block text-xs font-bold uppercase tracking-wider text-emerald-950 mb-1.5">From (Sender)</label>
+                            <input type="text" id="input-sender" value="The Santos Family" maxlength="36" oninput="updateCardState('sender', this.value)"
+                                class="w-full px-3.5 py-2 rounded-xl border border-stone-300 bg-cream-50/50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-800 focus:border-emerald-800 transition" placeholder="e.g., Warmly, Marco">
+                        </div>
+                    </div>
+
+                    <!-- Holiday Headline & Custom Message -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="input-headline" class="text-xs font-bold uppercase tracking-wider text-emerald-950">Card Headline</label>
+                        </div>
+                        <input type="text" id="input-headline" value="Maligayang Pasko &amp; Joyful Holidays" maxlength="48" oninput="updateCardState('headline', this.value)"
+                            class="w-full px-3.5 py-2 rounded-xl border border-stone-300 bg-cream-50/50 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-emerald-800 transition">
+
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="input-message" class="text-xs font-bold uppercase tracking-wider text-emerald-950">Personal Message</label>
+                            <button type="button" onclick="cyclePresetMessage()" class="inline-flex items-center gap-1 text-xs font-semibold text-crimson-700 hover:text-crimson-600 bg-crimson-50 px-2.5 py-1 rounded-lg border border-crimson-200 transition">
+                                <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                                <span>Inspire Me</span>
+                            </button>
+                        </div>
+                        <textarea id="input-message" rows="3" maxlength="240" oninput="updateCardState('message', this.value)"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-cream-50/50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-800 transition resize-none">Maligayang Pasko at Manigong Bagong Taon! Wishing you and your family a warm Noche Buena, laughter around the table, and bright blessings in the year ahead.</textarea>
+                    </div>
+
+                    <!-- Font Style & Color Accent -->
+                    <div class="space-y-4 pt-2 border-t border-cream-200">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="text-xs font-bold uppercase tracking-wider text-emerald-950">Card Typography Style</label>
+                                <span id="current-font-label" class="text-xs font-medium text-gold-600">Playfair Serif</span>
+                            </div>
+                            <div id="font-grid" class="grid grid-cols-2 gap-2">
+                                <!-- Populated via JS with 8 font options -->
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="text-xs font-bold uppercase tracking-wider text-emerald-950">Sender Signature Font</label>
+                                <span id="current-sender-font-label" class="text-xs font-medium text-gold-600">Great Vibes</span>
+                            </div>
+                            <div id="sender-font-grid" class="grid grid-cols-2 gap-2">
+                                <!-- Populated via JS with 8 sender signature font options -->
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-emerald-950 mb-2">Foil &amp; Accent Color</label>
+                            <div class="flex items-center gap-2.5 pt-0.5" id="accent-swatches">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Festive Stickers / Ornaments -->
+                    <div class="pt-1 border-t border-cream-200">
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="text-xs font-bold uppercase tracking-wider text-emerald-950">Holiday Stickers &amp; Ornaments</label>
+                            <button type="button" onclick="clearStickers()" class="text-[11px] text-stone-500 hover:text-crimson-600 underline">Clear all</button>
+                        </div>
+                        <p class="text-xs text-stone-500 mb-2.5">Tap stickers to add them to your card, then click any sticker on the card to reposition or remove.</p>
+                        <div class="grid grid-cols-6 gap-2" id="sticker-palette">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Animated Falling Snow Toggle -->
+                    <div class="flex items-center justify-between p-3.5 rounded-xl bg-cream-100 border border-cream-200">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-900/10 text-emerald-900 flex items-center justify-center">
+                                <i data-lucide="snowflake" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-emerald-950">Animated Falling Snow</p>
+                                <p class="text-[11px] text-stone-500">Gentle winter snow overlay on card</p>
+                            </div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="toggle-snow" checked onchange="toggleSnow(this.checked)" class="sr-only peer">
+                            <div class="w-11 h-6 bg-stone-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-800"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- PANEL 2: ELECTRONIC GIFT CARD ATTACHMENT -->
+                <div id="panel-gift" class="hidden p-5 sm:p-6 space-y-5 max-h-[calc(100vh-12rem)] overflow-y-auto">
+                    
+                    <!-- Enable / Disable E-Gift Card Toggle -->
+                    <div class="flex items-center justify-between p-3.5 rounded-xl bg-emerald-950 text-cream-50 shadow-sm">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-gold-500/20 text-gold-300 flex items-center justify-center border border-gold-400/30">
+                                <i data-lucide="gift" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-gold-300">Include Electronic Gift Card</p>
+                                <p class="text-xs text-cream-200/80">Tucked inside the greeting card envelope</p>
+                            </div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="toggle-giftcard" checked onchange="toggleGiftCardAttachment(this.checked)" class="sr-only peer">
+                            <div class="w-11 h-6 bg-emerald-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gold-500"></div>
+                        </label>
+                    </div>
+
+                    <div id="gift-card-controls" class="space-y-5 transition-opacity duration-200">
+                        <!-- Brand Selection Grid -->
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-emerald-950 mb-2.5">Select Brand or Store</label>
+                            <div id="brand-grid" class="grid grid-cols-3 gap-2">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Custom Store Name Input (Visible when Custom Store selected) -->
+                        <div id="custom-brand-wrapper" class="hidden">
+                            <label for="input-custom-brand" class="block text-xs font-bold uppercase tracking-wider text-emerald-950 mb-1.5">Custom Store / Experience Name</label>
+                            <input type="text" id="input-custom-brand" value="Local Kapihan &amp; Bakery" maxlength="28" oninput="updateCustomBrandName(this.value)"
+                                class="w-full px-3.5 py-2 rounded-xl border border-stone-300 bg-cream-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-800">
+                        </div>
+
+                        <!-- Denomination Selector -->
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-emerald-950 mb-2">Gift Amount (PHP ₱)</label>
+                            <div class="grid grid-cols-5 gap-2" id="amount-grid">
+                                <!-- Populated via JS -->
+                            </div>
+                            <div id="custom-amount-wrapper" class="hidden mt-2.5">
+                                <div class="relative">
+                                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500 font-semibold">₱</span>
+                                    <input type="number" id="input-custom-amount" min="100" max="50000" step="50" value="1500" oninput="updateCustomAmount(this.value)"
+                                        class="w-full pl-8 pr-4 py-2 rounded-xl border border-stone-300 bg-cream-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-800">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Simulated Gift Code & Regenerate -->
+                        <div class="p-3.5 rounded-xl bg-cream-100 border border-cream-200 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-emerald-950">Voucher Issuance Mode</span>
+                                <button type="button" onclick="prepareNextBatchRecipient()" title="Keep card design & amount, clear recipient & voucher code for next person"
+                                    class="inline-flex items-center gap-1 text-[11px] font-semibold text-crimson-700 hover:text-crimson-600 bg-crimson-50 px-2.5 py-1 rounded-lg border border-crimson-200 transition">
+                                    <i data-lucide="user-plus" class="w-3 h-3"></i>
+                                    <span>Next Recipient</span>
+                                </button>
+                            </div>
+
+                            <!-- Mode Switcher: Manual Issued Code vs Demo Generator -->
+                            <div class="grid grid-cols-2 gap-1.5 bg-cream-200/70 p-1 rounded-xl">
+                                <button type="button" id="btn-mode-manual" onclick="setVoucherMode('manual')"
+                                    class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition bg-emerald-950 text-gold-300 shadow-sm">
+                                    Manual Voucher Entry
+                                </button>
+                                <button type="button" id="btn-mode-demo" onclick="setVoucherMode('demo')"
+                                    class="py-1.5 px-2 rounded-lg text-[11px] font-semibold transition text-stone-600 hover:text-emerald-950">
+                                    Demo Auto-Code
+                                </button>
+                            </div>
+
+                            <!-- MANUAL VOUCHER ENTRY FIELDS -->
+                            <div id="manual-voucher-form" class="space-y-3 pt-1">
+                                <div>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label for="input-voucher-code" class="text-[11px] font-bold uppercase tracking-wider text-emerald-950">
+                                            10-Digit Gift / Activation Code <span class="text-crimson-600">*</span>
+                                        </label>
+                                        <button type="button" onclick="clearVoucherFields()" class="text-[11px] text-stone-500 hover:text-crimson-600 underline">
+                                            Clear fields
+                                        </button>
+                                    </div>
+                                    <input type="text" id="input-voucher-code" value="" maxlength="32" oninput="updateManualVoucher('giftCode', this.value)"
+                                        placeholder="e.g., 0001234567 or PLX-948201"
+                                        class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-mono text-sm font-semibold text-emerald-950 focus:outline-none focus:ring-2 focus:ring-emerald-800">
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <div>
+                                        <label for="input-voucher-pin" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-950 mb-1">
+                                            CVV / Security PIN
+                                        </label>
+                                        <input type="text" id="input-voucher-pin" value="" maxlength="12" oninput="updateManualVoucher('giftPin', this.value)"
+                                            placeholder="Optional (e.g., 4821)"
+                                            class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-mono text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-800">
+                                    </div>
+                                    <div>
+                                        <label for="input-voucher-expiry" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-950 mb-1">
+                                            Valid Until / Expiry
+                                        </label>
+                                        <input type="text" id="input-voucher-expiry" value="Dec 31, 2027" maxlength="24" oninput="updateManualVoucher('giftExpiry', this.value)"
+                                            placeholder="e.g., Dec 31, 2027"
+                                            class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-800">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="input-voucher-url" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-950 mb-1">
+                                        Redemption / Portal Link (Optional)
+                                    </label>
+                                    <input type="url" id="input-voucher-url" value="https://giftcode.pluxee.ph/consumer" oninput="updateManualVoucher('giftRedeemUrl', this.value)"
+                                        placeholder="https://giftcode.pluxee.ph/consumer"
+                                        class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs text-stone-700 focus:outline-none focus:ring-2 focus:ring-emerald-800">
+                                </div>
+
+                                <div>
+                                    <label for="input-voucher-notes" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-950 mb-1">
+                                        Redemption Instructions
+                                    </label>
+                                    <textarea id="input-voucher-notes" rows="2" maxlength="180" oninput="updateManualVoucher('giftNotes', this.value)"
+                                        class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs text-stone-700 focus:outline-none focus:ring-2 focus:ring-emerald-800 resize-none">Present this 10-digit code at any partner cashier or convert to credits in the Pluxee Philippines app.</textarea>
+                                </div>
+
+                                <button type="button" onclick="copyRecipientGiftLink()"
+                                    class="w-full py-2.5 px-4 rounded-xl bg-emerald-950 hover:bg-emerald-800 text-gold-300 text-xs font-bold shadow-sm transition flex items-center justify-center gap-2 border border-gold-500/30">
+                                    <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                                    <span>Copy Shareable Recipient Link</span>
+                                </button>
+                            </div>
+
+                            <!-- DEMO AUTO-GENERATOR BOX -->
+                            <div id="demo-voucher-box" class="hidden space-y-2 pt-1">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] text-stone-500">Simulated code for previewing</span>
+                                    <button type="button" onclick="regenerateGiftCode()" class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-900 hover:text-gold-600 transition">
+                                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                        <span>New Code</span>
+                                    </button>
+                                </div>
+                                <div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-stone-200 font-mono text-xs text-stone-700">
+                                    <span id="studio-code-display">PASKO-8492-PH26</span>
+                                    <span class="text-stone-400">PIN: <strong id="studio-pin-display" class="text-stone-700">4920</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN: Live Interactive Card & E-Gift Preview (7 cols on desktop) -->
+            <section class="lg:col-span-7 flex flex-col items-center">
+                
+                <!-- Preview Top Bar -->
+                <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+                    <div class="flex items-center gap-2">
+                        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-600 animate-pulse"></span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-stone-600">Live Card &amp; Voucher Studio</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="downloadCardAsImage()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-950 bg-white hover:bg-cream-100 border border-stone-200 px-3 py-1.5 rounded-xl shadow-sm transition">
+                            <i data-lucide="download" class="w-3.5 h-3.5 text-gold-600"></i>
+                            <span>Download PNG</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Interactive Greeting Card Stage -->
+                <div class="w-full max-w-xl bg-cream-100/80 paper-texture p-4 sm:p-7 rounded-3xl border border-cream-200 shadow-inner flex flex-col items-center gap-6">
+                    
+                    <!-- THE GREETING CARD -->
+                    <div id="live-card" class="relative w-full aspect-[4/4.6] sm:aspect-[4/4.2] rounded-2xl shadow-2xl overflow-hidden transition-all duration-500 flex flex-col justify-between p-6 sm:p-9 select-none border-4">
+                        
+                        <!-- Decorative Corner Flourishes (SVG) -->
+                        <div id="card-pattern-overlay" class="absolute inset-0 pointer-events-none opacity-15"></div>
+
+                        <!-- Falling Snow Container -->
+                        <div id="card-snow-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-10"></div>
+
+                        <!-- Placed Stickers Layer -->
+                        <div id="card-stickers-layer" class="absolute inset-0 z-20 pointer-events-none"></div>
+
+                        <!-- Card Top Ornament & Recipient -->
+                        <div class="relative z-10 text-center space-y-2 pt-1">
+                            <div id="card-top-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest border">
+                                <i data-lucide="sparkles" class="w-3 h-3"></i>
+                                <span>Season's Greetings</span>
+                            </div>
+                            <p id="card-recipient-display" class="text-xs sm:text-sm uppercase tracking-[0.2em] font-semibold opacity-85 pt-2">
+                                For Tita Clara &amp; Family
+                            </p>
+                        </div>
+
+                        <!-- Card Centerpiece Headline & Message -->
+                        <div class="relative z-10 text-center my-auto px-2 sm:px-5 space-y-4">
+                            <h2 id="card-headline-display" class="font-serif text-3xl sm:text-4xl md:text-[42px] font-bold leading-tight tracking-tight transition-all">
+                                Maligayang Pasko &amp; Joyful Holidays
+                            </h2>
+                            <div id="card-divider" class="w-16 h-0.5 mx-auto rounded-full opacity-70"></div>
+                            <p id="card-message-display" class="text-sm sm:text-base leading-relaxed opacity-95 max-w-md mx-auto">
+                                Maligayang Pasko at Manigong Bagong Taon! Wishing you and your family a warm Noche Buena, laughter around the table, and bright blessings in the year ahead.
+                            </p>
+                        </div>
+
+                        <!-- Card Footer / Sender Signature -->
+                        <div class="relative z-10 text-center pb-1">
+                            <p class="text-[11px] uppercase tracking-widest opacity-70 mb-0.5">Warmest Wishes,</p>
+                            <p id="card-sender-display" class="font-script text-2xl sm:text-3xl">
+                                The Santos Family
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- ATTACHED ELECTRONIC GIFT CARD PREVIEW -->
+                    <div id="live-gift-card-container" class="w-full transition-all duration-300">
+                        <div class="flex items-center justify-between mb-2 px-1">
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-950 flex items-center gap-1.5">
+                                <i data-lucide="gift" class="w-3.5 h-3.5 text-crimson-600"></i>
+                                Attached E-Gift Voucher
+                            </span>
+                            <span class="text-[11px] text-stone-500">Click code to test reveal</span>
+                        </div>
+
+                        <!-- Realistic Metallic E-Gift Card -->
+                        <div id="gift-card-visual" class="relative w-full rounded-2xl p-5 sm:p-6 text-white shadow-xl overflow-hidden transition-all duration-500 bg-gradient-to-br from-blue-950 via-blue-900 to-indigo-950 border border-gold-400/40">
+                            <div class="gift-card-shine absolute inset-0 pointer-events-none"></div>
+                            
+                            <div class="relative z-10 flex items-start justify-between gap-4">
+                                <div class="flex items-center gap-3">
+                                    <div id="gc-brand-icon" class="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center text-2xl border border-white/20 shadow-inner">
+                                        🛍️
+                                    </div>
+                                    <div>
+                                        <span class="text-[10px] uppercase tracking-[0.2em] text-gold-300 font-semibold block">Philippine E-Gift Voucher</span>
+                                        <h3 id="gc-brand-name" class="text-lg sm:text-xl font-bold tracking-tight text-white">SM Gift Pass</h3>
+                                        <p id="gc-brand-tagline" class="text-[11px] text-white/75 mt-0.5">Redeemable across SM Stores &amp; retail partners</p>
+                                    </div>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <span class="text-[10px] uppercase tracking-wider text-white/75 block">Value</span>
+                                    <span id="gc-amount-display" class="text-2xl sm:text-3xl font-extrabold text-gold-300 tracking-tight">₱1,000</span>
+                                </div>
+                            </div>
+
+                            <!-- Voucher Code & Interactive Reveal Bar -->
+                            <div class="relative z-10 mt-5 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <span class="text-[10px] uppercase tracking-widest text-white/70 block">Redemption Code</span>
+                                    <div class="flex flex-wrap items-center gap-2 mt-0.5">
+                                        <code id="gc-code-masked" class="font-mono text-sm sm:text-base font-bold tracking-wider text-gold-200">ENTER-VOUCHER-CODE</code>
+                                        <span id="gc-pin-badge" class="hidden text-xs bg-black/30 px-2 py-0.5 rounded font-mono text-white/90">CVV: 4920</span>
+                                        <span id="gc-expiry-badge" class="text-[11px] bg-white/10 px-2 py-0.5 rounded text-white/80">Valid: Dec 31, 2027</span>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="toggleStudioCodeReveal()" id="btn-studio-reveal" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold backdrop-blur-sm border border-white/25 transition">
+                                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                    <span>Reveal &amp; Copy</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- MODAL 1: INTERACTIVE RECIPIENT ENVELOPE EXPERIENCE -->
+    <div id="recipient-modal" class="fixed inset-0 z-50 hidden bg-emerald-950/95 backdrop-blur-md flex flex-col items-center justify-between p-4 overflow-y-auto">
+        
+        <!-- Top Modal Controls -->
+        <div id="recipient-top-bar" class="w-full max-w-2xl flex items-center justify-between text-cream-100 mb-4 shrink-0">
+            <div class="flex items-center gap-2">
+                <span id="recipient-mode-badge" class="px-2.5 py-1 rounded-full bg-gold-500/20 text-gold-300 border border-gold-400/30 text-xs font-semibold">
+                    Recipient Experience Preview
+                </span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="resetEnvelopeAnimation()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium transition">
+                    Replay Envelope
+                </button>
+                <button id="btn-close-recipient-modal" onclick="closeRecipientExperience()" class="p-2 rounded-xl bg-white/10 hover:bg-crimson-600 text-white transition" aria-label="Close Preview">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Stage 1: Sealed Holiday Envelope -->
+        <div id="envelope-stage" class="w-full max-w-lg my-auto py-8 flex flex-col items-center">
+            <p class="text-gold-300 font-serif italic text-xl sm:text-2xl mb-6 text-center animate-pulse">
+                You've received a special holiday delivery...
+            </p>
+
+            <!-- 3D Envelope Graphic -->
+            <div id="holiday-envelope" onclick="openEnvelopeSeal()" class="perspective-1000 relative w-full aspect-[16/10] bg-gradient-to-br from-crimson-700 via-crimson-800 to-crimson-900 rounded-2xl shadow-2xl border-2 border-gold-400/50 cursor-pointer group overflow-hidden select-none">
+                
+                <!-- Envelope Inner Lining -->
+                <div class="absolute inset-0 bg-cream-100 opacity-10"></div>
+
+                <!-- Envelope Bottom & Side Fold Lines -->
+                <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 400 250" preserveAspectRatio="none">
+                    <polygon points="0,0 200,135 0,250" fill="rgba(0,0,0,0.14)" />
+                    <polygon points="400,0 200,135 400,250" fill="rgba(0,0,0,0.18)" />
+                    <polygon points="0,250 200,125 400,250" fill="rgba(255,255,255,0.06)" />
+                </svg>
+
+                <!-- Top Envelope Flap -->
+                <div class="envelope-flap absolute top-0 left-0 right-0 h-[58%] z-20 pointer-events-none">
+                    <svg class="w-full h-full drop-shadow-lg" viewBox="0 0 400 145" preserveAspectRatio="none">
+                        <polygon points="0,0 400,0 200,140" fill="#881313" stroke="#d4a338" stroke-width="2" />
+                    </svg>
+                </div>
+
+                <!-- Recipient Nameplate on Front -->
+                <div class="absolute bottom-5 left-0 right-0 text-center z-10 px-4">
+                    <span class="text-[10px] uppercase tracking-[0.25em] text-gold-300/80 block mb-1">Delivered For</span>
+                    <p id="env-recipient-name" class="font-serif text-xl sm:text-2xl font-bold text-cream-50">Tita Clara &amp; Family</p>
+                </div>
+
+                <!-- Gold Wax Seal Button -->
+                <button type="button" class="wax-seal absolute top-[46%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 w-20 h-20 rounded-full bg-gradient-to-br from-gold-300 via-gold-500 to-gold-600 shadow-2xl border-4 border-gold-200/60 flex flex-col items-center justify-center text-emerald-950 group-hover:scale-110 transition-transform">
+                    <i data-lucide="sparkles" class="w-6 h-6 mb-0.5"></i>
+                    <span class="text-[9px] font-extrabold uppercase tracking-widest">Tap to Open</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Stage 2: Unfolded Card & Claimable Gift Card -->
+        <div id="unfolded-stage" class="hidden w-full max-w-xl space-y-5 pb-6 animate-fade-in">
+            <!-- Cloned Card Container -->
+            <div id="recipient-card-mount" class="w-full"></div>
+
+            <!-- Interactive Claim E-Gift Card Box -->
+            <div id="recipient-gift-mount" class="w-full"></div>
+        </div>
+
+        <!-- Discreet Footer Bar for Shared Recipient URLs -->
+        <div id="recipient-shared-footer" class="hidden w-full max-w-xl pt-3 pb-2 text-center border-t border-white/10 shrink-0">
+            <p class="text-xs text-cream-200/75">
+                Sent via <span class="font-serif font-bold text-gold-300">Noël &amp; Co. Holiday Studio</span> •
+                <button type="button" onclick="exitSharedRecipientMode()" class="underline text-gold-300 hover:text-white font-semibold ml-1">
+                    Create Your Own Card
+                </button>
+            </p>
+        </div>
+    </div>
+
+    <!-- MODAL 2: SHARE & EXPORT MODAL -->
+    <div id="share-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-cream-200 space-y-5">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-950 text-gold-300 flex items-center justify-center">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-serif text-xl font-bold text-emerald-950">Send Holiday Greeting</h3>
+                        <p class="text-xs text-stone-500">Share your card &amp; attached e-gift voucher</p>
+                    </div>
+                </div>
+                <button onclick="closeShareModal()" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Missing Voucher Code Warning -->
+            <div id="share-missing-code-warning" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                <div>
+                    <p class="font-bold">Voucher code is currently empty</p>
+                    <p class="text-[11px] text-amber-800 mt-0.5">Enter your issued Sodexo+ / Pluxee code in <strong>2. Attach E-Gift</strong> before sending this link to your recipient.</p>
+                </div>
+            </div>
+
+            <!-- Local File (file:///) Hosting Warning -->
+            <div id="share-local-file-warning" class="hidden p-3 rounded-xl bg-crimson-50 border border-crimson-200 text-crimson-900 text-xs flex items-start gap-2">
+                <i data-lucide="globe" class="w-4 h-4 text-crimson-600 shrink-0 mt-0.5"></i>
+                <div>
+                    <p class="font-bold">Host online first so your link is clickable!</p>
+                    <p class="text-[11px] text-crimson-800 mt-0.5">You are opening this file from your computer (<code class="font-mono">file:///</code>). Upload this file as <code class="font-mono">index.html</code> to <strong>Netlify Drop</strong> or <strong>Vercel</strong> so the link starts with <code class="font-mono">https://</code> and opens for your staff.</p>
+                </div>
+            </div>
+
+            <!-- Shareable Link Box -->
+            <div class="space-y-1.5">
+                <label class="text-xs font-bold uppercase tracking-wider text-emerald-950">Live Shareable Envelope Link</label>
+                <p class="text-[11px] text-stone-500">Contains the custom greeting &amp; voucher details. Send via Email, Viber, or Messenger.</p>
+                <div class="flex items-center gap-2">
+                    <input type="text" id="share-url-input" readonly value=""
+                        class="flex-1 px-3 py-2.5 rounded-xl bg-cream-100 border border-stone-200 text-xs font-mono text-stone-700 focus:outline-none">
+                    <button onclick="copyShareUrl()" class="px-4 py-2.5 rounded-xl bg-emerald-950 hover:bg-emerald-800 text-gold-300 text-xs font-semibold transition shrink-0">
+                        Copy Link
+                    </button>
+                </div>
+            </div>
+
+            <!-- Email / Quick Dispatch -->
+            <form onsubmit="handleEmailSend(event)" class="space-y-3 pt-2 border-t border-cream-200">
+                <label class="block text-xs font-bold uppercase tracking-wider text-emerald-950">Open Email Client with Link</label>
+                <input type="email" id="recipient-email-input" required placeholder="recipient@example.com"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-800">
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-crimson-700 to-crimson-600 hover:from-crimson-600 hover:to-crimson-500 text-white text-sm font-semibold shadow-md transition flex items-center justify-center gap-2">
+                    <i data-lucide="mail" class="w-4 h-4"></i>
+                    <span>Compose Email with Envelope Link</span>
+                </button>
+            </form>
+
+            <!-- Download PNG Option -->
+            <div class="pt-2 border-t border-cream-200 flex items-center justify-between">
+                <span class="text-xs text-stone-500">Want to save a keepsake copy?</span>
+                <button type="button" onclick="downloadCardAsImage(); closeShareModal();" class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-900 hover:text-gold-600">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>Download Card Image</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden HTML5 Canvas for High-Res Card PNG Export -->
+    <canvas id="export-canvas" width="1080" height="1200" class="hidden"></canvas>
+
+    <script>
+        // ==========================================
+        // 1. STATE & HOLIDAY CONFIGURATION DATA
+        // ==========================================
+        const THEMES = [
+            {
+                id: 'cozy-fireplace',
+                name: 'Cozy Fireplace',
+                bg: 'linear-gradient(145deg, #062c22 0%, #0e4637 55%, #062c22 100%)',
+                border: '#d4a338',
+                text: '#fdfbf7',
+                accent: '#f3d999',
+                badgeBg: 'rgba(212, 163, 56, 0.16)',
+                canvasBg1: '#062c22',
+                canvasBg2: '#0e4637'
+            },
+            {
+                id: 'royal-gold',
+                name: 'Royal Gold',
+                bg: 'linear-gradient(145deg, #78350f 0%, #b45309 50%, #451a03 100%)',
+                border: '#fde68a',
+                text: '#fffbeb',
+                accent: '#fde68a',
+                badgeBg: 'rgba(253, 230, 138, 0.18)',
+                canvasBg1: '#78350f',
+                canvasBg2: '#b45309'
+            },
+            {
+                id: 'spiced-orange',
+                name: 'Spiced Orange',
+                bg: 'linear-gradient(145deg, #9a3412 0%, #ea580c 55%, #7c2d12 100%)',
+                border: '#fed7aa',
+                text: '#fff7ed',
+                accent: '#fed7aa',
+                badgeBg: 'rgba(254, 215, 170, 0.18)',
+                canvasBg1: '#9a3412',
+                canvasBg2: '#ea580c'
+            },
+            {
+                id: 'amber-lantern',
+                name: 'Amber Parol',
+                bg: 'linear-gradient(145deg, #b45309 0%, #d97706 50%, #92400e 100%)',
+                border: '#fef3c7',
+                text: '#fffbeb',
+                accent: '#fef3c7',
+                badgeBg: 'rgba(254, 243, 199, 0.18)',
+                canvasBg1: '#b45309',
+                canvasBg2: '#d97706'
+            },
+            {
+                id: 'champagne-gold',
+                name: 'Champagne Foil',
+                bg: 'linear-gradient(145deg, #fef3c7 0%, #fde68a 55%, #f59e0b 100%)',
+                border: '#78350f',
+                text: '#451a03',
+                accent: '#78350f',
+                badgeBg: 'rgba(120, 53, 15, 0.12)',
+                canvasBg1: '#fef3c7',
+                canvasBg2: '#fde68a'
+            },
+            {
+                id: 'winter-wonderland',
+                name: 'Winter Wonderland',
+                bg: 'linear-gradient(145deg, #1e3a5f 0%, #3b6998 55%, #162c46 100%)',
+                border: '#bae6fd',
+                text: '#f8fafc',
+                accent: '#bae6fd',
+                badgeBg: 'rgba(186, 230, 253, 0.18)',
+                canvasBg1: '#1e3a5f',
+                canvasBg2: '#3b6998'
+            },
+            {
+                id: 'minimalist-gold',
+                name: 'Gold & Pine',
+                bg: 'linear-gradient(145deg, #fdfbf7 0%, #f3ead8 100%)',
+                border: '#b58420',
+                text: '#0b3d30',
+                accent: '#b58420',
+                badgeBg: 'rgba(181, 132, 32, 0.12)',
+                canvasBg1: '#fdfbf7',
+                canvasBg2: '#f3ead8'
+            },
+            {
+                id: 'festive-red',
+                name: 'Red & Holly',
+                bg: 'linear-gradient(145deg, #7f1d1d 0%, #a91d1d 55%, #681313 100%)',
+                border: '#f3d999',
+                text: '#fffbeb',
+                accent: '#f3d999',
+                badgeBg: 'rgba(253, 230, 138, 0.15)',
+                canvasBg1: '#7f1d1d',
+                canvasBg2: '#a91d1d'
+            },
+            {
+                id: 'hanukkah-blue',
+                name: 'Simbang Gabi',
+                bg: 'linear-gradient(145deg, #172554 0%, #1e40af 55%, #172554 100%)',
+                border: '#f3d999',
+                text: '#f8fafc',
+                accent: '#f3d999',
+                badgeBg: 'rgba(243, 217, 153, 0.16)',
+                canvasBg1: '#172554',
+                canvasBg2: '#1e40af'
+            },
+            {
+                id: 'seasons-modern',
+                name: 'Modern Noir',
+                bg: 'linear-gradient(145deg, #1c1917 0%, #292524 60%, #1c1917 100%)',
+                border: '#e5be63',
+                text: '#fafaf9',
+                accent: '#e5be63',
+                badgeBg: 'rgba(229, 190, 99, 0.15)',
+                canvasBg1: '#1c1917',
+                canvasBg2: '#292524'
+            }
+        ];
+
+        const ACCENT_COLORS = [
+            { name: 'Champagne Gold', hex: '#f3d999' },
+            { name: 'Warm Tangerine', hex: '#fdba74' },
+            { name: 'Crimson Berry', hex: '#fca5a5' },
+            { name: 'Ice Blue', hex: '#bae6fd' },
+            { name: 'Antique Brass', hex: '#b58420' },
+            { name: 'Pure Snow', hex: '#ffffff' }
+        ];
+
+        const FONT_OPTIONS = [
+            {
+                id: 'playfair',
+                label: 'Playfair Serif',
+                previewText: 'Noël Royale',
+                twClass: 'font-playfair',
+                sizeClass: 'text-3xl sm:text-4xl md:text-[40px] leading-tight',
+                canvasFont: 'bold 70px "Playfair Display", Georgia, serif',
+                canvasLineHeight: 80,
+                bodyClass: 'font-serif text-base sm:text-lg',
+                sigClass: 'font-script text-2xl sm:text-3xl',
+                canvasSigFont: '64px "Great Vibes", cursive'
+            },
+            {
+                id: 'script',
+                label: 'Great Vibes',
+                previewText: 'Warm Wishes',
+                twClass: 'font-script',
+                sizeClass: 'text-4xl sm:text-5xl md:text-[52px] leading-[1.15]',
+                canvasFont: '94px "Great Vibes", cursive',
+                canvasLineHeight: 92,
+                bodyClass: 'font-serif text-base sm:text-lg',
+                sigClass: 'font-script text-3xl sm:text-4xl',
+                canvasSigFont: '68px "Great Vibes", cursive'
+            },
+            {
+                id: 'cinzel',
+                label: 'Cinzel Royal',
+                previewText: 'SEASON’S JOY',
+                twClass: 'font-cinzel',
+                sizeClass: 'text-2xl sm:text-3xl md:text-[34px] leading-snug tracking-wide',
+                canvasFont: 'bold 56px "Cinzel Decorative", Georgia, serif',
+                canvasLineHeight: 72,
+                bodyClass: 'font-sans text-sm sm:text-base',
+                sigClass: 'font-playfair italic text-xl sm:text-2xl',
+                canvasSigFont: 'italic 46px "Playfair Display", Georgia, serif'
+            },
+            {
+                id: 'sacramento',
+                label: 'Sacramento',
+                previewText: 'Merry & Bright',
+                twClass: 'font-sacramento',
+                sizeClass: 'text-4xl sm:text-5xl md:text-[54px] leading-[1.1]',
+                canvasFont: '98px "Sacramento", cursive',
+                canvasLineHeight: 90,
+                bodyClass: 'font-sans text-sm sm:text-base',
+                sigClass: 'font-sacramento text-3xl sm:text-4xl',
+                canvasSigFont: '72px "Sacramento", cursive'
+            },
+            {
+                id: 'serif',
+                label: 'Garamond',
+                previewText: 'Classic Pasko',
+                twClass: 'font-serif',
+                sizeClass: 'text-3xl sm:text-4xl md:text-[42px] leading-tight',
+                canvasFont: 'bold 74px "Cormorant Garamond", Georgia, serif',
+                canvasLineHeight: 82,
+                bodyClass: 'font-serif text-base sm:text-lg',
+                sigClass: 'font-script text-2xl sm:text-3xl',
+                canvasSigFont: '64px "Great Vibes", cursive'
+            },
+            {
+                id: 'festive',
+                label: 'Festive Cheer',
+                previewText: 'Jolly Holidays!',
+                twClass: 'font-festive',
+                sizeClass: 'text-3xl sm:text-4xl md:text-[42px] leading-tight tracking-wide',
+                canvasFont: 'bold 74px "Mountains of Christmas", cursive',
+                canvasLineHeight: 84,
+                bodyClass: 'font-sans text-sm sm:text-base',
+                sigClass: 'font-festive text-2xl sm:text-3xl',
+                canvasSigFont: 'bold 54px "Mountains of Christmas", cursive'
+            },
+            {
+                id: 'sans',
+                label: 'Modern Sans',
+                previewText: 'Clean & Crisp',
+                twClass: 'font-sans',
+                sizeClass: 'text-2xl sm:text-3xl md:text-[36px] font-bold leading-snug tracking-tight',
+                canvasFont: 'bold 62px "Plus Jakarta Sans", sans-serif',
+                canvasLineHeight: 74,
+                bodyClass: 'font-sans text-sm sm:text-base',
+                sigClass: 'font-sans font-semibold text-lg sm:text-xl tracking-wide',
+                canvasSigFont: 'bold 42px "Plus Jakarta Sans", sans-serif'
+            },
+            {
+                id: 'montserrat',
+                label: 'Montserrat',
+                previewText: 'BOLD NOËL',
+                twClass: 'font-montserrat',
+                sizeClass: 'text-2xl sm:text-3xl md:text-[34px] font-extrabold leading-snug tracking-tight',
+                canvasFont: '800 58px "Montserrat", sans-serif',
+                canvasLineHeight: 72,
+                bodyClass: 'font-sans text-sm sm:text-base',
+                sigClass: 'font-montserrat font-bold text-lg sm:text-xl uppercase tracking-widest',
+                canvasSigFont: 'bold 38px "Montserrat", sans-serif'
+            }
+        ];
+
+        const SENDER_FONT_OPTIONS = [
+            {
+                id: 'great-vibes',
+                label: 'Great Vibes',
+                twClass: 'font-script text-2xl sm:text-3xl',
+                previewClass: 'font-script text-xl sm:text-2xl',
+                canvasFont: '68px "Great Vibes", cursive'
+            },
+            {
+                id: 'allura',
+                label: 'Allura Callig.',
+                twClass: 'font-allura text-3xl sm:text-4xl',
+                previewClass: 'font-allura text-2xl',
+                canvasFont: '72px "Allura", cursive'
+            },
+            {
+                id: 'alex-brush',
+                label: 'Alex Brush',
+                twClass: 'font-alexbrush text-3xl sm:text-4xl',
+                previewClass: 'font-alexbrush text-2xl',
+                canvasFont: '72px "Alex Brush", cursive'
+            },
+            {
+                id: 'parisienne',
+                label: 'Parisienne',
+                twClass: 'font-parisienne text-2xl sm:text-3xl',
+                previewClass: 'font-parisienne text-xl',
+                canvasFont: '64px "Parisienne", cursive'
+            },
+            {
+                id: 'dancing-script',
+                label: 'Dancing Script',
+                twClass: 'font-dancing font-bold text-2xl sm:text-3xl',
+                previewClass: 'font-dancing font-bold text-xl',
+                canvasFont: 'bold 62px "Dancing Script", cursive'
+            },
+            {
+                id: 'sacramento',
+                label: 'Sacramento',
+                twClass: 'font-sacramento text-3xl sm:text-4xl',
+                previewClass: 'font-sacramento text-2xl',
+                canvasFont: '74px "Sacramento", cursive'
+            },
+            {
+                id: 'caveat',
+                label: 'Handwritten Note',
+                twClass: 'font-caveat font-bold text-2xl sm:text-3xl',
+                previewClass: 'font-caveat font-bold text-xl',
+                canvasFont: 'bold 64px "Caveat", cursive'
+            },
+            {
+                id: 'playfair-italic',
+                label: 'Editorial Italic',
+                twClass: 'font-playfair italic font-semibold text-xl sm:text-2xl tracking-wide',
+                previewClass: 'font-playfair italic font-semibold text-base',
+                canvasFont: 'italic bold 48px "Playfair Display", Georgia, serif'
+            }
+        ];
+
+        const STICKERS = [
+            { id: 'parol', emoji: '⭐', label: 'Parol' },
+            { id: 'snowflake', emoji: '❄️', label: 'Snow' },
+            { id: 'holly', emoji: '🎄', label: 'Tree' },
+            { id: 'noche-buena', emoji: '🍗', label: 'Feast' },
+            { id: 'gift', emoji: '🎁', label: 'Aginaldo' },
+            { id: 'champagne', emoji: '🥂', label: 'Cheers' }
+        ];
+
+        const PRESET_MESSAGES = [
+            "Maligayang Pasko at Manigong Bagong Taon! Wishing you and your family a warm Noche Buena, laughter around the table, and bright blessings in the year ahead.",
+            "Sending our warmest Pamasko wishes from our home to yours! May your holidays be filled with peace, good health, and joyful family gatherings.",
+            "May your Christmas sparkle like a bright Parol in the night sky! Here's a little holiday treat to enjoy this festive season.",
+            "Wishing you a season filled with warm candlelight, sweet treats, and wonderful moments to carry into the New Year. Maligayang Pasko!"
+        ];
+
+        const GIFT_BRANDS = [
+            { id: 'sodexo', name: 'Sodexo+ / Pluxee', icon: '💳', tagline: 'Pluxee / Sodexo+ Gift • Accepted at 10,000+ merchants nationwide', gradient: 'from-blue-950 via-indigo-900 to-red-800', defaultUrl: 'https://giftcode.pluxee.ph/consumer', defaultNotes: 'Present this 10-digit code at any partner cashier or convert to credits in the Pluxee Philippines app.' },
+            { id: 'sm', name: 'SM Gift Pass', icon: '🛍️', tagline: 'Redeemable across SM Stores & retail partners', gradient: 'from-blue-950 via-blue-900 to-indigo-950', defaultUrl: '', defaultNotes: 'Present this e-Gift code at participating SM Store or partner retail counters.' },
+            { id: 'grabfood', name: 'GrabFood', icon: '🛵', tagline: 'Valid for GrabFood & GrabMart orders nationwide', gradient: 'from-emerald-950 via-green-800 to-emerald-900', defaultUrl: 'https://www.grab.com/ph/', defaultNotes: 'Enter this promo/gift voucher code in the Grab app under Offers / Gifts before checkout.' },
+            { id: 'starbucks', name: 'Starbucks PH', icon: '☕', tagline: 'Scan QR or code at any Starbucks Philippines store', gradient: 'from-emerald-950 via-emerald-900 to-teal-900', defaultUrl: 'https://www.starbucks.ph/', defaultNotes: 'Present this e-Gift code to the barista at any Starbucks Philippines store.' },
+            { id: 'jollibee', name: 'Jollibee', icon: '🍗', tagline: 'Jolly e-Gift valid for dine-in, takeout & delivery', gradient: 'from-red-950 via-red-800 to-rose-900', defaultUrl: 'https://www.jollibeedelivery.com/', defaultNotes: 'Present this Jolly e-Gift code at the store counter or enter at checkout.' },
+            { id: 'shopee', name: 'Shopee', icon: '🧡', tagline: 'ShopeePay & e-Voucher credit', gradient: 'from-orange-950 via-orange-800 to-red-950', defaultUrl: 'https://shopee.ph/', defaultNotes: 'Redeem this voucher code inside your Shopee app under My Vouchers.' },
+            { id: 'lazada', name: 'Lazada', icon: '💙', tagline: 'Lazada Wallet & e-Gift credit', gradient: 'from-indigo-950 via-blue-900 to-pink-950', defaultUrl: 'https://www.lazada.com.ph/', defaultNotes: 'Apply this e-Gift code in your Lazada Wallet or at checkout.' },
+            { id: 'puregold', name: 'Puregold', icon: '🛒', tagline: 'Groceries & Noche Buena essentials nationwide', gradient: 'from-green-950 via-emerald-800 to-yellow-950', defaultUrl: '', defaultNotes: 'Present this e-Gift voucher code at any Puregold branch cashier.' },
+            { id: 'giftaway', name: 'Giftaway PH', icon: '🎟️', tagline: 'Universal eGift redeemable at 100+ PH merchants', gradient: 'from-teal-950 via-cyan-900 to-emerald-950', defaultUrl: 'https://giftaway.ph/', defaultNotes: 'Open the Giftaway link or present this code at your chosen merchant.' },
+            { id: 'custom', name: 'Custom Store', icon: '🎁', tagline: 'Redeemable at your chosen local store or café', gradient: 'from-amber-950 via-yellow-900 to-stone-900', defaultUrl: '', defaultNotes: 'Present this digital voucher code upon payment.' }
+        ];
+
+        const AMOUNTS = [500, 1000, 2500, 5000, 'Custom'];
+
+        // Helper to format Philippine Pesos with commas
+        function formatPeso(value) {
+            const num = Number(value) || 0;
+            return '₱' + num.toLocaleString('en-PH');
+        }
+
+        // Application State
+        let state = {
+            themeId: 'cozy-fireplace',
+            recipient: 'Tita Clara & Family',
+            sender: 'The Santos Family',
+            headline: 'Maligayang Pasko & Joyful Holidays',
+            message: PRESET_MESSAGES[0],
+            font: 'playfair',
+            senderFont: 'great-vibes',
+            customAccent: null,
+            snowEnabled: true,
+            placedStickers: [
+                { uid: 1, emoji: '⭐', x: 14, y: 14 },
+                { uid: 2, emoji: '🎄', x: 84, y: 16 }
+            ],
+            giftAttached: true,
+            brandId: 'sodexo',
+            customBrandName: 'Local Kapihan & Bakery',
+            amount: 1000,
+            customAmount: 1500,
+            voucherMode: 'manual', // 'manual' | 'demo'
+            giftCode: '',
+            giftPin: '',
+            giftExpiry: 'Dec 31, 2027',
+            giftRedeemUrl: 'https://giftcode.pluxee.ph/consumer',
+            giftNotes: 'Present this 10-digit code at any partner cashier or convert to credits in the Pluxee Philippines app.',
+            codeRevealedInStudio: false,
+            codeClaimedInRecipient: false,
+            isSharedRecipientView: false,
+            presetIdx: 0
+        };
+
+        // ==========================================
+        // 2. INITIALIZATION, URL ENCODING & UI RENDERING
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            const loadedFromUrl = loadStateFromUrl();
+
+            renderThemeSelector();
+            renderFontSelector();
+            renderSenderFontSelector();
+            renderAccentSwatches();
+            renderStickerPalette();
+            renderBrandGrid();
+            renderAmountGrid();
+            initSnowflakes();
+            syncInputsFromState();
+            syncCardPreview();
+            syncGiftCardPreview();
+
+            if (loadedFromUrl) {
+                enterSharedRecipientMode();
+            }
+        });
+
+        function encodeGiftPayload() {
+            const payload = {
+                t: state.themeId,
+                r: state.recipient,
+                s: state.sender,
+                h: state.headline,
+                m: state.message,
+                f: state.font,
+                sf: state.senderFont,
+                a: state.customAccent,
+                sn: state.snowEnabled ? 1 : 0,
+                st: state.placedStickers.map(item => [item.emoji, Math.round(item.x), Math.round(item.y)]),
+                ga: state.giftAttached ? 1 : 0,
+                b: state.brandId,
+                cb: state.customBrandName,
+                am: getEffectiveAmount(),
+                gc: state.giftCode.trim(),
+                gp: state.giftPin.trim(),
+                ge: state.giftExpiry.trim(),
+                gu: state.giftRedeemUrl.trim(),
+                gn: state.giftNotes.trim()
+            };
+            const json = JSON.stringify(payload);
+            const bytes = new TextEncoder().encode(json);
+            let binary = '';
+            bytes.forEach(b => binary += String.fromCharCode(b));
+            return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function decodeGiftPayload(encoded) {
+            try {
+                let base64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+                while (base64.length % 4) base64 += '=';
+                const binary = atob(base64);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+                const json = new TextDecoder().decode(bytes);
+                return JSON.parse(json);
+            } catch (e) {
+                console.error('Failed to decode gift link payload:', e);
+                return null;
+            }
+        }
+
+        function loadStateFromUrl() {
+            const hashMatch = window.location.hash.match(/gift=([^&]+)/);
+            const searchParams = new URLSearchParams(window.location.search);
+            const rawParam = hashMatch ? hashMatch[1] : searchParams.get('gift');
+            if (!rawParam) return false;
+
+            const data = decodeGiftPayload(rawParam);
+            if (!data) return false;
+
+            if (data.t) state.themeId = data.t;
+            if (typeof data.r === 'string') state.recipient = data.r;
+            if (typeof data.s === 'string') state.sender = data.s;
+            if (typeof data.h === 'string') state.headline = data.h;
+            if (typeof data.m === 'string') state.message = data.m;
+            if (data.f) state.font = data.f;
+            if (data.sf) state.senderFont = data.sf;
+            state.customAccent = data.a || null;
+            state.snowEnabled = data.sn !== 0;
+            if (Array.isArray(data.st)) {
+                state.placedStickers = data.st.map((arr, idx) => ({
+                    uid: idx + 1,
+                    emoji: arr[0],
+                    x: arr[1],
+                    y: arr[2]
+                }));
+            }
+            state.giftAttached = data.ga !== 0;
+            if (data.b) state.brandId = data.b;
+            if (typeof data.cb === 'string') state.customBrandName = data.cb;
+            if (typeof data.am === 'number') {
+                if ([500, 1000, 2500, 5000].includes(data.am)) {
+                    state.amount = data.am;
+                } else {
+                    state.amount = 'Custom';
+                    state.customAmount = data.am;
+                }
+            }
+            state.voucherMode = 'manual';
+            state.giftCode = data.gc || '';
+            state.giftPin = data.gp || '';
+            state.giftExpiry = data.ge || '';
+            state.giftRedeemUrl = data.gu || '';
+            state.giftNotes = data.gn || '';
+            return true;
+        }
+
+        function buildRecipientShareUrl() {
+            const encoded = encodeGiftPayload();
+            const baseUrl = window.location.href.split('#')[0].split('?')[0];
+            return `${baseUrl}#gift=${encoded}`;
+        }
+
+        function syncInputsFromState() {
+            document.getElementById('input-recipient').value = state.recipient;
+            document.getElementById('input-sender').value = state.sender;
+            document.getElementById('input-headline').value = state.headline;
+            document.getElementById('input-message').value = state.message;
+            document.getElementById('toggle-snow').checked = state.snowEnabled;
+            toggleSnow(state.snowEnabled);
+
+            document.getElementById('toggle-giftcard').checked = state.giftAttached;
+            toggleGiftCardAttachment(state.giftAttached);
+
+            document.getElementById('input-custom-brand').value = state.customBrandName;
+            document.getElementById('input-voucher-code').value = state.giftCode;
+            document.getElementById('input-voucher-pin').value = state.giftPin;
+            document.getElementById('input-voucher-expiry').value = state.giftExpiry;
+            document.getElementById('input-voucher-url').value = state.giftRedeemUrl;
+            document.getElementById('input-voucher-notes').value = state.giftNotes;
+
+            const theme = THEMES.find(t => t.id === state.themeId);
+            if (theme) document.getElementById('current-theme-label').textContent = theme.name;
+            const fontObj = FONT_OPTIONS.find(f => f.id === state.font);
+            if (fontObj) document.getElementById('current-font-label').textContent = fontObj.label;
+            const senderFontObj = SENDER_FONT_OPTIONS.find(f => f.id === state.senderFont);
+            if (senderFontObj) document.getElementById('current-sender-font-label').textContent = senderFontObj.label;
+        }
+
+        function enterSharedRecipientMode() {
+            state.isSharedRecipientView = true;
+            const modal = document.getElementById('recipient-modal');
+            modal.classList.remove('hidden');
+            document.getElementById('env-recipient-name').textContent = state.recipient || 'You';
+            document.getElementById('recipient-mode-badge').textContent = 'Private Holiday Delivery';
+            document.getElementById('btn-close-recipient-modal').classList.add('hidden');
+            document.getElementById('recipient-shared-footer').classList.remove('hidden');
+            resetEnvelopeAnimation();
+            lucide.createIcons();
+        }
+
+        function exitSharedRecipientMode() {
+            state.isSharedRecipientView = false;
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+            document.getElementById('recipient-modal').classList.add('hidden');
+            document.getElementById('recipient-mode-badge').textContent = 'Recipient Experience Preview';
+            document.getElementById('btn-close-recipient-modal').classList.remove('hidden');
+            document.getElementById('recipient-shared-footer').classList.add('hidden');
+            showToast('Switched to Noël & Co. Creator Studio');
+        }
+
+        function renderThemeSelector() {
+            const container = document.getElementById('theme-grid');
+            container.innerHTML = THEMES.map(t => {
+                const isSelected = t.id === state.themeId;
+                return `
+                    <button type="button" onclick="selectTheme('${t.id}')"
+                        class="flex items-center gap-2 p-2 rounded-xl border text-left transition ${isSelected ? 'border-emerald-900 bg-emerald-950/5 ring-2 ring-emerald-900/20' : 'border-stone-200 hover:border-stone-300 bg-white'}">
+                        <span class="w-6 h-6 rounded-lg shrink-0 border shadow-inner" style="background: ${t.bg}; border-color: ${t.border};"></span>
+                        <span class="text-xs font-semibold text-stone-800 truncate">${t.name}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderAccentSwatches() {
+            const container = document.getElementById('accent-swatches');
+            container.innerHTML = ACCENT_COLORS.map(c => {
+                const isSelected = state.customAccent === c.hex;
+                return `
+                    <button type="button" onclick="selectAccentColor('${c.hex}')" title="${c.name}"
+                        class="w-7 h-7 rounded-full border-2 shadow-sm transition transform hover:scale-110 ${isSelected ? 'ring-2 ring-offset-2 ring-emerald-900 scale-110' : 'border-stone-300'}"
+                        style="background-color: ${c.hex};">
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderFontSelector() {
+            const container = document.getElementById('font-grid');
+            if (!container) return;
+            container.innerHTML = FONT_OPTIONS.map(f => {
+                const isSelected = f.id === state.font;
+                return `
+                    <button type="button" onclick="updateCardState('font', '${f.id}')" id="font-btn-${f.id}"
+                        class="flex flex-col items-start justify-between p-2.5 rounded-xl border text-left transition ${isSelected ? 'bg-emerald-950 text-gold-300 border-emerald-950 shadow-sm ring-2 ring-emerald-900/20' : 'bg-cream-50/60 border-stone-200 text-stone-800 hover:bg-cream-100 hover:border-stone-300'}">
+                        <span class="${f.twClass} text-base sm:text-lg leading-tight truncate w-full">${f.previewText}</span>
+                        <span class="text-[10px] uppercase tracking-wider mt-1 ${isSelected ? 'text-gold-300/80 font-semibold' : 'text-stone-500'}">${f.label}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderSenderFontSelector() {
+            const container = document.getElementById('sender-font-grid');
+            if (!container) return;
+            const sampleName = (state.sender || 'The Santos Family').trim() || 'The Santos Family';
+            container.innerHTML = SENDER_FONT_OPTIONS.map(sf => {
+                const isSelected = sf.id === state.senderFont;
+                return `
+                    <button type="button" onclick="updateCardState('senderFont', '${sf.id}')" id="sender-font-btn-${sf.id}"
+                        class="flex flex-col items-start justify-between p-2.5 rounded-xl border text-left transition ${isSelected ? 'bg-emerald-950 text-gold-300 border-emerald-950 shadow-sm ring-2 ring-emerald-900/20' : 'bg-cream-50/60 border-stone-200 text-stone-800 hover:bg-cream-100 hover:border-stone-300'}">
+                        <span class="${sf.previewClass} leading-tight truncate w-full">${sampleName}</span>
+                        <span class="text-[10px] uppercase tracking-wider mt-1 ${isSelected ? 'text-gold-300/80 font-semibold' : 'text-stone-500'}">${sf.label}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderStickerPalette() {
+            const container = document.getElementById('sticker-palette');
+            container.innerHTML = STICKERS.map(s => `
+                <button type="button" onclick="addSticker('${s.emoji}')" title="Add ${s.label}"
+                    class="flex flex-col items-center justify-center py-2 px-1 rounded-xl border border-stone-200 bg-cream-50 hover:bg-cream-200/70 hover:scale-105 transition">
+                    <span class="text-xl leading-none">${s.emoji}</span>
+                    <span class="text-[9px] font-medium text-stone-600 mt-1">${s.label}</span>
+                </button>
+            `).join('');
+        }
+
+        function renderBrandGrid() {
+            const container = document.getElementById('brand-grid');
+            container.innerHTML = GIFT_BRANDS.map(b => {
+                const isSelected = b.id === state.brandId;
+                return `
+                    <button type="button" onclick="selectBrand('${b.id}')"
+                        class="flex flex-col items-center justify-center p-2.5 rounded-xl border text-center transition ${isSelected ? 'border-emerald-900 bg-emerald-950 text-gold-300 shadow-sm' : 'border-stone-200 bg-cream-50/60 text-stone-700 hover:bg-cream-100'}">
+                        <span class="text-xl mb-1">${b.icon}</span>
+                        <span class="text-[11px] font-semibold truncate w-full">${b.name}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderAmountGrid() {
+            const container = document.getElementById('amount-grid');
+            container.innerHTML = AMOUNTS.map(amt => {
+                const isSelected = state.amount === amt;
+                const label = typeof amt === 'number' ? formatPeso(amt) : amt;
+                return `
+                    <button type="button" onclick="selectAmount(${typeof amt === 'number' ? amt : `'${amt}'`})"
+                        class="py-2 px-1 rounded-xl border text-xs font-bold transition ${isSelected ? 'bg-emerald-950 text-gold-300 border-emerald-950 shadow-sm' : 'bg-white text-stone-700 border-stone-200 hover:bg-cream-100'}">
+                        ${label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 3. CARD CUSTOMIZER INTERACTIONS
+        // ==========================================
+        function switchStudioTab(tab) {
+            const panelCard = document.getElementById('panel-card');
+            const panelGift = document.getElementById('panel-gift');
+            const tabCard = document.getElementById('tab-card');
+            const tabGift = document.getElementById('tab-gift');
+
+            if (tab === 'card') {
+                panelCard.classList.remove('hidden');
+                panelGift.classList.add('hidden');
+                tabCard.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition bg-emerald-950 text-gold-300 shadow-sm';
+                tabGift.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition text-stone-600 hover:text-emerald-950 hover:bg-cream-200/60';
+            } else {
+                panelCard.classList.add('hidden');
+                panelGift.classList.remove('hidden');
+                tabGift.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition bg-emerald-950 text-gold-300 shadow-sm';
+                tabCard.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition text-stone-600 hover:text-emerald-950 hover:bg-cream-200/60';
+            }
+        }
+
+        function selectTheme(themeId) {
+            state.themeId = themeId;
+            state.customAccent = null; // Reset custom accent to theme default
+            const theme = THEMES.find(t => t.id === themeId);
+            document.getElementById('current-theme-label').textContent = theme.name;
+            renderThemeSelector();
+            renderAccentSwatches();
+            syncCardPreview();
+        }
+
+        function selectAccentColor(hex) {
+            state.customAccent = hex;
+            renderAccentSwatches();
+            syncCardPreview();
+        }
+
+        function updateCardState(key, value) {
+            state[key] = value;
+            if (key === 'font') {
+                const fontObj = FONT_OPTIONS.find(f => f.id === value);
+                if (fontObj) {
+                    const labelEl = document.getElementById('current-font-label');
+                    if (labelEl) labelEl.textContent = fontObj.label;
+                }
+                renderFontSelector();
+            }
+            if (key === 'senderFont') {
+                const senderFontObj = SENDER_FONT_OPTIONS.find(f => f.id === value);
+                if (senderFontObj) {
+                    const labelEl = document.getElementById('current-sender-font-label');
+                    if (labelEl) labelEl.textContent = senderFontObj.label;
+                }
+                renderSenderFontSelector();
+            }
+            if (key === 'sender') {
+                renderSenderFontSelector();
+            }
+            syncCardPreview();
+        }
+
+        function cyclePresetMessage() {
+            state.presetIdx = (state.presetIdx + 1) % PRESET_MESSAGES.length;
+            state.message = PRESET_MESSAGES[state.presetIdx];
+            document.getElementById('input-message').value = state.message;
+            syncCardPreview();
+            showToast('Updated with a festive holiday message!');
+        }
+
+        function addSticker(emoji) {
+            if (state.placedStickers.length >= 10) {
+                showToast('Maximum 10 stickers placed! Click a sticker on the card to remove it.');
+                return;
+            }
+            // Place around card perimeter cleanly
+            const spots = [
+                { x: 15, y: 82 }, { x: 85, y: 82 }, { x: 50, y: 12 },
+                { x: 12, y: 48 }, { x: 88, y: 48 }, { x: 26, y: 16 },
+                { x: 74, y: 84 }, { x: 25, y: 84 }
+            ];
+            const spot = spots[state.placedStickers.length % spots.length];
+            state.placedStickers.push({
+                uid: Date.now() + Math.random(),
+                emoji,
+                x: spot.x + (Math.random() * 6 - 3),
+                y: spot.y + (Math.random() * 6 - 3)
+            });
+            renderCardStickers();
+        }
+
+        function removeSticker(uid) {
+            state.placedStickers = state.placedStickers.filter(s => s.uid !== uid);
+            renderCardStickers();
+        }
+
+        function clearStickers() {
+            state.placedStickers = [];
+            renderCardStickers();
+        }
+
+        function renderCardStickers() {
+            const layer = document.getElementById('card-stickers-layer');
+            layer.innerHTML = state.placedStickers.map(s => `
+                <button type="button" onclick="removeSticker(${s.uid})" title="Click to remove sticker"
+                    style="left: ${s.x}%; top: ${s.y}%; transform: translate(-50%, -50%);"
+                    class="absolute pointer-events-auto text-2xl sm:text-3xl hover:scale-125 transition-transform drop-shadow-md cursor-pointer">
+                    ${s.emoji}
+                </button>
+            `).join('');
+        }
+
+        function initSnowflakes() {
+            const snowLayer = document.getElementById('card-snow-layer');
+            let flakesHTML = '';
+            for (let i = 0; i < 24; i++) {
+                const left = Math.random() * 100;
+                const delay = Math.random() * 6;
+                const duration = 4.5 + Math.random() * 4;
+                const size = 10 + Math.random() * 10;
+                flakesHTML += `<span class="snowflake" style="left: ${left}%; animation-delay: ${delay}s; animation-duration: ${duration}s; font-size: ${size}px;">❄</span>`;
+            }
+            snowLayer.innerHTML = flakesHTML;
+        }
+
+        function toggleSnow(enabled) {
+            state.snowEnabled = enabled;
+            const snowLayer = document.getElementById('card-snow-layer');
+            snowLayer.style.display = enabled ? 'block' : 'none';
+        }
+
+        function syncCardPreview() {
+            const theme = THEMES.find(t => t.id === state.themeId);
+            const accent = state.customAccent || theme.accent;
+            const card = document.getElementById('live-card');
+
+            card.style.background = theme.bg;
+            card.style.borderColor = accent;
+            card.style.color = theme.text;
+
+            const badge = document.getElementById('card-top-badge');
+            badge.style.backgroundColor = theme.badgeBg;
+            badge.style.borderColor = accent;
+            badge.style.color = accent;
+
+            const divider = document.getElementById('card-divider');
+            divider.style.backgroundColor = accent;
+
+            const recipientEl = document.getElementById('card-recipient-display');
+            recipientEl.textContent = state.recipient.trim() ? `For ${state.recipient}` : 'For Someone Special';
+            recipientEl.style.color = accent;
+
+            const headlineEl = document.getElementById('card-headline-display');
+            headlineEl.textContent = state.headline || 'Season’s Greetings';
+            headlineEl.style.color = accent;
+
+            // Font family & responsive sizing mapping across all 8 options
+            const fontConfig = FONT_OPTIONS.find(f => f.id === state.font) || FONT_OPTIONS[0];
+            headlineEl.className = `${fontConfig.twClass} ${fontConfig.sizeClass} font-bold tracking-tight transition-all`;
+
+            const messageEl = document.getElementById('card-message-display');
+            messageEl.textContent = state.message;
+            messageEl.className = `${fontConfig.bodyClass} leading-relaxed opacity-95 max-w-md mx-auto transition-all`;
+            
+            const senderFontConfig = SENDER_FONT_OPTIONS.find(sf => sf.id === state.senderFont) || SENDER_FONT_OPTIONS[0];
+            const senderEl = document.getElementById('card-sender-display');
+            senderEl.textContent = state.sender || 'With Love';
+            senderEl.style.color = accent;
+            senderEl.className = `${senderFontConfig.twClass} transition-all`;
+
+            renderCardStickers();
+        }
+
+        // ==========================================
+        // 4. ELECTRONIC GIFT CARD LOGIC
+        // ==========================================
+        function toggleGiftCardAttachment(attached) {
+            state.giftAttached = attached;
+            const controls = document.getElementById('gift-card-controls');
+            const liveContainer = document.getElementById('live-gift-card-container');
+            const badge = document.getElementById('gift-badge');
+
+            if (attached) {
+                controls.classList.remove('opacity-40', 'pointer-events-none');
+                liveContainer.classList.remove('hidden');
+                badge.classList.remove('hidden');
+            } else {
+                controls.classList.add('opacity-40', 'pointer-events-none');
+                liveContainer.classList.add('hidden');
+                badge.classList.add('hidden');
+            }
+        }
+
+        function selectBrand(brandId) {
+            state.brandId = brandId;
+            const customWrapper = document.getElementById('custom-brand-wrapper');
+            if (brandId === 'custom') {
+                customWrapper.classList.remove('hidden');
+            } else {
+                customWrapper.classList.add('hidden');
+            }
+            const brand = GIFT_BRANDS.find(b => b.id === brandId);
+            if (brand && state.voucherMode === 'manual') {
+                state.giftRedeemUrl = brand.defaultUrl || '';
+                state.giftNotes = brand.defaultNotes || '';
+                document.getElementById('input-voucher-url').value = state.giftRedeemUrl;
+                document.getElementById('input-voucher-notes').value = state.giftNotes;
+            }
+            renderBrandGrid();
+            syncGiftCardPreview();
+        }
+
+        function setVoucherMode(mode) {
+            state.voucherMode = mode;
+            const manualBtn = document.getElementById('btn-mode-manual');
+            const demoBtn = document.getElementById('btn-mode-demo');
+            const manualForm = document.getElementById('manual-voucher-form');
+            const demoBox = document.getElementById('demo-voucher-box');
+
+            if (mode === 'manual') {
+                manualBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-bold transition bg-emerald-950 text-gold-300 shadow-sm';
+                demoBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold transition text-stone-600 hover:text-emerald-950';
+                manualForm.classList.remove('hidden');
+                demoBox.classList.add('hidden');
+                state.giftCode = document.getElementById('input-voucher-code').value;
+                state.giftPin = document.getElementById('input-voucher-pin').value;
+            } else {
+                demoBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-bold transition bg-emerald-950 text-gold-300 shadow-sm';
+                manualBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold transition text-stone-600 hover:text-emerald-950';
+                demoBox.classList.remove('hidden');
+                manualForm.classList.add('hidden');
+                if (!state.giftCode || state.giftCode === document.getElementById('input-voucher-code').value) {
+                    regenerateGiftCode();
+                    return;
+                }
+            }
+            state.codeRevealedInStudio = false;
+            syncGiftCardPreview();
+        }
+
+        function updateManualVoucher(field, value) {
+            state[field] = value;
+            state.codeRevealedInStudio = false;
+            syncGiftCardPreview();
+        }
+
+        function clearVoucherFields() {
+            state.giftCode = '';
+            state.giftPin = '';
+            document.getElementById('input-voucher-code').value = '';
+            document.getElementById('input-voucher-pin').value = '';
+            syncGiftCardPreview();
+            showToast('Cleared voucher code & PIN fields');
+        }
+
+        function prepareNextBatchRecipient() {
+            state.recipient = '';
+            state.giftCode = '';
+            state.giftPin = '';
+            state.codeRevealedInStudio = false;
+            document.getElementById('input-recipient').value = '';
+            document.getElementById('input-voucher-code').value = '';
+            document.getElementById('input-voucher-pin').value = '';
+            syncCardPreview();
+            syncGiftCardPreview();
+            document.getElementById('input-recipient').focus();
+            showToast('Ready for next recipient! Card design & amount preserved.');
+        }
+
+        function copyRecipientGiftLink() {
+            const url = buildRecipientShareUrl();
+            copyTextToClipboard(url);
+            if (!state.giftCode.trim() && state.giftAttached) {
+                showToast('Link copied! Reminder: Enter your issued voucher code before sending.');
+            } else {
+                showToast('Shareable recipient envelope link copied!');
+            }
+        }
+
+        function updateCustomBrandName(val) {
+            state.customBrandName = val;
+            syncGiftCardPreview();
+        }
+
+        function selectAmount(amt) {
+            state.amount = amt;
+            const customAmtWrapper = document.getElementById('custom-amount-wrapper');
+            if (amt === 'Custom') {
+                customAmtWrapper.classList.remove('hidden');
+            } else {
+                customAmtWrapper.classList.add('hidden');
+            }
+            renderAmountGrid();
+            syncGiftCardPreview();
+        }
+
+        function updateCustomAmount(val) {
+            const parsed = Math.max(50, Math.min(100000, Number(val) || 500));
+            state.customAmount = parsed;
+            syncGiftCardPreview();
+        }
+
+        function getEffectiveAmount() {
+            return state.amount === 'Custom' ? state.customAmount : state.amount;
+        }
+
+        function getEffectiveBrand() {
+            const brand = GIFT_BRANDS.find(b => b.id === state.brandId);
+            return {
+                ...brand,
+                displayName: brand.id === 'custom' ? (state.customBrandName.trim() || 'Holiday Gift Card') : brand.name
+            };
+        }
+
+        function regenerateGiftCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            const part1 = Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+            const part2 = Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+            state.giftCode = `PASKO-${part1}-${part2}`;
+            state.giftPin = Math.floor(1000 + Math.random() * 9000).toString();
+            state.codeRevealedInStudio = false;
+            syncGiftCardPreview();
+            showToast('Generated new secure e-gift voucher code');
+        }
+
+        function syncGiftCardPreview() {
+            const brand = getEffectiveBrand();
+            const amount = getEffectiveAmount();
+            const formattedPeso = formatPeso(amount);
+
+            document.getElementById('gift-badge').textContent = formattedPeso;
+            document.getElementById('gc-brand-icon').textContent = brand.icon;
+            document.getElementById('gc-brand-name').textContent = brand.displayName;
+            document.getElementById('gc-brand-tagline').textContent = brand.tagline;
+            document.getElementById('gc-amount-display').textContent = formattedPeso;
+
+            const visual = document.getElementById('gift-card-visual');
+            visual.className = `relative w-full rounded-2xl p-5 sm:p-6 text-white shadow-xl overflow-hidden transition-all duration-500 bg-gradient-to-br ${brand.gradient} border border-gold-400/40`;
+
+            document.getElementById('studio-code-display').textContent = state.giftCode || '—';
+            document.getElementById('studio-pin-display').textContent = state.giftPin || '—';
+
+            const maskedEl = document.getElementById('gc-code-masked');
+            const pinBadge = document.getElementById('gc-pin-badge');
+            const expiryBadge = document.getElementById('gc-expiry-badge');
+            const revealBtn = document.getElementById('btn-studio-reveal');
+
+            if (state.giftExpiry && state.giftExpiry.trim()) {
+                expiryBadge.textContent = `Valid: ${state.giftExpiry.trim()}`;
+                expiryBadge.classList.remove('hidden');
+            } else {
+                expiryBadge.classList.add('hidden');
+            }
+
+            const rawCode = (state.giftCode || '').trim();
+            const rawPin = (state.giftPin || '').trim();
+
+            if (!rawCode) {
+                maskedEl.textContent = 'AWAITING-VOUCHER-CODE';
+                pinBadge.classList.add('hidden');
+                revealBtn.innerHTML = `<i data-lucide="edit-3" class="w-3.5 h-3.5"></i><span>Enter Code</span>`;
+            } else if (state.codeRevealedInStudio) {
+                maskedEl.textContent = rawCode;
+                if (rawPin) {
+                    pinBadge.textContent = `CVV/PIN: ${rawPin}`;
+                    pinBadge.classList.remove('hidden');
+                } else {
+                    pinBadge.classList.add('hidden');
+                }
+                revealBtn.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i><span>Copied!</span>`;
+            } else {
+                const suffix = rawCode.length > 4 ? rawCode.slice(-4) : rawCode;
+                maskedEl.textContent = rawCode.length > 4 ? `••••••${suffix}` : '••••';
+                pinBadge.classList.add('hidden');
+                revealBtn.innerHTML = `<i data-lucide="eye" class="w-3.5 h-3.5"></i><span>Reveal &amp; Copy</span>`;
+            }
+            lucide.createIcons();
+        }
+
+        function toggleStudioCodeReveal() {
+            const rawCode = (state.giftCode || '').trim();
+            if (!rawCode) {
+                switchStudioTab('gift');
+                document.getElementById('input-voucher-code').focus();
+                showToast('Enter your issued Sodexo+ / Pluxee voucher code first');
+                return;
+            }
+            state.codeRevealedInStudio = true;
+            syncGiftCardPreview();
+            copyTextToClipboard(rawCode);
+            const pinInfo = state.giftPin.trim() ? ` (CVV/PIN: ${state.giftPin.trim()})` : '';
+            showToast(`Copied code ${rawCode}${pinInfo}`);
+        }
+
+        // ==========================================
+        // 5. INTERACTIVE ENVELOPE RECIPIENT MODE
+        // ==========================================
+        function openRecipientExperience() {
+            const modal = document.getElementById('recipient-modal');
+            modal.classList.remove('hidden');
+            document.getElementById('env-recipient-name').textContent = state.recipient || 'You';
+            resetEnvelopeAnimation();
+            lucide.createIcons();
+        }
+
+        function closeRecipientExperience() {
+            document.getElementById('recipient-modal').classList.add('hidden');
+        }
+
+        function resetEnvelopeAnimation() {
+            const envStage = document.getElementById('envelope-stage');
+            const unfoldedStage = document.getElementById('unfolded-stage');
+            const envelope = document.getElementById('holiday-envelope');
+
+            state.codeClaimedInRecipient = false;
+            envelope.classList.remove('envelope-open');
+            envStage.classList.remove('hidden');
+            unfoldedStage.classList.add('hidden');
+        }
+
+        function openEnvelopeSeal() {
+            const envelope = document.getElementById('holiday-envelope');
+            if (envelope.classList.contains('envelope-open')) return;
+
+            envelope.classList.add('envelope-open');
+
+            // Trigger celebratory confetti burst
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 70,
+                    spread: 65,
+                    origin: { y: 0.55 },
+                    colors: ['#d4a338', '#b91c1c', '#0b3d30', '#ffffff']
+                });
+            }
+
+            // Transition to unfolded card view after flap opens
+            setTimeout(() => {
+                document.getElementById('envelope-stage').classList.add('hidden');
+                const unfoldedStage = document.getElementById('unfolded-stage');
+                unfoldedStage.classList.remove('hidden');
+
+                // Clone the live card cleanly for recipient view
+                const liveCard = document.getElementById('live-card');
+                const clonedCard = liveCard.cloneNode(true);
+                clonedCard.id = 'recipient-cloned-card';
+                // Remove click-to-delete pointer events on stickers in recipient mode
+                clonedCard.querySelectorAll('button').forEach(btn => {
+                    btn.onclick = null;
+                    btn.classList.remove('cursor-pointer', 'hover:scale-125');
+                });
+
+                const cardMount = document.getElementById('recipient-card-mount');
+                cardMount.innerHTML = '';
+                cardMount.appendChild(clonedCard);
+
+                // Render interactive claimable E-Gift Card if attached
+                renderRecipientGiftCard();
+            }, 950);
+        }
+
+        function renderRecipientGiftCard() {
+            const giftMount = document.getElementById('recipient-gift-mount');
+            if (!state.giftAttached) {
+                giftMount.innerHTML = '';
+                return;
+            }
+
+            const brand = getEffectiveBrand();
+            const amount = getEffectiveAmount();
+            const formattedPeso = formatPeso(amount);
+            const rawCode = (state.giftCode || '').trim() || 'PENDING-ISSUANCE';
+            const rawPin = (state.giftPin || '').trim();
+            const rawExpiry = (state.giftExpiry || '').trim();
+            const rawUrl = (state.giftRedeemUrl || '').trim();
+            const rawNotes = (state.giftNotes || '').trim();
+
+            giftMount.innerHTML = `
+                <div class="rounded-2xl p-5 sm:p-6 text-white shadow-2xl bg-gradient-to-br ${brand.gradient} border-2 border-gold-400/60 relative overflow-hidden space-y-4">
+                    <div class="gift-card-shine absolute inset-0 pointer-events-none"></div>
+                    <div class="relative z-10 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-3xl border border-white/25 shrink-0">
+                                ${brand.icon}
+                            </div>
+                            <div>
+                                <span class="text-[11px] uppercase tracking-widest text-gold-300 font-bold block">Pamasko E-Gift For You</span>
+                                <h4 class="text-xl font-bold">${brand.displayName}</h4>
+                                <p class="text-[11px] text-white/75">${brand.tagline}</p>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="text-3xl font-extrabold text-gold-300">${formattedPeso}</span>
+                            ${rawExpiry ? `<span class="block text-[10px] text-white/75 mt-0.5">Valid until ${rawExpiry}</span>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="relative z-10 pt-4 border-t border-white/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <span class="text-[10px] uppercase tracking-widest text-white/75 block">Gift / Activation Code</span>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <p id="recipient-voucher-code" class="font-mono text-base sm:text-lg font-bold text-gold-200 tracking-wider">
+                                    ${state.codeClaimedInRecipient ? rawCode : '••••••' + (rawCode.length > 4 ? rawCode.slice(-4) : '') + ' (Tap to Claim)'}
+                                </p>
+                                ${state.codeClaimedInRecipient && rawPin ? `
+                                    <button type="button" onclick="copyVoucherPin()" title="Copy CVV / PIN"
+                                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/35 hover:bg-black/50 border border-white/20 font-mono text-xs text-white transition">
+                                        <span>CVV/PIN: <strong>${rawPin}</strong></span>
+                                        <i data-lucide="copy" class="w-3 h-3 text-gold-300"></i>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                        <button type="button" onclick="claimRecipientGiftCard()"
+                            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-400 to-gold-500 hover:from-gold-300 hover:to-gold-400 text-emerald-950 font-bold text-xs sm:text-sm shadow-lg transition flex items-center justify-center gap-2 shrink-0">
+                            <i data-lucide="gift" class="w-4 h-4"></i>
+                            <span>${state.codeClaimedInRecipient ? 'Copy Gift Code' : 'Reveal & Claim Gift'}</span>
+                        </button>
+                    </div>
+
+                    ${state.codeClaimedInRecipient ? `
+                        <div class="relative z-10 pt-3 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                            <p class="text-white/85 leading-relaxed flex-1">
+                                <span class="text-gold-300 font-semibold">How to redeem:</span> ${rawNotes || 'Present this code at any participating merchant.'}
+                            </p>
+                            <div class="flex items-center gap-2 shrink-0">
+                                ${rawUrl ? `
+                                    <a href="${rawUrl}" target="_blank" rel="noopener noreferrer"
+                                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-semibold transition">
+                                        <span>Redeem Online</span>
+                                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                    </a>
+                                ` : ''}
+                                <button type="button" onclick="downloadVoucherReceipt()"
+                                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-black/30 hover:bg-black/45 border border-white/20 text-gold-200 font-semibold transition">
+                                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                    <span>Save Voucher</span>
+                                </button>
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function claimRecipientGiftCard() {
+            const rawCode = (state.giftCode || '').trim() || 'PENDING-ISSUANCE';
+            if (!state.codeClaimedInRecipient) {
+                state.codeClaimedInRecipient = true;
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 90,
+                        spread: 80,
+                        origin: { y: 0.7 }
+                    });
+                }
+                renderRecipientGiftCard();
+            }
+            copyTextToClipboard(rawCode);
+            showToast(`Gift code ${rawCode} copied to clipboard!`);
+        }
+
+        function copyVoucherPin() {
+            const rawPin = (state.giftPin || '').trim();
+            if (!rawPin) return;
+            copyTextToClipboard(rawPin);
+            showToast(`CVV / PIN ${rawPin} copied!`);
+        }
+
+        function downloadVoucherReceipt() {
+            const canvas = document.getElementById('export-canvas');
+            const ctx = canvas.getContext('2d');
+            const brand = getEffectiveBrand();
+            const amount = formatPeso(getEffectiveAmount());
+            const rawCode = (state.giftCode || '').trim() || 'PENDING';
+            const rawPin = (state.giftPin || '').trim();
+            const rawExpiry = (state.giftExpiry || '').trim();
+
+            ctx.fillStyle = '#062c22';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = '#d4a338';
+            ctx.lineWidth = 10;
+            ctx.strokeRect(48, 48, canvas.width - 96, canvas.height - 96);
+
+            ctx.fillStyle = '#f3d999';
+            ctx.font = 'bold 28px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('NOËL & CO. DIGITAL E-GIFT VOUCHER', canvas.width / 2, 160);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 54px Inter, sans-serif';
+            ctx.fillText(brand.displayName, canvas.width / 2, 270);
+
+            ctx.fillStyle = '#f3d999';
+            ctx.font = '800 96px Inter, sans-serif';
+            ctx.fillText(amount, canvas.width / 2, 400);
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.fillRect(140, 470, canvas.width - 280, 220);
+            ctx.strokeStyle = '#f3d999';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(140, 470, canvas.width - 280, 220);
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = 'bold 24px Inter, sans-serif';
+            ctx.fillText('GIFT / ACTIVATION CODE', canvas.width / 2, 530);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 52px monospace';
+            ctx.fillText(rawCode, canvas.width / 2, 605);
+
+            if (rawPin) {
+                ctx.fillStyle = '#f3d999';
+                ctx.font = 'bold 30px monospace';
+                ctx.fillText(`CVV / PIN: ${rawPin}`, canvas.width / 2, 660);
+            }
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '26px Inter, sans-serif';
+            if (rawExpiry) {
+                ctx.fillText(`Valid Until: ${rawExpiry}`, canvas.width / 2, 760);
+            }
+            ctx.fillText(`For: ${state.recipient || 'Valued Recipient'}  •  From: ${state.sender || 'Sender'}`, canvas.width / 2, 820);
+
+            wrapCanvasText(ctx, state.giftNotes || brand.tagline, canvas.width / 2, 910, 780, 38);
+
+            const link = document.createElement('a');
+            link.download = `${brand.displayName.replace(/[^a-z0-9]/gi, '-')}-Voucher.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('E-Gift voucher receipt saved as PNG!');
+        }
+
+        // ==========================================
+        // 6. SHARE, CLIPBOARD & CANVAS PNG EXPORT
+        // ==========================================
+        function openShareModal() {
+            const shareUrl = buildRecipientShareUrl();
+            document.getElementById('share-url-input').value = shareUrl;
+            const warningEl = document.getElementById('share-missing-code-warning');
+            if (state.giftAttached && !state.giftCode.trim()) {
+                warningEl.classList.remove('hidden');
+            } else {
+                warningEl.classList.add('hidden');
+            }
+            const localWarningEl = document.getElementById('share-local-file-warning');
+            if (window.location.protocol === 'file:') {
+                localWarningEl.classList.remove('hidden');
+            } else {
+                localWarningEl.classList.add('hidden');
+            }
+            document.getElementById('share-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeShareModal() {
+            document.getElementById('share-modal').classList.add('hidden');
+        }
+
+        function copyShareUrl() {
+            const input = document.getElementById('share-url-input');
+            copyTextToClipboard(input.value);
+            showToast('Shareable envelope link copied to clipboard!');
+        }
+
+        function handleEmailSend(e) {
+            e.preventDefault();
+            const email = document.getElementById('recipient-email-input').value;
+            const shareUrl = document.getElementById('share-url-input').value;
+            const recipientName = (state.recipient || 'Friend').trim();
+            const senderName = (state.sender || 'Us').trim();
+            const subject = encodeURIComponent(`🎄 Special Holiday Delivery for ${recipientName} from ${senderName}`);
+            const body = encodeURIComponent(`Maligayang Pasko, ${recipientName}!\n\n${senderName} sent you a sealed holiday greeting with a little festive surprise tucked inside.\n\nTap the link below to break the wax seal and open your holiday envelope:\n${shareUrl}\n\nWarmest holiday wishes,\n${senderName}`);
+            window.open(`mailto:${email}?subject=${subject}&body=${body}`, '_blank');
+            closeShareModal();
+            showToast(`Opened email draft for ${email}!`);
+        }
+
+        function copyTextToClipboard(text) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+            } catch (err) {
+                console.error('Copy failed', err);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function downloadCardAsImage() {
+            const canvas = document.getElementById('export-canvas');
+            const ctx = canvas.getContext('2d');
+            const theme = THEMES.find(t => t.id === state.themeId);
+            const accent = state.customAccent || theme.accent;
+
+            // Background Gradient
+            const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            grad.addColorStop(0, theme.canvasBg1);
+            grad.addColorStop(1, theme.canvasBg2);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Decorative Inner Frame
+            ctx.strokeStyle = accent;
+            ctx.lineWidth = 10;
+            ctx.strokeRect(48, 48, canvas.width - 96, canvas.height - 96);
+
+            ctx.lineWidth = 2;
+            ctx.strokeRect(68, 68, canvas.width - 136, canvas.height - 136);
+
+            // Header Tag
+            ctx.fillStyle = accent;
+            ctx.font = 'bold 26px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText("SEASON'S GREETINGS", canvas.width / 2, 165);
+
+            // Recipient
+            ctx.font = '600 32px Inter, sans-serif';
+            const recText = state.recipient.trim() ? `FOR ${state.recipient.toUpperCase()}` : 'FOR YOU';
+            ctx.fillText(recText, canvas.width / 2, 235);
+
+            // Headline
+            ctx.fillStyle = accent;
+            const fontConfig = FONT_OPTIONS.find(f => f.id === state.font) || FONT_OPTIONS[0];
+            ctx.font = fontConfig.canvasFont;
+            wrapCanvasText(ctx, state.headline, canvas.width / 2, 390, 840, fontConfig.canvasLineHeight);
+
+            // Divider Line
+            ctx.fillStyle = accent;
+            ctx.fillRect(canvas.width / 2 - 70, 560, 140, 4);
+
+            // Message Body
+            ctx.fillStyle = theme.text;
+            ctx.font = state.font === 'playfair' || state.font === 'serif' || state.font === 'script'
+                ? '38px "Cormorant Garamond", Georgia, serif'
+                : '32px "Plus Jakarta Sans", Inter, sans-serif';
+            wrapCanvasText(ctx, state.message, canvas.width / 2, 645, 800, 50);
+
+            // Placed Stickers
+            state.placedStickers.forEach(s => {
+                const sx = (s.x / 100) * (canvas.width - 160) + 80;
+                const sy = (s.y / 100) * (canvas.height - 160) + 80;
+                ctx.font = '64px sans-serif';
+                ctx.fillText(s.emoji, sx, sy);
+            });
+
+            // Gift Card Banner at Bottom if Attached
+            if (state.giftAttached) {
+                const brand = getEffectiveBrand();
+                const amount = getEffectiveAmount();
+                const formattedPeso = formatPeso(amount);
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+                ctx.fillRect(140, 875, canvas.width - 280, 110);
+                ctx.strokeStyle = accent;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(140, 875, canvas.width - 280, 110);
+
+                ctx.fillStyle = accent;
+                ctx.font = 'bold 28px Inter, sans-serif';
+                ctx.fillText(`${brand.icon}  ${formattedPeso} ${brand.displayName} E-Gift Included`, canvas.width / 2, 940);
+            }
+
+            // Sender Signature
+            ctx.fillStyle = theme.text;
+            ctx.font = '24px Inter, sans-serif';
+            ctx.fillText('WARMEST WISHES,', canvas.width / 2, 1045);
+
+            const senderFontConfig = SENDER_FONT_OPTIONS.find(sf => sf.id === state.senderFont) || SENDER_FONT_OPTIONS[0];
+            ctx.fillStyle = accent;
+            ctx.font = senderFontConfig.canvasFont;
+            ctx.fillText(state.sender || 'With Love', canvas.width / 2, 1110);
+
+            // Trigger Download
+            const link = document.createElement('a');
+            link.download = 'Holiday-Greeting-Card.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('Holiday card downloaded as PNG!');
+        }
+
+        function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+            const words = text.split(' ');
+            let line = '';
+            let currentY = y;
+
+            for (let n = 0; n < words.length; n++) {
+                const testLine = line + words[n] + ' ';
+                const metrics = ctx.measureText(testLine);
+                if (metrics.width > maxWidth && n > 0) {
+                    ctx.fillText(line.trim(), x, currentY);
+                    line = words[n] + ' ';
+                    currentY += lineHeight;
+                } else {
+                    line = testLine;
+                }
+            }
+            ctx.fillText(line.trim(), x, currentY);
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-emerald-950 text-cream-50 border border-gold-400/50 px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-300 transform translate-y-2 opacity-0';
+            toast.innerHTML = `<span class="text-gold-300">✦</span><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
