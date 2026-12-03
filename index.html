@@ -86,7 +86,8 @@
         /* Falling snow animation */
         @keyframes snowfall {
             0% {
-                transform: translate3d(0, -30px, 0) rotate(0deg);
+                top: -5%;
+                transform: translateX(0) rotate(0deg);
                 opacity: 0;
             }
             10% {
@@ -96,18 +97,19 @@
                 opacity: 0.85;
             }
             100% {
-                transform: translate3d(22px, 680px, 0) rotate(360deg);
+                top: 105%;
+                transform: translateX(22px) rotate(360deg);
                 opacity: 0;
             }
         }
 
         .snowflake {
             position: absolute;
-            top: 0;
+            top: -5%;
             color: white;
             user-select: none;
             pointer-events: none;
-            will-change: transform, opacity;
+            will-change: top, transform, opacity;
             animation: snowfall linear infinite;
         }
 
