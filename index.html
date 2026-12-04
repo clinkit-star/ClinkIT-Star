@@ -532,14 +532,14 @@
                     <div id="outlook-preview-surface" class="rounded-xl border border-stone-700 bg-[#1f1f1f] p-4 transition-colors">
                         <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-white/10" id="outlook-preview-topbar">
                             <span class="text-[10px] font-semibold tracking-wider uppercase opacity-60" id="outlook-preview-mode-text" style="color:#e5e5e5;">New Outlook Dark Mode Simulation</span>
-                            <span id="outlook-preview-badge" class="text-[10px] font-bold text-gold-300">Transparent Gold Frame</span>
+                            <span id="outlook-preview-badge" class="text-[10px] font-bold text-gold-300">Match Studio Card ✨</span>
                         </div>
-                        <div id="outlook-email-live-preview" class="overflow-x-auto"></div>
+                        <div id="outlook-email-live-preview" class="overflow-x-auto flex flex-col items-center"></div>
                     </div>
 
                     <button type="button" onclick="copyRichOutlookEmail()" class="w-full py-3 px-4 rounded-xl bg-crimson-700 hover:bg-crimson-600 text-gold-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition shadow-md">
                         <i data-lucide="clipboard-check" class="w-4 h-4 text-gold-300"></i>
-                        <span>Copy Invitation for Outlook (Ctrl + V)</span>
+                        <span>Copy Glistening Card for Outlook (Ctrl + V)</span>
                     </button>
                 </div>
 
@@ -657,6 +657,7 @@
 
     <!-- Hidden Canvas for PNG Rendering -->
     <canvas id="export-canvas" width="900" height="1200" class="hidden"></canvas>
+    <canvas id="outlook-card-canvas" width="520" height="620" class="hidden"></canvas>
 
     <!-- ===================================================================== -->
     <!-- OPTIMIZED APPLICATION LOGIC & STATE MANAGEMENT                        -->
@@ -776,7 +777,7 @@
             message: MESSAGE_PRESETS[0],
             font: 'script',
             motif: 'sparkles',
-            outlookCardStyle: 'transparent_gold',
+            outlookCardStyle: 'match_studio',
             hasGift: true,
             giftBrand: 'sodexo',
             currency: '₱',
@@ -996,11 +997,10 @@
                 { id: 'input-sender', key: 'sender', patch: () => patchLiveText('card-sender', state.sender || 'Paul & Shanty') },
                 { id: 'input-headline', key: 'headline', patch: () => patchLiveText('card-headline', state.headline || 'Happy Holidays!') },
                 { id: 'input-message', key: 'message', patch: () => patchLiveText('card-message', state.message) },
-                { id: 'input-currency', key: 'currency', patch: updateGiftValueAndNote },
-                { id: 'input-amount', key: 'amount', patch: updateGiftValueAndNote },
-                { id: 'input-code', key: 'code', patch: () => patchLiveText('gift-code', state.code || 'SDX-0000-0000') },
-                { id: 'input-pin', key: 'pin', patch: renderGiftPreviewOnly },
-                { id: 'input-redeem-url', key: 'redeemUrl', patch: renderGiftPreviewOnly },
+                { id: 'input-amount', key: 'amount', patch: () => patchLiveText('gift-amount', `${state.currency}${state.amount || '0'}`) },
+                { id: 'input-code', key: 'code', patch: () => patchLiveText('gift-code', state.code || '—') },
+                { id: 'input-pin', key: 'pin', patch: () => renderGiftPreviewOnly() },
+                { id: 'input-redeem-url', key: 'redeemUrl', patch: () => renderGiftPreviewOnly() },
                 { id: 'input-redeem-note', key: 'redeemNote', patch: () => patchLiveText('gift-note', state.redeemNote) }
             ];
 
@@ -1013,42 +1013,45 @@
                 });
             });
 
-            const shareEmailEl = $('share-email-to');
-            if (shareEmailEl) shareEmailEl.addEventListener('input', updateMailtoHref);
-        }
-
-        function patchLiveText(slotName, value) {
-            const target = document.querySelector(`#live-card-mount [data-slot="${slotName}"], #live-gift-mount [data-slot="${slotName}"]`);
-            if (target) target.textContent = value;
-        }
-
-        function updateGiftValueAndNote() {
-            const noteEl = $('input-redeem-note');
-            if (noteEl && noteEl.value.includes('credit your')) {
-                noteEl.value = noteEl.value.replace(/credit your [^\s]+ wallet/, `credit your ${state.currency}${state.amount} wallet`);
-                state.redeemNote = noteEl.value;
-                patchLiveText('gift-note', state.redeemNote);
+            const currEl = $('input-currency');
+            if (currEl) {
+                currEl.addEventListener('change', (e) => {
+                    state.currency = e.target.value;
+                    patchLiveText('gift-amount', `${state.currency}${state.amount || '0'}`);
+                });
             }
-            patchLiveText('gift-value', `${state.currency}${state.amount}`);
+
+            const emailToEl = $('share-email-to');
+            if (emailToEl) {
+                emailToEl.addEventListener('input', updateMailtoHref);
+            }
         }
 
         function syncInputsFromState() {
-            $('input-recipient').value = state.recipient;
-            $('input-sender').value = state.sender;
-            $('input-headline').value = state.headline;
-            $('input-message').value = state.message;
-            $('input-currency').value = state.currency;
-            $('input-amount').value = state.amount;
-            $('input-code').value = state.code;
-            $('input-pin').value = state.pin;
-            $('input-redeem-url').value = state.redeemUrl;
-            $('input-redeem-note').value = state.redeemNote;
-            $('toggle-gift').checked = state.hasGift;
+            $('input-recipient').value = state.recipient || '';
+            $('input-sender').value = state.sender || '';
+            $('input-headline').value = state.headline || '';
+            $('input-message').value = state.message || '';
             $('input-music-tune').value = state.musicTune || 'sleigh';
+            $('toggle-gift').checked = !!state.hasGift;
+            $('gift-fields-container').classList.toggle('hidden', !state.hasGift);
+            $('gift-active-dot').classList.toggle('hidden', !state.hasGift);
+            $('input-currency').value = state.currency || '₱';
+            $('input-amount').value = state.amount || '500';
+            $('input-code').value = state.code || '';
+            $('input-pin').value = state.pin || '';
+            $('input-redeem-url').value = state.redeemUrl || DEFAULT_PORTAL_URL;
+            $('input-redeem-note').value = state.redeemNote || '';
             syncActiveSelectorClasses();
         }
 
-        // --- 4. STATE MUTATORS ---
+        function patchLiveText(slotName, textValue) {
+            document.querySelectorAll(`[data-slot="${slotName}"]`).forEach(el => {
+                el.textContent = textValue;
+            });
+        }
+
+        // --- 4. STUDIO INTERACTION HANDLERS ---
         function switchEditorTab(tab) {
             const isCard = tab === 'card';
             $('panel-card').classList.toggle('hidden', !isCard);
@@ -1062,17 +1065,11 @@
         function selectAccent(id) { state.accent = id; syncActiveSelectorClasses(); renderCardPreviewOnly(); }
         function selectFont(id) { state.font = id; syncActiveSelectorClasses(); renderCardPreviewOnly(); }
         function selectMotif(id) { state.motif = id; syncActiveSelectorClasses(); renderCardPreviewOnly(); }
-        function toggleSnowEffect() { state.snow = !state.snow; syncActiveSelectorClasses(); renderCardPreviewOnly(); }
 
-        function selectBrand(id) {
-            state.giftBrand = id;
-            const brand = BRAND_MAP[id];
-            if (brand) {
-                state.redeemUrl = brand.defaultUrl;
-                $('input-redeem-url').value = brand.defaultUrl;
-            }
+        function toggleSnowEffect() {
+            state.snow = !state.snow;
             syncActiveSelectorClasses();
-            renderGiftPreviewOnly();
+            renderCardPreviewOnly();
         }
 
         function setHeadline(text) {
@@ -1090,219 +1087,206 @@
 
         function toggleGiftAttachment() {
             state.hasGift = $('toggle-gift').checked;
-            $('gift-fields-container').classList.toggle('opacity-40', !state.hasGift);
-            $('gift-fields-container').classList.toggle('pointer-events-none', !state.hasGift);
+            $('gift-fields-container').classList.toggle('hidden', !state.hasGift);
             $('gift-active-dot').classList.toggle('hidden', !state.hasGift);
             renderGiftPreviewOnly();
         }
 
-        function setGiftAmount(val) {
-            state.amount = val;
-            $('input-amount').value = val;
-            updateGiftValueAndNote();
+        function selectBrand(id) {
+            state.giftBrand = id;
+            const brand = BRAND_MAP[id];
+            if (brand) {
+                state.redeemUrl = brand.defaultUrl;
+                $('input-redeem-url').value = brand.defaultUrl;
+            }
+            syncActiveSelectorClasses();
+            renderGiftPreviewOnly();
+        }
+
+        function setGiftAmount(amt) {
+            const oldAmt = state.amount;
+            state.amount = amt;
+            $('input-amount').value = amt;
+            if (state.redeemNote.includes(`${state.currency}${oldAmt}`)) {
+                state.redeemNote = state.redeemNote.replace(`${state.currency}${oldAmt}`, `${state.currency}${amt}`);
+                $('input-redeem-note').value = state.redeemNote;
+            }
+            renderGiftPreviewOnly();
         }
 
         function generateSampleCode() {
-            const p1 = Math.floor(1000 + Math.random() * 9000);
-            const p2 = Math.floor(1000 + Math.random() * 9000);
+            const seg1 = Math.floor(1000 + Math.random() * 9000);
+            const seg2 = Math.floor(1000 + Math.random() * 9000);
             const pin = Math.floor(1000 + Math.random() * 9000);
-            state.code = `SDX-${p1}-${p2}`;
-            state.pin = `${pin}`;
+            state.code = `SDX-${seg1}-${seg2}`;
+            state.pin = String(pin);
             $('input-code').value = state.code;
             $('input-pin').value = state.pin;
             renderGiftPreviewOnly();
-            showToast('Generated new sample Sodexo+ voucher code');
         }
 
         function resetForNextRecipient() {
             state.recipient = '';
+            state.code = '';
+            state.pin = '';
             $('input-recipient').value = '';
-            patchLiveText('card-recipient', 'For You');
-            generateSampleCode();
+            $('input-code').value = '';
+            $('input-pin').value = '';
+            renderFullPreview();
+            switchEditorTab('card');
             $('input-recipient').focus();
-            showToast('Ready for next recipient! Enter their name & code.');
+            showToast('Ready for next recipient! Enter their name & voucher code.');
         }
 
-        // --- 5. GRAPHICAL CARD & VOUCHER RENDERERS ---
-        function getGraphicalHeaderIllustration(layoutId, accentHex, isLight) {
-            const leafColor = isLight ? '#15803d' : '#22c55e';
-            const leafDark = isLight ? '#14532d' : '#15803d';
-            const berryColor = isLight ? '#be123c' : '#f43f5e';
-
+        // --- 5. ILLUSTRATED CARD & E-GIFT HTML BUILDERS ---
+        function buildLayoutIllustrationHtml(layoutId, accentHex, motifIcon) {
             if (layoutId === 'parol') {
                 return `
-                <div class="relative flex flex-col items-center mb-2 festive-emblem-glow">
-                    <svg width="88" height="88" viewBox="0 0 100 100" class="drop-shadow-md">
-                        <circle cx="50" cy="48" r="36" fill="none" stroke="${accentHex}" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.7" />
-                        <circle cx="50" cy="48" r="28" fill="${accentHex}" fill-opacity="0.14" stroke="${accentHex}" stroke-width="1.2" />
-                        <polygon points="50,12 59,36 85,36 64,51 72,76 50,61 28,76 36,51 15,36 41,36" fill="${accentHex}" fill-opacity="0.28" stroke="${accentHex}" stroke-width="2" stroke-linejoin="round" />
-                        <polygon points="50,22 55,39 73,39 59,49 64,66 50,56 36,66 41,49 27,39 45,39" fill="${accentHex}" stroke="#ffffff" stroke-width="0.8" stroke-opacity="0.6" />
-                        <path d="M35,73 L30,92 M35,73 L36,94 M65,73 L64,94 M65,73 L70,92" stroke="${accentHex}" stroke-width="1.8" stroke-linecap="round" />
+                <div class="relative flex flex-col items-center mb-3">
+                    <svg class="w-20 h-20 festive-emblem-glow" viewBox="0 0 100 100" fill="none">
+                        <circle cx="50" cy="50" r="38" stroke="${accentHex}" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.65"/>
+                        <polygon points="50,8 59,36 88,36 64,54 73,82 50,65 27,82 36,54 12,36 41,36" fill="${accentHex}" fill-opacity="0.18" stroke="${accentHex}" stroke-width="2"/>
+                        <polygon points="50,20 56,40 76,40 60,52 66,72 50,60 34,72 40,52 24,40 44,40" fill="${accentHex}" fill-opacity="0.35"/>
+                        <circle cx="50" cy="49" r="6" fill="${accentHex}"/>
                     </svg>
                 </div>`;
             }
             if (layoutId === 'postcard') {
                 return `
-                <div class="w-full flex items-center justify-between mb-3 px-1">
+                <div class="w-full flex items-center justify-between mb-4 pb-3 border-b border-dashed" style="border-color:${accentHex}55">
                     <div class="text-left">
-                        <span class="inline-block px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-widest border" style="border-color:${accentHex}; color:${accentHex};">SPECIAL HOLIDAY EXPRESS</span>
-                        <div class="text-[10px] opacity-65 font-mono mt-0.5">YEAR-END • PRIORITY DELIVERY</div>
+                        <span class="text-[10px] font-bold uppercase tracking-[0.22em] block" style="color:${accentHex}">Holiday Express</span>
+                        <span class="text-[11px] opacity-75 font-serif italic">Special Year-End Delivery</span>
                     </div>
-                    <div class="relative w-14 h-16 p-1 border-2 border-dashed flex flex-col items-center justify-center rounded-sm shadow-sm" style="border-color:${accentHex}; background:${accentHex}18;">
-                        <i data-lucide="${state.motif}" class="w-5 h-5" style="color:${accentHex}"></i>
-                        <span class="text-[8px] font-mono font-extrabold tracking-tighter mt-1" style="color:${accentHex}">VIP ★</span>
-                        <svg class="absolute -left-7 top-3 w-9 h-8 opacity-65 pointer-events-none" viewBox="0 0 40 30">
-                            <path d="M2,6 Q10,2 18,6 T34,6 M2,13 Q10,9 18,13 T34,13 M2,20 Q10,16 18,20 T34,20" fill="none" stroke="${accentHex}" stroke-width="1.4" />
-                        </svg>
+                    <div class="px-2.5 py-1.5 rounded-lg border-2 border-dashed flex items-center gap-1.5" style="border-color:${accentHex}; background:${accentHex}15">
+                        <i data-lucide="${motifIcon}" class="w-4 h-4" style="color:${accentHex}"></i>
+                        <span class="text-[10px] font-extrabold tracking-wider uppercase" style="color:${accentHex}">VIP ★</span>
                     </div>
                 </div>`;
             }
             if (layoutId === 'royal') {
                 return `
-                <div class="relative flex flex-col items-center mb-2">
-                    <div class="relative w-16 h-16 rounded-full flex items-center justify-center border-2 shadow-inner festive-emblem-glow" style="border-color:${accentHex}; background:${accentHex}1f;">
-                        <div class="absolute inset-1 rounded-full border border-dashed opacity-70" style="border-color:${accentHex};"></div>
-                        <i data-lucide="${state.motif}" class="w-7 h-7" style="color:${accentHex}"></i>
+                <div class="relative flex items-center justify-center mb-4">
+                    <div class="w-14 h-14 rounded-full border-2 flex items-center justify-center festive-emblem-glow" style="border-color:${accentHex}; background:${accentHex}18">
+                        <i data-lucide="${motifIcon}" class="w-6 h-6" style="color:${accentHex}"></i>
                     </div>
                 </div>`;
             }
             return `
-            <div class="relative flex items-center justify-center mb-2 festive-emblem-glow">
-                <svg width="96" height="84" viewBox="0 0 110 96" class="drop-shadow-sm">
-                    <circle cx="55" cy="48" r="31" fill="none" stroke="${leafDark}" stroke-width="7" stroke-dasharray="10 4" />
-                    <circle cx="55" cy="48" r="31" fill="none" stroke="${leafColor}" stroke-width="4" stroke-dasharray="6 6" />
-                    <circle cx="55" cy="48" r="35" fill="none" stroke="${accentHex}" stroke-width="1.2" stroke-dasharray="2 4" />
-                    <circle cx="28" cy="34" r="3" fill="${berryColor}" /><circle cx="32" cy="31" r="2.5" fill="${berryColor}" />
-                    <circle cx="82" cy="34" r="3" fill="${berryColor}" /><circle cx="78" cy="31" r="2.5" fill="${berryColor}" />
-                    <circle cx="29" cy="63" r="3" fill="${berryColor}" /><circle cx="81" cy="63" r="3" fill="${berryColor}" />
-                    <path d="M55,16 C44,7 36,15 47,20 C38,24 43,31 55,21 C67,31 72,24 63,20 C74,15 66,7 55,16 Z" fill="${berryColor}" stroke="${accentHex}" stroke-width="1" />
-                    <circle cx="55" cy="18" r="3" fill="${accentHex}" />
+            <div class="relative flex items-center justify-center mb-3">
+                <svg class="w-20 h-20 festive-emblem-glow" viewBox="0 0 100 100" fill="none">
+                    <circle cx="50" cy="52" r="32" stroke="#22c55e" stroke-width="5" stroke-dasharray="8 4" opacity="0.75"/>
+                    <circle cx="50" cy="52" r="35" stroke="${accentHex}" stroke-width="1.4" opacity="0.85"/>
+                    <circle cx="50" cy="20" r="4" fill="#e11d48"/>
+                    <circle cx="24" cy="64" r="3.5" fill="#e11d48"/>
+                    <circle cx="76" cy="64" r="3.5" fill="#e11d48"/>
                 </svg>
-                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <i data-lucide="${state.motif}" class="w-6 h-6" style="color:${accentHex}"></i>
+                <div class="absolute inset-0 flex items-center justify-center pt-1">
+                    <i data-lucide="${motifIcon}" class="w-6 h-6" style="color:${accentHex}"></i>
                 </div>
             </div>`;
         }
 
-        function getCardLayoutDecorations(layoutId, accentHex) {
-            if (layoutId === 'postcard') {
-                return `<div class="airmail-border h-2 w-full opacity-85"></div><div class="airmail-border h-2 w-full opacity-85 mt-auto"></div>`;
-            }
-            if (layoutId === 'royal') {
-                const corner = (cls, path, cx, cy) => `<svg class="absolute ${cls} w-11 h-11 opacity-80 pointer-events-none" viewBox="0 0 40 40"><path d="${path}" fill="none" stroke="${accentHex}" stroke-width="1.8" /><circle cx="${cx}" cy="${cy}" r="2" fill="${accentHex}" /></svg>`;
-                return corner('top-3 left-3', 'M2,28 L2,2 L28,2 M2,14 Q14,14 14,2', 6, 6)
-                    + corner('top-3 right-3', 'M38,28 L38,2 L12,2 M38,14 Q26,14 26,2', 34, 6)
-                    + corner('bottom-3 left-3', 'M2,12 L2,38 L28,38 M2,26 Q14,26 14,38', 6, 34)
-                    + corner('bottom-3 right-3', 'M38,12 L38,38 L12,38 M38,26 Q26,26 26,38', 34, 34);
-            }
-            if (layoutId === 'parol') {
-                return ['top-4 left-4', 'top-4 right-4', 'bottom-4 left-4', 'bottom-4 right-4']
-                    .map(pos => `<div class="absolute ${pos} text-xs opacity-70 pointer-events-none" style="color:${accentHex}">✦</div>`).join('');
-            }
-            return `<div class="absolute top-3.5 left-4 text-[11px] opacity-60 pointer-events-none" style="color:${accentHex}">❄</div>
-                    <div class="absolute top-3.5 right-4 text-[11px] opacity-60 pointer-events-none" style="color:${accentHex}">❄</div>`;
-        }
-
-        function buildGreetingCardHtml() {
+        function buildCardHtml() {
             const theme = THEME_MAP[state.theme] || CARD_THEMES[2];
             const accent = ACCENT_MAP[state.accent] || ACCENT_PALETTES[0];
             const font = FONT_MAP[state.font] || FONT_OPTIONS[0];
-            const layoutId = state.layout || 'wreath';
             const accentHex = theme.isLight ? accent.darkHex : accent.hex;
+            const motifObj = MOTIF_OPTIONS.find(m => m.id === state.motif) || MOTIF_OPTIONS[0];
 
-            const snowHtml = state.snow ? SNOWFLAKES_CONFIG.map(f =>
-                `<span class="snowflake" style="left:${f.left}; animation-duration:${f.dur}; animation-delay:${f.delay}; font-size:${f.size}; color:${theme.isLight ? '#94a3b8' : '#ffffff'}">❄</span>`
+            const snowHtml = state.snow ? SNOWFLAKES_CONFIG.map(s =>
+                `<span class="snowflake" style="left:${s.left}; animation-duration:${s.dur}; animation-delay:${s.delay}; font-size:${s.size}; color:${theme.isLight ? '#94a3b8' : '#ffffff'}">❄</span>`
             ).join('') : '';
 
-            const innerPadding = layoutId === 'postcard' ? 'px-7 sm:px-9 py-6 sm:py-8' : 'p-7 sm:p-10';
+            const outerStripe = state.layout === 'postcard' ? 'p-1.5 airmail-border' : '';
 
             return `
-                <div class="relative overflow-hidden rounded-3xl ${theme.bgClass} ${theme.textClass} border-2 ${theme.borderClass} shadow-[0_20px_50px_rgba(0,0,0,0.22)] transition-all duration-300 flex flex-col">
+            <div class="rounded-3xl shadow-2xl overflow-hidden ${outerStripe}">
+                <div class="relative rounded-[22px] ${theme.bgClass} ${theme.textClass} border-2 ${theme.borderClass} px-6 py-8 sm:px-9 sm:py-10 text-center overflow-hidden">
                     ${snowHtml}
-                    ${getCardLayoutDecorations(layoutId, accentHex)}
-                    <div class="relative z-10 m-3 sm:m-4 rounded-2xl border ${innerPadding} flex flex-col items-center text-center" style="border-color:${accentHex}45;">
-                        ${getGraphicalHeaderIllustration(layoutId, accentHex, theme.isLight)}
-                        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold tracking-widest uppercase mb-3" style="background:${accent.badgeBg}; color:${accentHex};">
-                            <span data-slot="card-recipient">For ${escapeHtml(state.recipient || 'You')}</span>
-                        </div>
-                        <h2 data-slot="card-headline" class="${font.familyClass} ${font.sizeClass} leading-tight mb-4 drop-shadow-sm" style="color:${accentHex};">${escapeHtml(state.headline || 'Happy Holidays!')}</h2>
-                        <div class="flex items-center justify-center gap-3 w-44 my-1.5 opacity-80">
-                            <span class="h-px flex-1" style="background:${accentHex};"></span>
-                            <span class="text-xs" style="color:${accentHex};">✦</span>
-                            <span class="h-px flex-1" style="background:${accentHex};"></span>
-                        </div>
-                        <p data-slot="card-message" class="mt-3 text-sm sm:text-[15px] leading-relaxed font-normal max-w-sm whitespace-pre-line ${theme.subtextClass}">${escapeHtml(state.message)}</p>
-                        <div class="mt-6 pt-4 border-t w-full max-w-[230px]" style="border-color:${accentHex}30;">
-                            <span class="block text-[10px] uppercase tracking-[0.2em] opacity-70 mb-1">Warmest Wishes,</span>
-                            <span data-slot="card-sender" class="font-serif italic text-lg sm:text-xl font-semibold" style="color:${accentHex};">${escapeHtml(state.sender || 'Paul & Shanty')}</span>
+                    <div class="absolute inset-3 rounded-2xl border pointer-events-none" style="border-color:${accentHex}45"></div>
+
+                    <div class="relative z-10 flex flex-col items-center">
+                        ${buildLayoutIllustrationHtml(state.layout, accentHex, motifObj.icon)}
+
+                        <span data-slot="card-recipient" class="inline-block px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.2em] mb-3" style="background:${accent.badgeBg}; color:${accentHex}; border:1px solid ${accentHex}40">
+                            For ${escapeHtml(state.recipient || 'You')}
+                        </span>
+
+                        <h2 data-slot="card-headline" class="${font.familyClass} ${font.sizeClass} leading-tight mb-4" style="color:${accentHex}">
+                            ${escapeHtml(state.headline || 'Happy Holidays!')}
+                        </h2>
+
+                        <div class="w-24 h-px mb-5" style="background:linear-gradient(90deg,transparent,${accentHex},transparent)"></div>
+
+                        <p data-slot="card-message" class="font-serif text-base sm:text-lg leading-relaxed ${theme.subtextClass} whitespace-pre-line max-w-sm mx-auto mb-6">${escapeHtml(state.message)}</p>
+
+                        <div class="pt-2">
+                            <span class="block text-[10px] uppercase tracking-[0.22em] opacity-70 mb-1">Warmest wishes,</span>
+                            <span data-slot="card-sender" class="font-serif italic text-lg sm:text-xl font-semibold" style="color:${accentHex}">${escapeHtml(state.sender || 'Paul & Shanty')}</span>
                         </div>
                     </div>
                 </div>
-            `;
+            </div>`;
         }
 
-        function buildVoucherCardHtml() {
+        function buildGiftVoucherHtml() {
             if (!state.hasGift) return '';
             const brand = BRAND_MAP[state.giftBrand] || VOUCHER_BRANDS[0];
+            const pinBadge = (state.pin || '').trim()
+                ? `<div class="px-3 py-2 rounded-xl bg-black/25 border border-white/15 text-left">
+                        <span class="block text-[9px] uppercase tracking-wider text-white/65">PIN</span>
+                        <span class="font-mono text-sm font-bold text-white">${escapeHtml(state.pin)}</span>
+                   </div>`
+                : '';
 
             return `
-                <div class="gift-card-shine relative overflow-hidden rounded-2xl bg-gradient-to-br ${brand.gradient} text-white p-5 sm:p-6 shadow-xl border border-white/20">
-                    <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/10 pointer-events-none"></div>
-                    <div class="absolute -left-10 -bottom-10 w-36 h-36 rounded-full bg-black/20 pointer-events-none"></div>
-
-                    <div class="relative z-10 flex items-start justify-between gap-3">
-                        <div>
-                            <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-white/15" style="color:${brand.accent}">
-                                <i data-lucide="gift" class="w-3 h-3"></i>
-                                ${brand.badge}
-                            </span>
-                            <h3 class="text-lg sm:text-xl font-bold tracking-tight mt-1.5">${brand.name}</h3>
-                        </div>
-                        <div class="text-right">
-                            <span class="block text-[10px] uppercase tracking-wider opacity-75">Value</span>
-                            <span data-slot="gift-value" class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color:${brand.accent}">${escapeHtml(state.currency)}${escapeHtml(state.amount)}</span>
-                        </div>
+            <div class="gift-card-shine relative rounded-2xl bg-gradient-to-br ${brand.gradient} text-white p-5 sm:p-6 shadow-xl border border-white/20 overflow-hidden">
+                <div class="flex items-start justify-between gap-3 mb-4">
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-[0.18em] px-2.5 py-0.5 rounded-full bg-white/15 inline-block mb-1" style="color:${brand.accent}">${escapeHtml(brand.badge)}</span>
+                        <h3 class="font-sans text-lg font-bold text-white leading-tight">${escapeHtml(brand.name)}</h3>
                     </div>
-
-                    <div class="relative z-10 mt-4 p-3.5 rounded-xl bg-black/30 border border-white/15 backdrop-blur-sm flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                            <span class="block text-[10px] uppercase tracking-widest opacity-70">Voucher Code</span>
-                            <span data-slot="gift-code" class="font-mono text-base sm:text-lg font-bold tracking-widest select-all">${escapeHtml(state.code || 'SDX-0000-0000')}</span>
-                        </div>
-                        ${state.pin ? `
-                        <div class="border-l border-white/15 pl-3">
-                            <span class="block text-[10px] uppercase tracking-widest opacity-70">PIN / CVV</span>
-                            <span class="font-mono text-sm sm:text-base font-bold tracking-wider select-all">${escapeHtml(state.pin)}</span>
-                        </div>` : ''}
-                        <button type="button" onclick="copyVoucherCode()" class="ml-auto px-3 py-1.5 rounded-lg bg-white text-slate-900 hover:bg-gold-200 text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
-                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                            <span>Copy</span>
-                        </button>
-                    </div>
-
-                    <div class="relative z-10 mt-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                        <p data-slot="gift-note" class="text-white/85 leading-relaxed flex-1">${escapeHtml(state.redeemNote)}</p>
-                        ${state.redeemUrl ? `
-                        <a href="${escapeHtml(state.redeemUrl)}" target="_blank" rel="noopener noreferrer"
-                           class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 font-bold text-white transition">
-                            <span>Redeem</span>
-                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                        </a>` : ''}
+                    <div class="text-right">
+                        <span class="text-[10px] uppercase tracking-wider text-white/70 block">Gift Value</span>
+                        <span data-slot="gift-amount" class="font-sans text-2xl sm:text-3xl font-extrabold" style="color:${brand.accent}">${escapeHtml(state.currency)}${escapeHtml(state.amount || '0')}</span>
                     </div>
                 </div>
-            `;
+
+                <div class="flex flex-wrap items-center gap-2 mb-3">
+                    <div class="flex-1 min-w-[170px] px-3.5 py-2 rounded-xl bg-black/25 border border-white/15 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="block text-[9px] uppercase tracking-wider text-white/65">Voucher Code</span>
+                            <span data-slot="gift-code" class="font-mono text-sm sm:text-base font-bold tracking-wider text-white select-all">${escapeHtml(state.code || '—')}</span>
+                        </div>
+                        <button type="button" onclick="copyVoucherCode()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold transition shrink-0">Copy</button>
+                    </div>
+                    ${pinBadge}
+                </div>
+
+                <p data-slot="gift-note" class="text-[11px] text-white/85 leading-relaxed mb-4">${escapeHtml(state.redeemNote)}</p>
+
+                <a href="${escapeHtml(state.redeemUrl || DEFAULT_PORTAL_URL)}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-white text-stone-900 hover:bg-cream-100 text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5 transition shadow">
+                    <span>Open Redemption Portal</span>
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+            </div>`;
         }
 
         function renderCardPreviewOnly() {
-            const mount = $('live-card-mount');
-            mount.innerHTML = buildGreetingCardHtml();
-            refreshIcons(mount);
+            const cardMount = $('live-card-mount');
+            if (cardMount) {
+                cardMount.innerHTML = buildCardHtml();
+                refreshIcons(cardMount);
+            }
         }
 
         function renderGiftPreviewOnly() {
-            const mount = $('live-gift-mount');
-            mount.innerHTML = buildVoucherCardHtml();
-            refreshIcons(mount);
+            const giftMount = $('live-gift-mount');
+            if (giftMount) {
+                giftMount.innerHTML = buildGiftVoucherHtml();
+                refreshIcons(giftMount);
+            }
         }
 
         function renderFullPreview() {
@@ -1310,112 +1294,101 @@
             renderGiftPreviewOnly();
         }
 
-        // --- 6. PRECISION WEB AUDIO MUSIC BOX ENGINE ---
-        let holidaySynth = null;
-        let holidaySeq = null;
-        let isMusicPlaying = false;
-
-        const HOLIDAY_MELODIES = {
+        // --- 6. PRECISION SYNTHESIZED HOLIDAY MUSIC BOX (TONE.JS) ---
+        const HOLIDAY_TUNES = {
             sleigh: {
-                tempo: 156,
-                notes: ['G5','E5','C5','E5','G5',null,'A5','G5','E5','C5','D5','E5','D5',null,null,'F5','D5','B4','D5','F5',null,'G5','F5','E5','D5','C5','B4','C5',null,null,null,'C5','E5','G5','C6','B5','A5','G5',null,'A5','F5','D5','F5','E5',null,'C5',null,'D5','E5','F5','G5','A5','B5','C6',null,'G5','E5','D5','B4','C5',null,null,null]
+                bpm: 156,
+                notes: ['G5', 'E5', 'G5', 'E5', 'C5', 'D5', 'E5', 'G5', 'A5', 'G5', 'F5', 'E5', 'D5', null, 'G5', 'E5', 'G5', 'E5', 'C5', 'E5', 'G5', 'C6', 'B5', 'A5', 'B5', 'D6', 'C6', null]
             },
             parol: {
-                tempo: 162,
-                notes: ['C5','E5','G5','G5','A5','G5','E5',null,'D5','F5','A5','A5','G5','F5','E5',null,'C5','E5','G5','C6','B5','A5','G5','E5','F5','D5','B4','D5','C5',null,null,null,'E5','G5','C6',null,'B5','G5','A5',null,'F5','A5','D6',null,'C6','A5','G5',null,'E5','G5','C6','A5','G5','E5','D5','B4','C5',null,'G5','E5','C5',null,null,null]
+                bpm: 162,
+                notes: ['F5', 'A5', 'C6', 'A5', 'D6', 'C6', 'Bb5', 'A5', 'G5', 'Bb5', 'D6', 'C6', 'A5', null, 'F5', 'A5', 'C6', 'F6', 'E6', 'D6', 'C6', 'Bb5', 'A5', 'G5', 'F5', 'G5', 'F5', null]
             },
             candycane: {
-                tempo: 168,
-                notes: ['G5','E5','G5','C6','B5','G5','E5','G5','A5','F5','A5','D6','C6','A5','F5','A5','G5','E5','C5','E5','F5','D5','B4','D5','C5',null,'E5','G5','C6',null,null,null,'E6','C6','G5','E5','F5','A5','D6',null,'D6','B5','G5','D5','E5','G5','C6',null,'A5','B5','C6','D6','E6','C6','G5','E5','D5','G5','B5','D6','C6',null,null,null]
+                bpm: 168,
+                notes: ['E5', 'G5', 'C6', 'B5', 'A5', 'C6', 'G5', 'E5', 'F5', 'A5', 'D6', 'C6', 'B5', null, 'E5', 'G5', 'C6', 'E6', 'D6', 'C6', 'B5', 'A5', 'G5', 'F5', 'E5', 'D5', 'C5', null]
             },
             chimes: {
-                tempo: 150,
-                notes: ['C5','G5','E5','G5','A5',null,'G5',null,'F5','A5','G5','F5','E5',null,'C5',null,'D5','F5','A5','C6','B5',null,'G5',null,'A5','B5','C6','D6','C6',null,null,null,'E6','D6','C6','B5','A5','G5','F5','E5','D5','E5','F5','G5','A5',null,'B5',null,'C6','G5','E5','G5','F5','D5','B4','D5','C5',null,'E5','G5','C6',null,null,null]
+                bpm: 150,
+                notes: ['D5', 'F#5', 'A5', 'D6', 'C#6', 'B5', 'A5', 'F#5', 'G5', 'B5', 'D6', 'B5', 'A5', null, 'F#5', 'A5', 'D6', 'F#6', 'E6', 'D6', 'B5', 'G5', 'A5', 'C#6', 'D6', null]
             }
         };
 
-        function handleMusicTuneChange(val) {
-            state.musicTune = val;
-            if (isMusicPlaying) {
+        let musicSynth = null;
+        let musicSequence = null;
+        let isMusicPlaying = false;
+
+        async function startHolidayMusic() {
+            if (state.musicTune === 'none' || typeof window.Tone === 'undefined') return;
+            try {
+                await Tone.start();
                 stopHolidayMusic();
-                if (val !== 'none') startHolidayMusic(val);
+                const tune = HOLIDAY_TUNES[state.musicTune] || HOLIDAY_TUNES.sleigh;
+                Tone.Transport.bpm.value = tune.bpm;
+
+                musicSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.008, decay: 0.35, sustain: 0.05, release: 0.8 }
+                }).toDestination();
+                musicSynth.volume.value = -10;
+
+                musicSequence = new Tone.Sequence((time, note) => {
+                    if (note) musicSynth.triggerAttackRelease(note, '8n', time);
+                }, tune.notes, '8n');
+
+                musicSequence.start(0);
+                Tone.Transport.start();
+                isMusicPlaying = true;
+                syncMusicButtonsUi();
+            } catch (err) {
+                console.warn('Audio playback prevented:', err);
             }
+        }
+
+        function stopHolidayMusic() {
+            if (typeof window.Tone !== 'undefined') {
+                Tone.Transport.stop();
+            }
+            if (musicSequence) { musicSequence.dispose(); musicSequence = null; }
+            if (musicSynth) { musicSynth.dispose(); musicSynth = null; }
+            isMusicPlaying = false;
+            syncMusicButtonsUi();
         }
 
         function toggleStudioMusicPreview() {
             if (isMusicPlaying) stopHolidayMusic();
-            else startHolidayMusic(state.musicTune === 'none' ? 'sleigh' : (state.musicTune || 'sleigh'));
+            else startHolidayMusic();
         }
 
         function toggleRecipientMusic() {
+            if (state.musicTune === 'none') {
+                state.musicTune = 'sleigh';
+            }
             if (isMusicPlaying) stopHolidayMusic();
-            else startHolidayMusic(state.musicTune === 'none' ? 'sleigh' : (state.musicTune || 'sleigh'));
+            else startHolidayMusic();
         }
 
-        async function startHolidayMusic(tuneId, playSparkleChime = false) {
-            if (!tuneId || tuneId === 'none' || typeof Tone === 'undefined') return;
-            try {
-                await Tone.start();
-                stopHolidayMusic(false);
-
-                const melody = HOLIDAY_MELODIES[tuneId] || HOLIDAY_MELODIES.sleigh;
-                Tone.Transport.bpm.value = melody.tempo;
-
-                if (!holidaySynth) {
-                    holidaySynth = new Tone.PolySynth(Tone.Synth, {
-                        oscillator: { type: 'triangle' },
-                        envelope: { attack: 0.008, decay: 0.35, sustain: 0.05, release: 0.65 }
-                    }).toDestination();
-                    holidaySynth.volume.value = -9;
-                }
-
-                if (playSparkleChime) {
-                    const now = Tone.now();
-                    ['C6', 'E6', 'G6', 'C7'].forEach((n, i) => holidaySynth.triggerAttackRelease(n, i === 3 ? '8n' : '16n', now + i * 0.08));
-                }
-
-                holidaySeq = new Tone.Sequence((time, note) => {
-                    if (note && holidaySynth) holidaySynth.triggerAttackRelease(note, '8n', time);
-                }, melody.notes, '8n').start(playSparkleChime ? '+0.35' : 0);
-
-                Tone.Transport.start();
-                isMusicPlaying = true;
-                updateMusicUiButtons(true);
-            } catch (err) {
-                console.warn('Audio playback deferred until interaction:', err);
-            }
+        function handleMusicTuneChange(val) {
+            state.musicTune = val;
+            if (val === 'none') stopHolidayMusic();
+            else if (isMusicPlaying) startHolidayMusic();
         }
 
-        function stopHolidayMusic(updateUi = true) {
-            if (typeof Tone !== 'undefined') {
-                Tone.Transport.stop();
-                Tone.Transport.cancel();
-            }
-            if (holidaySeq) {
-                holidaySeq.dispose();
-                holidaySeq = null;
-            }
-            isMusicPlaying = false;
-            if (updateUi) updateMusicUiButtons(false);
-        }
-
-        function updateMusicUiButtons(playing) {
+        function syncMusicButtonsUi() {
             const studioLabel = $('studio-music-preview-label');
-            if (studioLabel) studioLabel.textContent = playing ? 'Stop' : 'Listen';
-
+            if (studioLabel) studioLabel.textContent = isMusicPlaying ? 'Stop' : 'Listen';
             const recLabel = $('recipient-music-label');
-            const recBtn = $('recipient-music-btn');
-            if (recLabel) recLabel.textContent = playing ? 'Music On (Mute)' : 'Play Music';
-            if (recBtn) recBtn.classList.toggle('hidden', state.musicTune === 'none');
+            if (recLabel) recLabel.textContent = isMusicPlaying ? 'Music Playing' : 'Play Music';
         }
 
-        // --- 7. RECIPIENT ENVELOPE UNSEALING EXPERIENCE ---
-        function openRecipientExperience(isSharedLanding = false) {
-            $('studio-header').classList.add('hidden');
+        // --- 7. RECIPIENT ENVELOPE & GIFT UNWRAP EXPERIENCE ---
+        function openRecipientExperience(isDirectLink = false) {
+            stopHolidayMusic();
             $('studio-view').classList.add('hidden');
+            $('studio-header').classList.toggle('hidden', isDirectLink);
+            $('recipient-back-bar').classList.toggle('hidden', isDirectLink);
             $('recipient-view').classList.remove('hidden');
 
-            $('recipient-back-bar').classList.toggle('hidden', isSharedLanding);
             $('envelope-recipient-name').textContent = state.recipient || 'You';
             $('envelope-sender-name').textContent = state.sender || 'Paul & Shanty';
 
@@ -1423,7 +1396,11 @@
             $('sealed-envelope-stage').classList.remove('hidden');
             $('opened-card-stage').classList.add('hidden');
 
-            updateMusicUiButtons(isMusicPlaying);
+            $('recipient-card-mount').innerHTML = buildCardHtml();
+            $('recipient-gift-wrapper').classList.toggle('hidden', !state.hasGift);
+            $('wrapped-gift-cover').classList.remove('hidden');
+            $('revealed-gift-mount').classList.add('hidden');
+            $('revealed-gift-mount').innerHTML = buildGiftVoucherHtml();
             refreshIcons($('recipient-view'));
         }
 
@@ -1435,127 +1412,478 @@
         }
 
         function openEnvelopeSeal() {
-            const envBox = $('envelope-box');
-            if (envBox.classList.contains('envelope-open')) return;
-            envBox.classList.add('envelope-open');
+            const box = $('envelope-box');
+            if (box.classList.contains('envelope-open')) return;
+            box.classList.add('envelope-open');
+            startHolidayMusic();
 
-            if (state.musicTune && state.musicTune !== 'none') {
-                startHolidayMusic(state.musicTune, true);
+            if (typeof window.confetti === 'function') {
+                confetti({ particleCount: 70, spread: 68, origin: { y: 0.6 } });
             }
 
             setTimeout(() => {
                 $('sealed-envelope-stage').classList.add('hidden');
-                const openedStage = $('opened-card-stage');
-                openedStage.classList.remove('hidden');
-
-                $('recipient-card-mount').innerHTML = buildGreetingCardHtml();
-                const giftWrap = $('recipient-gift-wrapper');
-                if (state.hasGift) {
-                    giftWrap.classList.remove('hidden');
-                    $('wrapped-gift-cover').classList.remove('hidden');
-                    $('revealed-gift-mount').classList.add('hidden');
-                } else {
-                    giftWrap.classList.add('hidden');
-                }
-
-                if (typeof confetti === 'function') {
-                    confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 }, colors: ['#e3b857', '#fdfbf7', '#dc2626', '#10b981'] });
-                }
-                refreshIcons(openedStage);
-            }, 680);
+                $('opened-card-stage').classList.remove('hidden');
+                refreshIcons($('opened-card-stage'));
+            }, 720);
         }
 
         function claimRecipientGift() {
             $('wrapped-gift-cover').classList.add('hidden');
-            const revealMount = $('revealed-gift-mount');
-            revealMount.innerHTML = buildVoucherCardHtml();
-            revealMount.classList.remove('hidden');
-
-            if (typeof confetti === 'function') {
-                confetti({ particleCount: 100, spread: 80, origin: { y: 0.7 }, colors: ['#e3b857', '#00d2ff', '#ffffff'] });
+            const revealed = $('revealed-gift-mount');
+            revealed.classList.remove('hidden');
+            refreshIcons(revealed);
+            if (typeof window.confetti === 'function') {
+                confetti({ particleCount: 90, spread: 80, origin: { y: 0.7 } });
             }
-            refreshIcons(revealMount);
         }
 
-        // --- 8. DESIGNER-GRADE, OUTLOOK-PROOF STATIONERY BUILDER ---
-        // Engineered specifically for New Outlook's paste sanitizer & Dark Mode:
-        // - Uses explicit <td> + <span> font sizing (Outlook strips <h2> sizes)
-        // - Zero muddy beige fills (uses transparent gold frame or deep luxury jewel tones)
-        // - Zero nested dashed boxes or clashing pink heart-envelope emojis
-        // - Clean geometric ornaments (✦, ❖, →) and un-underlined concierge CTA buttons
+        // --- 8. GLISTENING FOIL GREETING CARD RENDERER FOR OUTLOOK ---
+        // Renders a high-definition, foil-stamped, bokeh-lit greeting card graphic wrapped in a
+        // clickable link so Outlook Dark Mode never muddies colors or shrinks calligraphy fonts.
         const OUTLOOK_EMAIL_STYLES = [
             {
-                id: 'transparent_gold',
-                name: 'Transparent Gold Frame',
-                swatch: 'linear-gradient(135deg,#1f1f1f 50%,#ffffff 50%)',
-                desc: 'Adapts to Dark & Light Mode',
-                isTransparent: true
+                id: 'match_studio',
+                name: 'Match Studio Card ✨',
+                swatch: 'linear-gradient(135deg,#9f1239,#e3b857)',
+                desc: 'Your card theme + gold shimmer',
+                matchStudio: true
             },
             {
-                id: 'midnight_velvet',
-                name: 'Midnight & Champagne',
-                swatch: '#121624',
-                desc: 'Deep navy-noir & gold',
-                cardBg: '#121624',
-                outerBorder: '#c9a24d',
-                innerHairline: '#2a324b',
-                kickerColor: '#d4af37',
-                kickerText: '&#10022; &nbsp; S E A S O N ’ S &nbsp; G R E E T I N G S &nbsp; &#10022;',
-                titleColor: '#f8fafc',
-                dividerColor: '#c9a24d',
-                bodyColor: '#cbd5e1',
-                senderHighlight: '#f3d999',
-                btnBg: '#d4af37',
-                btnText: '#121624',
-                btnLabel: 'OPEN YOUR HOLIDAY CARD &nbsp;&rarr;',
-                footerColor: '#94a3b8'
+                id: 'ruby_glisten',
+                name: 'Ruby Velvet & Foil',
+                swatch: '#881337',
+                desc: 'Crimson velvet & gilded wreath',
+                bgStops: ['#a1163e', '#6d0c27', '#3b0413'],
+                glowHex: 'rgba(255, 215, 130, 0.22)',
+                isLight: false,
+                emblem: 'wreath'
             },
             {
-                id: 'royal_bordeaux',
-                name: 'Royal Bordeaux',
-                swatch: '#3b0a14',
-                desc: 'Deep wine & warm gold',
-                cardBg: '#3b0a14',
-                outerBorder: '#d4a338',
-                innerHairline: '#691928',
-                kickerColor: '#f0d082',
-                kickerText: '&#10022; &nbsp; A &nbsp; S P E C I A L &nbsp; D E L I V E R Y &nbsp; &#10022;',
-                titleColor: '#fffbeb',
-                dividerColor: '#d4a338',
-                bodyColor: '#fde8e8',
-                senderHighlight: '#f8e7bc',
-                btnBg: '#f0d082',
-                btnText: '#3b0a14',
-                btnLabel: 'UNSEAL YOUR ENVELOPE &nbsp;&rarr;',
-                footerColor: '#f5d0d6'
+                id: 'midnight_starlight',
+                name: 'Celestial Midnight',
+                swatch: '#0f172a',
+                desc: 'Starry sapphire & gold bokeh',
+                bgStops: ['#1e3a5f', '#0f172a', '#060913'],
+                glowHex: 'rgba(246, 216, 140, 0.20)',
+                isLight: false,
+                emblem: 'parol'
             },
             {
-                id: 'evergreen_atelier',
-                name: 'Evergreen Atelier',
-                swatch: '#07241c',
-                desc: 'Deep forest pine & brass',
-                cardBg: '#07241c',
-                outerBorder: '#c9a24d',
-                innerHairline: '#134638',
-                kickerColor: '#e3b857',
-                kickerText: '&#10070; &nbsp; W A R M E S T &nbsp; W I S H E S &nbsp; &#10070;',
-                titleColor: '#fdfbf7',
-                dividerColor: '#c9a24d',
-                bodyColor: '#d1fae5',
-                senderHighlight: '#f0d082',
-                btnBg: '#e3b857',
-                btnText: '#07241c',
-                btnLabel: 'OPEN GREETING &amp; SURPRISE &nbsp;&rarr;',
-                footerColor: '#a7f3d0'
+                id: 'emerald_foil',
+                name: 'Evergreen & Brass',
+                swatch: '#064e3b',
+                desc: 'Deep forest satin & gold sheen',
+                bgStops: ['#0d5c46', '#063729', '#031c15'],
+                glowHex: 'rgba(243, 210, 122, 0.20)',
+                isLight: false,
+                emblem: 'wreath'
             },
             {
-                id: 'executive_ribbon',
-                name: 'Executive Note',
-                swatch: '#881313',
-                desc: 'Clean left-bar signature note',
-                isExecutive: true
+                id: 'champagne_pearl',
+                name: 'Champagne Pearl',
+                swatch: '#f7ebd2',
+                desc: 'Luminous pearl & ruby seal',
+                bgStops: ['#fffdf9', '#f9efd9', '#eddab4'],
+                glowHex: 'rgba(212, 163, 56, 0.22)',
+                isLight: true,
+                emblem: 'royal'
             }
         ];
+
+        function drawRoundedRectPath(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+        }
+
+        function drawSparkleGlint(ctx, cx, cy, outerR, colorHex = '#fffdf2') {
+            ctx.save();
+            const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, outerR * 1.4);
+            glow.addColorStop(0, 'rgba(255, 252, 230, 0.9)');
+            glow.addColorStop(0.4, 'rgba(245, 212, 120, 0.35)');
+            glow.addColorStop(1, 'rgba(245, 212, 120, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(cx, cy, outerR * 1.4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = colorHex;
+            ctx.beginPath();
+            const innerR = outerR * 0.22;
+            for (let i = 0; i < 8; i++) {
+                const angle = (i * Math.PI) / 4;
+                const rad = i % 2 === 0 ? outerR : innerR;
+                const px = cx + Math.cos(angle) * rad;
+                const py = cy + Math.sin(angle) * rad;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.quadraticCurveTo(cx, cy, px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawCardCrestIllustration(ctx, cx, cy, emblemType, foilGrad, isLight) {
+            ctx.save();
+            const halo = ctx.createRadialGradient(cx, cy, 4, cx, cy, 48);
+            halo.addColorStop(0, isLight ? 'rgba(212,163,56,0.28)' : 'rgba(255,230,150,0.26)');
+            halo.addColorStop(1, 'rgba(212,163,56,0)');
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 48, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (emblemType === 'parol') {
+                ctx.strokeStyle = foilGrad;
+                ctx.lineWidth = 1.4;
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = foilGrad;
+                ctx.beginPath();
+                for (let i = 0; i < 16; i++) {
+                    const a = (i * Math.PI) / 8 - Math.PI / 2;
+                    const r = i % 2 === 0 ? (i % 4 === 0 ? 31 : 22) : 9;
+                    const px = cx + Math.cos(a) * r;
+                    const py = cy + Math.sin(a) * r;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+                ctx.fill();
+                drawSparkleGlint(ctx, cx, cy, 10, '#ffffff');
+            } else if (emblemType === 'royal') {
+                ctx.strokeStyle = foilGrad;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.lineWidth = 1;
+                ctx.setLineDash([2, 3]);
+                ctx.beginPath();
+                ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                drawSparkleGlint(ctx, cx, cy, 16, isLight ? '#b47d12' : '#fffef0');
+            } else {
+                // Lush Gilded Botanical Wreath with Glossy Berries & Ribbon
+                const leafA = isLight ? '#15803d' : '#22c55e';
+                const leafB = isLight ? '#14532d' : '#16a34a';
+                for (let i = 0; i < 20; i++) {
+                    const angle = (i * Math.PI * 2) / 20;
+                    const lx = cx + Math.cos(angle) * 26;
+                    const ly = cy + Math.sin(angle) * 26;
+                    ctx.save();
+                    ctx.translate(lx, ly);
+                    ctx.rotate(angle + Math.PI / 2);
+                    ctx.fillStyle = i % 2 === 0 ? leafA : leafB;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 4.5, 9, 0.35, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 4, 8, -0.35, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+                ctx.strokeStyle = foilGrad;
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 31, 0, Math.PI * 2);
+                ctx.stroke();
+
+                const berries = [
+                    [cx - 25, cy - 8], [cx + 25, cy - 8],
+                    [cx - 21, cy + 16], [cx + 21, cy + 16],
+                    [cx, cy + 26]
+                ];
+                berries.forEach(([bx, by]) => {
+                    ctx.fillStyle = '#e11d48';
+                    ctx.beginPath();
+                    ctx.arc(bx, by, 3.6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(bx - 1.1, by - 1.1, 1.1, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // Top crimson-and-gold bow
+                ctx.fillStyle = '#be123c';
+                ctx.strokeStyle = foilGrad;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.ellipse(cx - 8, cy - 26, 8, 4.5, -0.3, 0, Math.PI * 2);
+                ctx.ellipse(cx + 8, cy - 26, 8, 4.5, 0.3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                drawSparkleGlint(ctx, cx, cy, 13, isLight ? '#c28816' : '#fffdf4');
+            }
+            ctx.restore();
+        }
+
+        function renderGlisteningOutlookCardDataUrl(recipientName, senderName, styleOverride) {
+            const canvas = $('outlook-card-canvas');
+            if (!canvas) return '';
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width;
+            const H = canvas.height;
+            ctx.clearRect(0, 0, W, H);
+
+            const styleId = styleOverride || state.outlookCardStyle || 'match_studio';
+            const preset = OUTLOOK_EMAIL_STYLES.find(s => s.id === styleId) || OUTLOOK_EMAIL_STYLES[0];
+            const studioTheme = THEME_MAP[state.theme] || CARD_THEMES[2];
+            const fontObj = FONT_MAP[state.font] || FONT_OPTIONS[0];
+
+            const isLight = preset.matchStudio ? studioTheme.isLight : preset.isLight;
+            const bgStops = preset.matchStudio
+                ? [studioTheme.canvasBg[1], studioTheme.canvasBg[0], isLight ? '#e6d5b8' : '#09090d']
+                : preset.bgStops;
+            const emblemType = preset.matchStudio ? (state.layout === 'parol' ? 'parol' : state.layout === 'royal' ? 'royal' : 'wreath') : preset.emblem;
+
+            const cardX = 20, cardY = 14, cardW = 480, cardH = 586, cardR = 24;
+
+            // 1. Floating Physical Card Drop Shadow (works cleanly on both Dark & Light Outlook!)
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
+            ctx.shadowBlur = 22;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 9;
+            drawRoundedRectPath(ctx, cardX, cardY, cardW, cardH, cardR);
+            ctx.fillStyle = bgStops[1];
+            ctx.fill();
+            ctx.restore();
+
+            // 2. Clip to Rounded Card Surface
+            ctx.save();
+            drawRoundedRectPath(ctx, cardX, cardY, cardW, cardH, cardR);
+            ctx.clip();
+
+            // Rich Velvet / Satin Base Gradient
+            const baseGrad = ctx.createRadialGradient(W / 2, cardY + 130, 20, W / 2, cardY + 300, 430);
+            baseGrad.addColorStop(0, bgStops[0]);
+            baseGrad.addColorStop(0.58, bgStops[1]);
+            baseGrad.addColorStop(1, bgStops[2]);
+            ctx.fillStyle = baseGrad;
+            ctx.fillRect(cardX, cardY, cardW, cardH);
+
+            // Soft Glistening Bokeh Orbs
+            const bokehSeeds = [
+                [85, 85, 34, 0.11], [430, 95, 42, 0.10], [140, 175, 22, 0.08],
+                [385, 185, 28, 0.09], [70, 310, 48, 0.07], [448, 340, 52, 0.08],
+                [115, 490, 36, 0.09], [410, 505, 40, 0.09], [260, 75, 58, 0.12],
+                [195, 115, 16, 0.12], [330, 120, 18, 0.12], [95, 220, 14, 0.10],
+                [420, 240, 15, 0.10], [160, 545, 20, 0.08], [355, 540, 22, 0.08]
+            ];
+            bokehSeeds.forEach(([bx, by, br, alpha]) => {
+                const bGrad = ctx.createRadialGradient(bx, by, 0, bx, by, br);
+                bGrad.addColorStop(0, isLight ? `rgba(212, 163, 56, ${alpha * 1.4})` : `rgba(255, 236, 175, ${alpha})`);
+                bGrad.addColorStop(0.65, isLight ? `rgba(212, 163, 56, ${alpha * 0.45})` : `rgba(243, 198, 95, ${alpha * 0.35})`);
+                bGrad.addColorStop(1, 'rgba(255, 236, 175, 0)');
+                ctx.fillStyle = bGrad;
+                ctx.beginPath();
+                ctx.arc(bx, by, br, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Diagonal Glossy Satin Light Sheen across card stock
+            const sheenGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH * 0.85);
+            sheenGrad.addColorStop(0, 'rgba(255,255,255,0)');
+            sheenGrad.addColorStop(0.36, 'rgba(255,255,255,0)');
+            sheenGrad.addColorStop(0.48, isLight ? 'rgba(255,255,255,0.45)' : 'rgba(255,250,230,0.09)');
+            sheenGrad.addColorStop(0.54, isLight ? 'rgba(255,255,255,0.65)' : 'rgba(255,250,230,0.14)');
+            sheenGrad.addColorStop(0.66, 'rgba(255,255,255,0)');
+            sheenGrad.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = sheenGrad;
+            ctx.fillRect(cardX, cardY, cardW, cardH);
+
+            // 3. Multi-Stop Specular Metallic Gold Foil Gradient
+            const foilGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
+            if (isLight) {
+                foilGrad.addColorStop(0, '#8a5a10');
+                foilGrad.addColorStop(0.22, '#c89328');
+                foilGrad.addColorStop(0.4, '#e5b94c');
+                foilGrad.addColorStop(0.55, '#9a6812');
+                foilGrad.addColorStop(0.78, '#d4a134');
+                foilGrad.addColorStop(1, '#7c4f0c');
+            } else {
+                foilGrad.addColorStop(0, '#a3741c');
+                foilGrad.addColorStop(0.18, '#f5d77f');
+                foilGrad.addColorStop(0.32, '#fffef4');
+                foilGrad.addColorStop(0.5, '#c9972c');
+                foilGrad.addColorStop(0.72, '#fae29c');
+                foilGrad.addColorStop(0.86, '#fffdf0');
+                foilGrad.addColorStop(1, '#9b6c15');
+            }
+
+            // Outer & Inner Metallic Foil Borders
+            ctx.strokeStyle = foilGrad;
+            ctx.lineWidth = 2.6;
+            drawRoundedRectPath(ctx, cardX + 12, cardY + 12, cardW - 24, cardH - 24, 18);
+            ctx.stroke();
+
+            ctx.lineWidth = 1;
+            ctx.globalAlpha = 0.68;
+            drawRoundedRectPath(ctx, cardX + 20, cardY + 20, cardW - 40, cardH - 40, 13);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+
+            // Corner Filigree Accents
+            const corners = [
+                [cardX + 28, cardY + 28, 1, 1],
+                [cardX + cardW - 28, cardY + 28, -1, 1],
+                [cardX + 28, cardY + cardH - 28, 1, -1],
+                [cardX + cardW - 28, cardY + cardH - 28, -1, -1]
+            ];
+            ctx.strokeStyle = foilGrad;
+            ctx.lineWidth = 1.6;
+            corners.forEach(([cx, cy, sx, sy]) => {
+                ctx.beginPath();
+                ctx.moveTo(cx, cy + sy * 18);
+                ctx.quadraticCurveTo(cx, cy, cx + sx * 18, cy);
+                ctx.stroke();
+            });
+
+            // 4. Top Holiday Crest & Sparkles
+            drawCardCrestIllustration(ctx, W / 2, cardY + 78, emblemType, foilGrad, isLight);
+            drawSparkleGlint(ctx, W / 2 - 54, cardY + 62, 7.5);
+            drawSparkleGlint(ctx, W / 2 + 56, cardY + 68, 6.5);
+            drawSparkleGlint(ctx, cardX + 44, cardY + 44, 8);
+            drawSparkleGlint(ctx, cardX + cardW - 44, cardY + 148, 7);
+            drawSparkleGlint(ctx, cardX + 52, cardY + cardH - 64, 7);
+
+            // 5. Foil Kicker Capsule
+            const pillW = 248, pillH = 24, pillX = (W - pillW) / 2, pillY = cardY + 132;
+            ctx.fillStyle = isLight ? 'rgba(180, 130, 30, 0.10)' : 'rgba(255, 235, 175, 0.12)';
+            drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 12);
+            ctx.fill();
+            ctx.strokeStyle = foilGrad;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.fillStyle = foilGrad;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = '700 10px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
+            ctx.fillText('✦   SPECIAL HOLIDAY DELIVERY   ✦', W / 2, pillY + pillH / 2 + 0.5);
+
+            // 6. Grand Calligraphic Headline (Auto-scaled & Foil-Lit)
+            const headlineText = state.headline || 'Happy Holidays!';
+            ctx.save();
+            ctx.shadowColor = isLight ? 'rgba(120, 80, 10, 0.16)' : 'rgba(0, 0, 0, 0.45)';
+            ctx.shadowBlur = 10;
+            ctx.shadowOffsetY = 3;
+
+            let baseFontSpec = fontObj.canvasFont || 'italic 700 58px "Great Vibes", Georgia, serif';
+            ctx.font = baseFontSpec;
+            const measured = ctx.measureText(headlineText).width;
+            if (measured > 400) {
+                const scale = 400 / measured;
+                baseFontSpec = baseFontSpec.replace(/(\d+)px/, (_, sz) => `${Math.max(28, Math.floor(Number(sz) * scale))}px`);
+                ctx.font = baseFontSpec;
+            }
+            const titleGrad = ctx.createLinearGradient(W / 2 - 150, cardY + 185, W / 2 + 150, cardY + 235);
+            if (isLight) {
+                titleGrad.addColorStop(0, '#7f1d1d');
+                titleGrad.addColorStop(0.5, '#991b1b');
+                titleGrad.addColorStop(1, '#78350f');
+            } else {
+                titleGrad.addColorStop(0, '#f8e39c');
+                titleGrad.addColorStop(0.45, '#fffef7');
+                titleGrad.addColorStop(1, '#e0b24c');
+            }
+            ctx.fillStyle = titleGrad;
+            ctx.fillText(headlineText, W / 2, cardY + 206);
+            ctx.restore();
+
+            // 7. Recipient Line
+            const safeRec = recipientName || 'Friend';
+            ctx.fillStyle = isLight ? '#92400e' : '#f8e7bc';
+            ctx.font = 'italic 600 22px "Cormorant Garamond", Georgia, serif';
+            ctx.fillText(`For ${safeRec}`, W / 2, cardY + 250);
+
+            // 8. Glistening Diamond Divider
+            const divY = cardY + 276;
+            ctx.strokeStyle = foilGrad;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(W / 2 - 88, divY);
+            ctx.lineTo(W / 2 - 14, divY);
+            ctx.moveTo(W / 2 + 14, divY);
+            ctx.lineTo(W / 2 + 88, divY);
+            ctx.stroke();
+            drawSparkleGlint(ctx, W / 2, divY, 6.5, isLight ? '#b47d12' : '#fffdf5');
+
+            // 9. Warm Invitation Copy
+            const safeSender = senderName || 'Paul & Shanty';
+            const copyText = `${safeSender} sent you a sealed holiday card with a special surprise waiting inside.`;
+            ctx.fillStyle = isLight ? '#292524' : 'rgba(255, 250, 240, 0.92)';
+            ctx.font = '500 15px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
+            wrapCanvasText(ctx, copyText, W / 2, cardY + 312, 376, 23);
+
+            // 10. 3D Embossed Glistening CTA Button
+            const btnW = 316, btnH = 52, btnX = (W - btnW) / 2, btnY = cardY + 388, btnR = 26;
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.36)';
+            ctx.shadowBlur = 14;
+            ctx.shadowOffsetY = 5;
+            drawRoundedRectPath(ctx, btnX, btnY, btnW, btnH, btnR);
+            const btnGrad = ctx.createLinearGradient(btnX, btnY, btnX + btnW, btnY + btnH);
+            if (isLight) {
+                btnGrad.addColorStop(0, '#881313');
+                btnGrad.addColorStop(0.5, '#b91c1c');
+                btnGrad.addColorStop(1, '#7f1d1d');
+            } else {
+                btnGrad.addColorStop(0, '#d4a338');
+                btnGrad.addColorStop(0.35, '#fae59e');
+                btnGrad.addColorStop(0.52, '#fffcf0');
+                btnGrad.addColorStop(0.75, '#e3b857');
+                btnGrad.addColorStop(1, '#b58420');
+            }
+            ctx.fillStyle = btnGrad;
+            ctx.fill();
+            ctx.restore();
+
+            // Glossy top bevel on button
+            ctx.save();
+            drawRoundedRectPath(ctx, btnX + 2, btnY + 2, btnW - 4, btnH / 2 - 2, btnR);
+            ctx.fillStyle = isLight ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.34)';
+            ctx.fill();
+            ctx.restore();
+
+            ctx.strokeStyle = isLight ? foilGrad : '#ffffff';
+            ctx.lineWidth = 1.2;
+            drawRoundedRectPath(ctx, btnX, btnY, btnW, btnH, btnR);
+            ctx.stroke();
+
+            ctx.fillStyle = isLight ? '#fffbeb' : '#290f02';
+            ctx.font = '800 12.5px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
+            ctx.fillText('✨  OPEN YOUR HOLIDAY ENVELOPE  →', W / 2, btnY + btnH / 2 + 0.5);
+            drawSparkleGlint(ctx, btnX + btnW - 18, btnY + 8, 8.5, '#ffffff');
+
+            // 11. Warm Sign-Off
+            ctx.fillStyle = isLight ? '#57534e' : 'rgba(253, 246, 228, 0.78)';
+            ctx.font = 'italic 400 15px "Cormorant Garamond", Georgia, serif';
+            ctx.fillText('With warmest wishes,', W / 2, cardY + 486);
+
+            ctx.fillStyle = isLight ? '#881313' : '#f8e39c';
+            ctx.font = 'italic 700 22px "Cormorant Garamond", Georgia, serif';
+            ctx.fillText(safeSender, W / 2, cardY + 516);
+
+            ctx.restore();
+            return canvas.toDataURL('image/png');
+        }
 
         function setOutlookPreviewBg(mode) {
             outlookPreviewMode = mode;
@@ -1591,7 +1919,7 @@
         function renderOutlookCardStyleSelector() {
             const container = $('outlook-card-style-selector');
             if (!container) return;
-            const activeId = state.outlookCardStyle || 'transparent_gold';
+            const activeId = state.outlookCardStyle || 'match_studio';
 
             container.innerHTML = OUTLOOK_EMAIL_STYLES.map(s => `
                 <button type="button" onclick="selectOutlookCardStyle('${s.id}')"
@@ -1611,227 +1939,90 @@
                 : 'text-[10px] font-bold text-crimson-700';
 
             const previewContainer = $('outlook-email-live-preview');
-            previewContainer.style.color = outlookPreviewMode === 'dark' ? '#f3f4f6' : '#1c1917';
-            previewContainer.innerHTML = buildOutlookRichEmailHtml(state.recipient, state.sender, '#preview', activeId);
+            previewContainer.innerHTML = buildOutlookRichEmailHtml(state.recipient, state.sender, encodeGiftPayloadToUrl(), activeId);
         }
 
         function buildOutlookRichEmailHtml(recipientName, senderName, shareUrl, styleOverride) {
             const safeRecipient = escapeHtml(recipientName || 'Friend');
             const safeSender = escapeHtml(senderName || 'Paul & Shanty');
-            const safeHeadline = escapeHtml(state.headline || 'Happy Holidays!');
-            const styleId = styleOverride || state.outlookCardStyle || 'transparent_gold';
-            const cfg = OUTLOOK_EMAIL_STYLES.find(s => s.id === styleId) || OUTLOOK_EMAIL_STYLES[0];
+            const cardDataUrl = renderGlisteningOutlookCardDataUrl(recipientName, senderName, styleOverride);
 
-            // STYLE 1: TRANSPARENT GOLD STATIONERY FRAME
-            // No background fill to get turned into muddy gray by Outlook Dark Mode!
-            // Inherits clean white text on Outlook Dark and crisp dark text on Outlook Light.
-            if (cfg.isTransparent) {
-                return `
-<div style="padding:6px 0;">
-  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="460" style="width:100%;max-width:460px;border:1px solid #c9a24d;border-collapse:separate;">
-    <tr>
-      <td style="padding:6px;">
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border:1px solid #c9a24d;">
-          <tr>
-            <td align="center" style="padding:34px 32px 10px 32px;font-family:'Segoe UI',Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:2.5px;color:#c9a24d;text-transform:uppercase;">
-              <span style="font-size:10px;letter-spacing:2.5px;color:#c9a24d;font-weight:700;">&#10022; &nbsp; S P E C I A L &nbsp; H O L I D A Y &nbsp; D E L I V E R Y &nbsp; &#10022;</span>
-            </td>
-          </tr>
-          <tr>
-            <td align="center" style="padding:8px 32px 6px 32px;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:38px;font-style:italic;font-weight:normal;">
-              <span style="font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:38px;font-style:italic;">${safeHeadline}</span>
-            </td>
-          </tr>
-          <tr>
-            <td align="center" style="padding:0 32px 16px 32px;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:24px;color:#c9a24d;font-weight:bold;">
-              <span style="font-family:Georgia,'Times New Roman',serif;font-size:16px;color:#c9a24d;">For ${safeRecipient}</span>
-            </td>
-          </tr>
-          <tr>
-            <td align="center" style="padding:0 32px 20px 32px;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="140">
-                <tr>
-                  <td width="55" style="border-bottom:1px solid #c9a24d;font-size:1px;line-height:1px;">&nbsp;</td>
-                  <td width="30" align="center" style="font-size:11px;color:#c9a24d;">&#10070;</td>
-                  <td width="55" style="border-bottom:1px solid #c9a24d;font-size:1px;line-height:1px;">&nbsp;</td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td align="center" style="padding:0 36px 26px 36px;font-family:'Segoe UI',Arial,sans-serif;font-size:14px;line-height:23px;">
-              <span style="font-family:'Segoe UI',Arial,sans-serif;font-size:14px;line-height:23px;"><strong>${safeSender}</strong> sent you a personalized holiday card with a festive surprise enclosed inside.</span>
-            </td>
-          </tr>
-          <tr>
-            <td align="center" style="padding:0 32px 28px 32px;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
-                <tr>
-                  <td align="center" bgcolor="#991b1b" style="background-color:#991b1b;border:1px solid #c9a24d;border-radius:6px;">
-                    <a href="${shareUrl}" target="_blank" style="display:inline-block;padding:12px 28px;font-family:'Segoe UI',Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:1.2px;color:#ffffff;text-decoration:none !important;text-transform:uppercase;">
-                      <span style="color:#ffffff;text-decoration:none !important;font-size:12px;font-weight:700;letter-spacing:1.2px;">OPEN YOUR ENVELOPE &nbsp;&rarr;</span>
-                    </a>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td align="center" style="padding:0 32px 32px 32px;font-family:Georgia,'Times New Roman',serif;font-size:14px;line-height:22px;font-style:italic;">
-              <span style="font-family:Georgia,'Times New Roman',serif;font-size:13px;opacity:0.8;">Warmest wishes,</span><br>
-              <span style="font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:bold;color:#c9a24d;font-style:normal;">${safeSender}</span>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</div>`.trim();
-            }
-
-            // STYLE 5: MODERN EXECUTIVE LEFT-ACCENT NOTE (Ultra-clean, zero boxiness)
-            if (cfg.isExecutive) {
-                return `
-<div style="padding:6px 0;">
-  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="460" style="width:100%;max-width:460px;border-left:4px solid #c9a24d;">
-    <tr>
-      <td style="padding:6px 0 6px 24px;">
-        <div style="font-family:'Segoe UI',Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;color:#c9a24d;text-transform:uppercase;margin-bottom:8px;">
-          <span style="font-size:10px;letter-spacing:2px;color:#c9a24d;font-weight:700;">SEASON’S GREETINGS &nbsp;&bull;&nbsp; PRIVATE INVITATION</span>
-        </div>
-        <div style="font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:34px;font-style:italic;margin-bottom:12px;">
-          <span style="font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:34px;font-style:italic;">${safeHeadline}, ${safeRecipient}</span>
-        </div>
-        <div style="font-family:'Segoe UI',Arial,sans-serif;font-size:14px;line-height:22px;margin-bottom:20px;">
-          <span style="font-family:'Segoe UI',Arial,sans-serif;font-size:14px;line-height:22px;"><strong>${safeSender}</strong> prepared a digital holiday greeting card and enclosed a year-end token of appreciation for you.</span>
-        </div>
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-          <tr>
-            <td align="center" bgcolor="#991b1b" style="background-color:#991b1b;border-radius:6px;">
-              <a href="${shareUrl}" target="_blank" style="display:inline-block;padding:11px 24px;font-family:'Segoe UI',Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;color:#ffffff;text-decoration:none !important;text-transform:uppercase;">
-                <span style="color:#ffffff;text-decoration:none !important;font-size:12px;font-weight:700;letter-spacing:1px;">VIEW CARD &amp; GIFT &nbsp;&rarr;</span>
-              </a>
-            </td>
-          </tr>
-        </table>
-        <div style="font-family:Georgia,'Times New Roman',serif;font-size:14px;font-style:italic;margin-top:18px;">
-          <span style="font-family:Georgia,'Times New Roman',serif;font-size:14px;">Warm regards, <strong>${safeSender}</strong></span>
-        </div>
-      </td>
-    </tr>
-  </table>
-</div>`.trim();
-            }
-
-            // STYLES 2, 3, 4: DEEP LUXURY STATIONERY CARDS (Midnight, Bordeaux, Evergreen)
             return `
-<div style="padding:6px 0;">
-  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="460" bgcolor="${cfg.cardBg}" style="width:100%;max-width:460px;background-color:${cfg.cardBg};border:1px solid ${cfg.outerBorder};border-radius:10px;overflow:hidden;">
-    <tr>
-      <td bgcolor="${cfg.cardBg}" style="background-color:${cfg.cardBg};padding:10px;">
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border:1px solid ${cfg.innerHairline};border-radius:6px;">
-          <tr>
-            <td align="center" style="padding:32px 30px 10px 30px;font-family:'Segoe UI',Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:2.2px;color:${cfg.kickerColor};text-transform:uppercase;">
-              <span style="font-size:10px;letter-spacing:2.2px;color:${cfg.kickerColor};font-weight:700;">${cfg.kickerText}</span>
-            </td>
-          </tr>
-          <tr>
-            <td align="center" style="padding:6px 30px 4px 30px;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:38px;color:${cfg.titleColor};font-style:italic;">
-              <span style="font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:38px;color:${cfg.titleColor};font-style:italic;">${safeHeadline}</span>
-            </td>
-          </tr>
-          <tr>
-            <td align="center" style="padding:0 30px 16px 30px;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:24px;color:${cfg.kickerColor};">
-              <span style="font-family:Georgia,'Times New Roman',serif;font-size:16px;color:${cfg.kickerColor};">Dearest ${safeRecipient}</span>
-            </td>
-          </tr>
-          <tr>
-            <td align="center" style="padding:0 30px 20px 30px;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="130">
-                <tr>
-                  <td width="50" style="border-bottom:1px solid ${cfg.dividerColor};font-size:1px;line-height:1px;">&nbsp;</td>
-                  <td width="30" align="center" style="font-size:11px;color:${cfg.dividerColor};">&#10022;</td>
-                  <td width="50" style="border-bottom:1px solid ${cfg.dividerColor};font-size:1px;line-height:1px;">&nbsp;</td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td align="center" style="padding:0 34px 26px 34px;font-family:'Segoe UI',Arial,sans-serif;font-size:14px;line-height:23px;color:${cfg.bodyColor};">
-              <span style="font-family:'Segoe UI',Arial,sans-serif;font-size:14px;line-height:23px;color:${cfg.bodyColor};"><strong style="color:${cfg.senderHighlight};">${safeSender}</strong> sent you a sealed holiday greeting card with a special surprise waiting inside.</span>
-            </td>
-          </tr>
-          <tr>
-            <td align="center" style="padding:0 30px 28px 30px;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
-                <tr>
-                  <td align="center" bgcolor="${cfg.btnBg}" style="background-color:${cfg.btnBg};border-radius:6px;">
-                    <a href="${shareUrl}" target="_blank" style="display:inline-block;padding:12px 28px;font-family:'Segoe UI',Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:1px;color:${cfg.btnText};text-decoration:none !important;text-transform:uppercase;">
-                      <span style="color:${cfg.btnText};text-decoration:none !important;font-size:12px;font-weight:800;letter-spacing:1px;">${cfg.btnLabel}</span>
-                    </a>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td align="center" style="padding:0 30px 30px 30px;font-family:Georgia,'Times New Roman',serif;font-size:13px;line-height:21px;color:${cfg.footerColor};font-style:italic;">
-              <span style="font-family:Georgia,'Times New Roman',serif;font-size:13px;color:${cfg.footerColor};">With warmest wishes,</span><br>
-              <span style="font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:bold;color:${cfg.senderHighlight};font-style:normal;">${safeSender}</span>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</div>`.trim();
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="460" style="width:100%;max-width:460px;border-collapse:collapse;">
+  <tr>
+    <td align="center" style="padding:4px 0 8px 0;">
+      <a href="${shareUrl}" target="_blank" style="text-decoration:none;border:0;display:inline-block;">
+        <img src="${cardDataUrl}" width="450" height="536" alt="Holiday Greeting Card for ${safeRecipient} from ${safeSender} — Click to Open Envelope" style="display:block;width:450px;max-width:100%;height:auto;border:0;outline:none;" />
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" style="padding:2px 12px 10px 12px;font-family:'Segoe UI',Arial,sans-serif;font-size:12px;line-height:18px;">
+      <a href="${shareUrl}" target="_blank" style="color:#c9972c;font-weight:700;text-decoration:underline;">
+        &#10024; Click the card above or tap here to unseal your interactive card &amp; music &rarr;
+      </a>
+    </td>
+  </tr>
+</table>`.trim();
         }
 
-        async function copyRichHtmlToClipboard(htmlString, plainFallback) {
+        function copyRichHtmlToClipboard(htmlString, plainFallback) {
+            // Copy from a clean, zero-background isolated iframe so Chrome/Edge keeps the
+            // clickable glistening card image intact without leaking page background colors.
+            let ok = false;
+            const iframe = document.createElement('iframe');
+            iframe.style.cssText = 'position:fixed;left:-9999px;top:0;width:540px;height:660px;opacity:0;pointer-events:none;border:0;';
+            document.body.appendChild(iframe);
             try {
-                if (navigator.clipboard && window.ClipboardItem) {
-                    await navigator.clipboard.write([
-                        new ClipboardItem({
-                            'text/html': new Blob([htmlString], { type: 'text/html' }),
-                            'text/plain': new Blob([plainFallback], { type: 'text/plain' })
-                        })
-                    ]);
-                    return true;
-                }
+                const doc = iframe.contentDocument || iframe.contentWindow.document;
+                doc.open();
+                doc.write(`<!DOCTYPE html><html><body style="margin:0;padding:0;background:transparent;">${htmlString}</body></html>`);
+                doc.close();
+                iframe.contentWindow.focus();
+                const range = doc.createRange();
+                range.selectNodeContents(doc.body);
+                const sel = iframe.contentWindow.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(range);
+                ok = doc.execCommand('copy');
+                sel.removeAllRanges();
             } catch (err) {
-                console.warn('ClipboardItem fallback triggered:', err);
+                console.warn('Isolated iframe copy fallback:', err);
+            } finally {
+                iframe.remove();
             }
-            const container = document.createElement('div');
-            container.innerHTML = htmlString;
-            container.style.cssText = 'position:fixed;left:-9999px;';
-            document.body.appendChild(container);
-            const range = document.createRange();
-            range.selectNodeContents(container);
-            const sel = window.getSelection();
-            sel.removeAllRanges();
-            sel.addRange(range);
-            const ok = document.execCommand('copy');
-            sel.removeAllRanges();
-            container.remove();
+
+            if (!ok && navigator.clipboard && window.ClipboardItem) {
+                navigator.clipboard.write([
+                    new ClipboardItem({
+                        'text/html': new Blob([htmlString], { type: 'text/html' }),
+                        'text/plain': new Blob([plainFallback], { type: 'text/plain' })
+                    })
+                ]).catch(e => console.warn('ClipboardItem error:', e));
+                return true;
+            }
             return ok;
         }
 
-        async function copyRichOutlookEmail() {
+        function copyRichOutlookEmail() {
             const shareUrl = encodeGiftPayloadToUrl();
             const html = buildOutlookRichEmailHtml(state.recipient, state.sender, shareUrl);
             const plain = `${state.headline || 'Happy Holidays!'} ${state.recipient || 'Friend'},\n\n${state.sender || 'Paul & Shanty'} sent you a personalized holiday greeting card with a festive surprise enclosed inside.\n\nOpen your holiday envelope here:\n${shareUrl}\n\nWarmest wishes,\n${state.sender || 'Paul & Shanty'}`;
-            const ok = await copyRichHtmlToClipboard(html, plain);
-            showToast(ok ? 'Invitation copied! Press Ctrl+V in Outlook.' : 'Could not copy automatically—use Copy Link instead.');
+            const ok = copyRichHtmlToClipboard(html, plain);
+            showToast(ok ? 'Glistening card copied! Press Ctrl+V in Outlook.' : 'Could not copy automatically—use Copy Link instead.');
         }
 
-        function openShareModal() {
+        async function openShareModal() {
             $('share-url-input').value = encodeGiftPayloadToUrl();
             $('local-file-warning').classList.toggle('hidden', window.location.protocol !== 'file:');
-            renderOutlookCardStyleSelector();
             updateMailtoHref();
             const modal = $('share-modal');
             modal.classList.remove('hidden');
             refreshIcons(modal);
+            if (document.fonts && document.fonts.ready) {
+                await document.fonts.ready;
+            }
+            renderOutlookCardStyleSelector();
         }
 
         function closeShareModal() {
@@ -1944,10 +2135,13 @@
         async function copyBulkRowOutlook(idx) {
             const row = generatedBulkRows[idx];
             if (!row) return;
+            if (document.fonts && document.fonts.ready) {
+                await document.fonts.ready;
+            }
             const html = buildOutlookRichEmailHtml(row.name, state.sender, row.link);
             const plain = `${state.headline || 'Happy Holidays!'} ${row.name},\n\n${state.sender || 'Paul & Shanty'} sent you a sealed holiday greeting card.\n\nOpen here:\n${row.link}`;
-            if (await copyRichHtmlToClipboard(html, plain)) {
-                showToast(`Copied Outlook invitation for ${row.name}!`);
+            if (copyRichHtmlToClipboard(html, plain)) {
+                showToast(`Copied glistening card for ${row.name}!`);
             }
         }
 
