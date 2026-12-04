@@ -2618,24 +2618,81 @@
             copyTextToClipboard(input.value, 'Shareable envelope link copied!');
         }
 
+        function buildOutlookCardEmailHtml(recipientName, senderName, shareUrl) {
+            const theme = THEMES.find(t => t.id === state.themeId) || THEMES[0];
+            const cardBg = theme.canvasBg1 || '#062c22';
+            const innerBg = theme.canvasBg2 || '#0e4637';
+            const isLightCard = ['#fef3c7', '#fdfbf7', '#fff1f2', '#fffbeb'].includes(cardBg.toLowerCase());
+            const bodyTextColor = isLightCard ? '#292524' : '#fdfbf7';
+            const mutedTextColor = isLightCard ? '#57534e' : '#e7e5e4';
+            const goldAccent = isLightCard ? '#92400e' : '#f3d999';
+            const borderGold = isLightCard ? '#b58420' : '#d4a338';
+
+            return `
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 540px; margin: 8px 0; font-family: 'Segoe UI', Arial, sans-serif; border-collapse: collapse;">
+                    <tr>
+                        <td bgcolor="${cardBg}" style="background-color: ${cardBg}; border: 3px solid ${borderGold}; border-radius: 18px; padding: 28px 24px; text-align: center;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
+                                <tr>
+                                    <td style="padding-bottom: 12px; text-align: center;">
+                                        <span style="display: inline-block; padding: 5px 14px; border: 1px solid ${borderGold}; border-radius: 999px; color: ${goldAccent}; font-size: 11px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase;">
+                                            ✨ Special Holiday Delivery ✨
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 8px 0 4px 0; text-align: center;">
+                                        <p style="margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 26px; font-weight: bold; color: ${goldAccent}; line-height: 1.25;">
+                                            Maligayang Pasko, ${escapeHtml(recipientName)}!
+                                        </p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 10px 12px 20px 12px; text-align: center;">
+                                        <p style="margin: 0; font-size: 15px; line-height: 1.6; color: ${bodyTextColor};">
+                                            <strong style="color: ${goldAccent};">${escapeHtml(senderName)}</strong> sent you a sealed holiday greeting card with a little festive surprise tucked inside.
+                                        </p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td bgcolor="${innerBg}" style="background-color: ${innerBg}; border: 1px dashed ${borderGold}; border-radius: 12px; padding: 18px 16px; text-align: center;">
+                                        <p style="margin: 0 0 12px 0; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: ${mutedTextColor};">
+                                            Tap the wax seal below to open your card
+                                        </p>
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin: 0 auto; border-collapse: collapse;">
+                                            <tr>
+                                                <td bgcolor="#881313" style="background-color: #881313; border: 2px solid #d4a338; border-radius: 10px; text-align: center;">
+                                                    <a href="${shareUrl}" target="_blank" style="display: inline-block; padding: 13px 26px; font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: bold; color: #f3d999; text-decoration: none;">
+                                                        🎁 Open Your Holiday Envelope
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding-top: 20px; text-align: center;">
+                                        <p style="margin: 0; font-size: 12px; color: ${mutedTextColor}; letter-spacing: 0.5px;">
+                                            Warmest holiday wishes,
+                                        </p>
+                                        <p style="margin: 4px 0 0 0; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 19px; font-weight: bold; color: ${goldAccent};">
+                                            ${escapeHtml(senderName)}
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            `;
+        }
+
         function copyRichOutlookEmail() {
             const shareUrl = document.getElementById('share-url-input').value || encodeGiftPayloadToUrl();
             const recipientName = state.recipient.trim() || 'Friend';
             const senderName = state.sender.trim() || 'Your Friends';
 
-            const htmlBody = `
-                <div style="font-family: 'Segoe UI', Arial, sans-serif; color: #1c1917; line-height: 1.6; max-width: 560px;">
-                    <p style="font-size: 16px;">Maligayang Pasko, <strong>${escapeHtml(recipientName)}</strong>!</p>
-                    <p><strong>${escapeHtml(senderName)}</strong> sent you a sealed holiday greeting with a little festive surprise tucked inside.</p>
-                    <p style="margin: 22px 0;">
-                        <a href="${shareUrl}" style="display: inline-block; background-color: #881313; color: #f3d999; text-decoration: none; font-weight: bold; padding: 13px 24px; border-radius: 10px; border: 2px solid #d4a338; font-size: 15px;">
-                            🎁 Tap Here to Open Your Holiday Envelope
-                        </a>
-                    </p>
-                    <p style="font-size: 13px; color: #57534e;">Warmest holiday wishes,<br><strong>${escapeHtml(senderName)}</strong></p>
-                </div>
-            `;
-
+            const htmlBody = buildOutlookCardEmailHtml(recipientName, senderName, shareUrl);
             const plainFallback = `Maligayang Pasko, ${recipientName}!\n\n${senderName} sent you a sealed holiday greeting with a little festive surprise tucked inside.\n\nOpen your holiday envelope here: ${shareUrl}\n\nWarmest holiday wishes,\n${senderName}`;
 
             if (navigator.clipboard && window.ClipboardItem) {
@@ -2644,7 +2701,7 @@
                 navigator.clipboard.write([
                     new ClipboardItem({ 'text/html': htmlBlob, 'text/plain': textBlob })
                 ]).then(() => {
-                    showToast('Copied! Open Outlook & press Ctrl+V to paste clickable button.');
+                    showToast('Holiday card copied! Press Ctrl+V in Outlook to paste.');
                 }).catch(() => {
                     copyTextToClipboard(plainFallback, 'Email text copied! Paste in Outlook.');
                 });
@@ -2843,19 +2900,7 @@
             if (!item) return;
             const senderName = state.sender.trim() || 'Your Friends';
 
-            const htmlBody = `
-                <div style="font-family: 'Segoe UI', Arial, sans-serif; color: #1c1917; line-height: 1.6; max-width: 560px;">
-                    <p style="font-size: 16px;">Maligayang Pasko, <strong>${escapeHtml(item.name)}</strong>!</p>
-                    <p><strong>${escapeHtml(senderName)}</strong> sent you a sealed holiday greeting with a little festive surprise tucked inside.</p>
-                    <p style="margin: 22px 0;">
-                        <a href="${item.url}" style="display: inline-block; background-color: #881313; color: #f3d999; text-decoration: none; font-weight: bold; padding: 13px 24px; border-radius: 10px; border: 2px solid #d4a338; font-size: 15px;">
-                            🎁 Tap Here to Open Your Holiday Envelope
-                        </a>
-                    </p>
-                    <p style="font-size: 13px; color: #57534e;">Warmest holiday wishes,<br><strong>${escapeHtml(senderName)}</strong></p>
-                </div>
-            `;
-
+            const htmlBody = buildOutlookCardEmailHtml(item.name, senderName, item.url);
             const plainFallback = `Maligayang Pasko, ${item.name}!\n\n${senderName} sent you a sealed holiday greeting with a little festive surprise tucked inside.\n\nOpen your holiday envelope here: ${item.url}\n\nWarmest holiday wishes,\n${senderName}`;
 
             if (navigator.clipboard && window.ClipboardItem) {
@@ -2864,7 +2909,7 @@
                 navigator.clipboard.write([
                     new ClipboardItem({ 'text/html': htmlBlob, 'text/plain': textBlob })
                 ]).then(() => {
-                    showToast(`Copied email for ${item.name}! Paste (Ctrl+V) in Outlook.`);
+                    showToast(`Copied card email for ${item.name}! Paste (Ctrl+V) in Outlook.`);
                 }).catch(() => {
                     copyTextToClipboard(plainFallback, `Copied text for ${item.name}!`);
                 });
