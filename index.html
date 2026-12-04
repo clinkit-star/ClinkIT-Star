@@ -537,14 +537,19 @@
                         <div id="outlook-email-live-preview" class="overflow-x-auto flex flex-col items-center"></div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <button type="button" onclick="copyRichOutlookEmail()" class="sm:col-span-2 py-3 px-4 rounded-xl bg-crimson-700 hover:bg-crimson-600 text-gold-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition shadow-md">
-                            <i data-lucide="clipboard-check" class="w-4 h-4 text-gold-300"></i>
-                            <span>Copy Clickable Card for Outlook</span>
+                    <div class="p-3 rounded-xl bg-amber-50/90 border border-gold-400/40 text-[11px] text-stone-700 leading-relaxed">
+                        <strong class="text-crimson-700">How to keep the full shimmer in Outlook:</strong>
+                        Click <strong>Step 1</strong> and press <kbd class="px-1.5 py-0.5 bg-white border border-stone-300 rounded text-[10px] font-mono">Ctrl+V</kbd> in Outlook to paste the glistening card graphic (immune to Dark Mode). Then click <strong>Step 2</strong>—either click the pasted card in Outlook and press <kbd class="px-1.5 py-0.5 bg-white border border-stone-300 rounded text-[10px] font-mono">Ctrl+K</kbd> to make the whole card clickable, or press <kbd class="px-1.5 py-0.5 bg-white border border-stone-300 rounded text-[10px] font-mono">Ctrl+V</kbd> right below it!
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button type="button" onclick="copyOutlookCardImageOnly()" class="py-3 px-3.5 rounded-xl bg-crimson-700 hover:bg-crimson-600 text-gold-200 text-xs font-bold flex items-center justify-center gap-2 transition shadow-md">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-gold-300 shrink-0"></i>
+                            <span>Step 1: Copy Glistening Card</span>
                         </button>
-                        <button type="button" onclick="copyOutlookCardImageOnly()" class="py-3 px-3 rounded-xl bg-white hover:bg-gold-100/70 text-crimson-700 border border-gold-500/40 text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-sm" title="Copies the card as a PNG graphic for Teams, Viber, or image paste">
-                            <i data-lucide="image" class="w-4 h-4 text-gold-600"></i>
-                            <span>Copy PNG Card</span>
+                        <button type="button" onclick="copyOutlookLinkCompanion()" class="py-3 px-3.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-gold-200 border border-gold-500/40 text-xs font-bold flex items-center justify-center gap-2 transition shadow-sm">
+                            <i data-lucide="link" class="w-4 h-4 text-gold-300 shrink-0"></i>
+                            <span>Step 2: Copy Link (Ctrl+K / Below)</span>
                         </button>
                     </div>
                 </div>
@@ -663,7 +668,7 @@
 
     <!-- Hidden Canvas for PNG Rendering -->
     <canvas id="export-canvas" width="900" height="1200" class="hidden"></canvas>
-    <canvas id="outlook-card-canvas" width="520" height="620" class="hidden"></canvas>
+    <canvas id="outlook-card-canvas" width="480" height="630" class="hidden"></canvas>
 
     <!-- ===================================================================== -->
     <!-- OPTIMIZED APPLICATION LOGIC & STATE MANAGEMENT                        -->
@@ -1566,101 +1571,28 @@
             ctx.restore();
         }
 
-        function drawCardCrestIllustration(ctx, cx, cy, emblemType, foilGrad, isLight) {
+        function drawSnowflakeVector(ctx, cx, cy, r, colorHex) {
             ctx.save();
-            const halo = ctx.createRadialGradient(cx, cy, 4, cx, cy, 48);
-            halo.addColorStop(0, isLight ? 'rgba(212,163,56,0.28)' : 'rgba(255,230,150,0.26)');
-            halo.addColorStop(1, 'rgba(212,163,56,0)');
-            ctx.fillStyle = halo;
-            ctx.beginPath();
-            ctx.arc(cx, cy, 48, 0, Math.PI * 2);
-            ctx.fill();
-
-            if (emblemType === 'parol') {
-                ctx.strokeStyle = foilGrad;
-                ctx.lineWidth = 1.4;
-                ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = colorHex;
+            ctx.lineWidth = 1.4;
+            ctx.lineCap = 'round';
+            for (let i = 0; i < 6; i++) {
+                const a = (i * Math.PI) / 3;
+                const x2 = cx + Math.cos(a) * r;
+                const y2 = cy + Math.sin(a) * r;
                 ctx.beginPath();
-                ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(x2, y2);
                 ctx.stroke();
-                ctx.setLineDash([]);
 
-                ctx.fillStyle = foilGrad;
-                ctx.beginPath();
-                for (let i = 0; i < 16; i++) {
-                    const a = (i * Math.PI) / 8 - Math.PI / 2;
-                    const r = i % 2 === 0 ? (i % 4 === 0 ? 31 : 22) : 9;
-                    const px = cx + Math.cos(a) * r;
-                    const py = cy + Math.sin(a) * r;
-                    if (i === 0) ctx.moveTo(px, py);
-                    else ctx.lineTo(px, py);
+                const bx = cx + Math.cos(a) * (r * 0.58);
+                const by = cy + Math.sin(a) * (r * 0.58);
+                for (const dir of [-0.55, 0.55]) {
+                    ctx.beginPath();
+                    ctx.moveTo(bx, by);
+                    ctx.lineTo(bx + Math.cos(a + dir) * (r * 0.34), by + Math.sin(a + dir) * (r * 0.34));
+                    ctx.stroke();
                 }
-                ctx.closePath();
-                ctx.fill();
-                drawSparkleGlint(ctx, cx, cy, 10, '#ffffff');
-            } else if (emblemType === 'royal') {
-                ctx.strokeStyle = foilGrad;
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.arc(cx, cy, 28, 0, Math.PI * 2);
-                ctx.stroke();
-                ctx.lineWidth = 1;
-                ctx.setLineDash([2, 3]);
-                ctx.beginPath();
-                ctx.arc(cx, cy, 22, 0, Math.PI * 2);
-                ctx.stroke();
-                ctx.setLineDash([]);
-                drawSparkleGlint(ctx, cx, cy, 16, isLight ? '#b47d12' : '#fffef0');
-            } else {
-                const leafA = isLight ? '#15803d' : '#22c55e';
-                const leafB = isLight ? '#14532d' : '#16a34a';
-                for (let i = 0; i < 20; i++) {
-                    const angle = (i * Math.PI * 2) / 20;
-                    const lx = cx + Math.cos(angle) * 26;
-                    const ly = cy + Math.sin(angle) * 26;
-                    ctx.save();
-                    ctx.translate(lx, ly);
-                    ctx.rotate(angle + Math.PI / 2);
-                    ctx.fillStyle = i % 2 === 0 ? leafA : leafB;
-                    ctx.beginPath();
-                    ctx.ellipse(0, 0, 4.5, 9, 0.35, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.beginPath();
-                    ctx.ellipse(0, 0, 4, 8, -0.35, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.restore();
-                }
-                ctx.strokeStyle = foilGrad;
-                ctx.lineWidth = 1.3;
-                ctx.beginPath();
-                ctx.arc(cx, cy, 31, 0, Math.PI * 2);
-                ctx.stroke();
-
-                const berries = [
-                    [cx - 25, cy - 8], [cx + 25, cy - 8],
-                    [cx - 21, cy + 16], [cx + 21, cy + 16],
-                    [cx, cy + 26]
-                ];
-                berries.forEach(([bx, by]) => {
-                    ctx.fillStyle = '#e11d48';
-                    ctx.beginPath();
-                    ctx.arc(bx, by, 3.6, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.fillStyle = '#ffffff';
-                    ctx.beginPath();
-                    ctx.arc(bx - 1.1, by - 1.1, 1.1, 0, Math.PI * 2);
-                    ctx.fill();
-                });
-
-                ctx.fillStyle = '#be123c';
-                ctx.strokeStyle = foilGrad;
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.ellipse(cx - 8, cy - 26, 8, 4.5, -0.3, 0, Math.PI * 2);
-                ctx.ellipse(cx + 8, cy - 26, 8, 4.5, 0.3, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-                drawSparkleGlint(ctx, cx, cy, 13, isLight ? '#c28816' : '#fffdf4');
             }
             ctx.restore();
         }
@@ -1674,105 +1606,215 @@
             ctx.clearRect(0, 0, W, H);
 
             const pal = resolveOutlookPalette(styleOverride);
-            const studioTheme = THEME_MAP[state.theme] || CARD_THEMES[2];
             const fontObj = FONT_MAP[state.font] || FONT_OPTIONS[0];
-            const bgStops = [pal.btnFallback, pal.bgFallback, '#09090d'];
-            const cardX = 20, cardY = 14, cardW = 480, cardH = 586, cardR = 24;
+            const cardX = 14, cardY = 12, cardW = W - 28, cardH = H - 24, cardR = 24;
 
+            // 1. Soft Ambient Drop Shadow
             ctx.save();
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
-            ctx.shadowBlur = 22;
-            ctx.shadowOffsetY = 9;
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+            ctx.shadowBlur = 20;
+            ctx.shadowOffsetY = 8;
             drawRoundedRectPath(ctx, cardX, cardY, cardW, cardH, cardR);
-            ctx.fillStyle = bgStops[1];
+            ctx.fillStyle = pal.bgFallback;
             ctx.fill();
             ctx.restore();
 
+            // 2. Metallic Specular Gold Foil Outer Frame
+            const foilGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
+            foilGrad.addColorStop(0, '#9a6b12');
+            foilGrad.addColorStop(0.2, '#fae59e');
+            foilGrad.addColorStop(0.36, '#fffef6');
+            foilGrad.addColorStop(0.52, '#c9972c');
+            foilGrad.addColorStop(0.75, '#fae29c');
+            foilGrad.addColorStop(0.88, '#fffdf0');
+            foilGrad.addColorStop(1, '#8f6110');
+
             ctx.save();
             drawRoundedRectPath(ctx, cardX, cardY, cardW, cardH, cardR);
+            ctx.fillStyle = foilGrad;
+            ctx.fill();
+            ctx.restore();
+
+            // 3. Rich Velvet Interior + Luminous Spotlight + Diagonal Satin Sheen
+            const inX = cardX + 3.5, inY = cardY + 3.5, inW = cardW - 7, inH = cardH - 7, inR = 21;
+            ctx.save();
+            drawRoundedRectPath(ctx, inX, inY, inW, inH, inR);
             ctx.clip();
 
-            const baseGrad = ctx.createRadialGradient(W / 2, cardY + 130, 20, W / 2, cardY + 300, 430);
-            baseGrad.addColorStop(0, bgStops[0]);
-            baseGrad.addColorStop(0.58, bgStops[1]);
-            baseGrad.addColorStop(1, bgStops[2]);
+            // Deep jewel gradient base
+            const baseGrad = ctx.createLinearGradient(inX, inY, inX + inW * 0.4, inY + inH);
+            baseGrad.addColorStop(0, pal.btnFallback);
+            baseGrad.addColorStop(0.55, pal.bgFallback);
+            baseGrad.addColorStop(1, '#09060c');
             ctx.fillStyle = baseGrad;
-            ctx.fillRect(cardX, cardY, cardW, cardH);
+            ctx.fillRect(inX, inY, inW, inH);
 
-            const bokehSeeds = [
-                [85, 85, 34, 0.11], [430, 95, 42, 0.10], [140, 175, 22, 0.08],
-                [385, 185, 28, 0.09], [70, 310, 48, 0.07], [448, 340, 52, 0.08],
-                [115, 490, 36, 0.09], [410, 505, 40, 0.09], [260, 75, 58, 0.12]
+            // Top-center warm golden chandelier spotlight (matches website look)
+            const spotGrad = ctx.createRadialGradient(W / 2, inY + 95, 8, W / 2, inY + 125, 290);
+            spotGrad.addColorStop(0, 'rgba(255, 232, 165, 0.34)');
+            spotGrad.addColorStop(0.38, 'rgba(255, 215, 130, 0.10)');
+            spotGrad.addColorStop(1, 'rgba(255, 215, 130, 0)');
+            ctx.fillStyle = spotGrad;
+            ctx.fillRect(inX, inY, inW, inH);
+
+            // Diagonal specular satin light sweep
+            const sheenGrad = ctx.createLinearGradient(inX, inY, inX + inW, inY + inH * 0.85);
+            sheenGrad.addColorStop(0.26, 'rgba(255, 255, 255, 0)');
+            sheenGrad.addColorStop(0.47, 'rgba(255, 248, 225, 0.13)');
+            sheenGrad.addColorStop(0.64, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = sheenGrad;
+            ctx.fillRect(inX, inY, inW, inH);
+
+            // Soft shimmering golden bokeh orbs
+            const bokehOrbs = [
+                [72, 78, 34, 0.12], [408, 84, 40, 0.11], [128, 168, 22, 0.08],
+                [362, 178, 26, 0.09], [66, 305, 44, 0.08], [416, 330, 48, 0.08],
+                [102, 505, 36, 0.09], [388, 515, 38, 0.09], [240, 68, 54, 0.14]
             ];
-            bokehSeeds.forEach(([bx, by, br, alpha]) => {
+            bokehOrbs.forEach(([bx, by, br, alpha]) => {
                 const bGrad = ctx.createRadialGradient(bx, by, 0, bx, by, br);
-                bGrad.addColorStop(0, `rgba(255, 236, 175, ${alpha})`);
-                bGrad.addColorStop(1, 'rgba(255, 236, 175, 0)');
+                bGrad.addColorStop(0, `rgba(255, 240, 185, ${alpha})`);
+                bGrad.addColorStop(1, 'rgba(255, 240, 185, 0)');
                 ctx.fillStyle = bGrad;
                 ctx.beginPath();
                 ctx.arc(bx, by, br, 0, Math.PI * 2);
                 ctx.fill();
             });
 
-            const foilGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
-            foilGrad.addColorStop(0, '#a3741c');
-            foilGrad.addColorStop(0.22, '#f5d77f');
-            foilGrad.addColorStop(0.4, '#fffef4');
-            foilGrad.addColorStop(0.58, '#c9972c');
-            foilGrad.addColorStop(0.82, '#fae29c');
-            foilGrad.addColorStop(1, '#9b6c15');
-
-            ctx.strokeStyle = foilGrad;
-            ctx.lineWidth = 2.6;
-            drawRoundedRectPath(ctx, cardX + 12, cardY + 12, cardW - 24, cardH - 24, 18);
+            // Inner hairline gold filigree border
+            ctx.strokeStyle = 'rgba(245, 215, 127, 0.72)';
+            ctx.lineWidth = 1.2;
+            drawRoundedRectPath(ctx, inX + 12, inY + 12, inW - 24, inH - 24, 14);
             ctx.stroke();
 
-            drawCardCrestIllustration(ctx, W / 2, cardY + 78, pal.emblem, foilGrad, false);
-            drawSparkleGlint(ctx, W / 2 - 54, cardY + 62, 7.5);
-            drawSparkleGlint(ctx, W / 2 + 56, cardY + 68, 6.5);
+            // Corner diamond glints
+            drawSparkleGlint(ctx, inX + 26, inY + 26, 5.5);
+            drawSparkleGlint(ctx, inX + inW - 26, inY + 26, 5.5);
+            drawSparkleGlint(ctx, inX + 26, inY + inH - 26, 5.5);
+            drawSparkleGlint(ctx, inX + inW - 26, inY + inH - 26, 5.5);
 
-            ctx.fillStyle = foilGrad;
+            // 4. Top Shimmering Crest Row (✦  ❄  ✨  ❄  ✦)
+            const crestY = cardY + 56;
+            drawSparkleGlint(ctx, W / 2 - 74, crestY, 7, '#fae59e');
+            drawSnowflakeVector(ctx, W / 2 - 37, crestY, 7.5, '#fae59e');
+            drawSparkleGlint(ctx, W / 2, crestY - 1, 11.5, '#fffef5');
+            drawSparkleGlint(ctx, W / 2 + 8, crestY - 8, 4.5, '#fae59e');
+            drawSnowflakeVector(ctx, W / 2 + 37, crestY, 7.5, '#fae59e');
+            drawSparkleGlint(ctx, W / 2 + 74, crestY, 7, '#fae59e');
+
+            // 5. Glassmorphic Pill Badge ("✦ SPECIAL HOLIDAY DELIVERY ✦")
+            const pillW = 266, pillH = 34, pillX = (W - pillW) / 2, pillY = cardY + 82;
+            drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 17);
+            const pillBg = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY + pillH);
+            pillBg.addColorStop(0, 'rgba(255, 238, 180, 0.20)');
+            pillBg.addColorStop(1, 'rgba(0, 0, 0, 0.22)');
+            ctx.fillStyle = pillBg;
+            ctx.fill();
+            ctx.strokeStyle = foilGrad;
+            ctx.lineWidth = 1.15;
+            ctx.stroke();
+
+            ctx.fillStyle = '#fae59e';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.font = '700 10px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
-            ctx.fillText('✦   SPECIAL HOLIDAY DELIVERY   ✦', W / 2, cardY + 144);
+            ctx.font = '700 10.5px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
+            ctx.fillText('✨  SPECIAL HOLIDAY DELIVERY  ✨', W / 2, pillY + pillH / 2 + 0.5);
 
+            // 6. Grand Editorial / Calligraphic Headline with Soft Glow Shadow
             const headlineText = state.headline || 'Happy Holidays!';
-            let baseFontSpec = fontObj.canvasFont || 'italic 700 58px "Great Vibes", Georgia, serif';
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+            ctx.shadowBlur = 12;
+            ctx.shadowOffsetY = 3;
+
+            let baseFontSpec = fontObj.canvasFont || 'italic 700 54px "Playfair Display", Georgia, serif';
             ctx.font = baseFontSpec;
             const measured = ctx.measureText(headlineText).width;
-            if (measured > 400) {
-                const scale = 400 / measured;
-                baseFontSpec = baseFontSpec.replace(/(\d+)px/, (_, sz) => `${Math.max(28, Math.floor(Number(sz) * scale))}px`);
+            if (measured > 380) {
+                const scale = 380 / measured;
+                baseFontSpec = baseFontSpec.replace(/(\d+)px/, (_, sz) => `${Math.max(30, Math.floor(Number(sz) * scale))}px`);
                 ctx.font = baseFontSpec;
             }
-            ctx.fillStyle = '#fffef7';
-            ctx.fillText(headlineText, W / 2, cardY + 206);
+            ctx.fillStyle = '#fffef9';
+            ctx.fillText(headlineText, W / 2, cardY + 174);
+            ctx.restore();
 
-            ctx.fillStyle = '#f8e7bc';
+            // 7. Recipient Sub-heading ("For Zsazsa")
+            ctx.fillStyle = '#fae59e';
             ctx.font = 'italic 600 22px "Cormorant Garamond", Georgia, serif';
-            ctx.fillText(`For ${recipientName || 'Friend'}`, W / 2, cardY + 252);
+            ctx.fillText(`For ${recipientName || 'Friend'}`, W / 2, cardY + 226);
 
+            // 8. Gilded Diamond Divider (──────  ✦  ──────)
+            const divY = cardY + 264;
+            const lineLeft = ctx.createLinearGradient(W / 2 - 115, divY, W / 2 - 18, divY);
+            lineLeft.addColorStop(0, 'rgba(227, 184, 87, 0.08)');
+            lineLeft.addColorStop(1, 'rgba(250, 229, 158, 0.85)');
+            ctx.strokeStyle = lineLeft;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(W / 2 - 115, divY);
+            ctx.lineTo(W / 2 - 18, divY);
+            ctx.stroke();
+
+            const lineRight = ctx.createLinearGradient(W / 2 + 18, divY, W / 2 + 115, divY);
+            lineRight.addColorStop(0, 'rgba(250, 229, 158, 0.85)');
+            lineRight.addColorStop(1, 'rgba(227, 184, 87, 0.08)');
+            ctx.strokeStyle = lineRight;
+            ctx.beginPath();
+            ctx.moveTo(W / 2 + 18, divY);
+            ctx.lineTo(W / 2 + 115, divY);
+            ctx.stroke();
+            drawSparkleGlint(ctx, W / 2, divY, 6.5, '#fffef5');
+
+            // 9. Invitation Message Copy
             const safeSender = senderName || 'Paul & Shanty';
-            ctx.fillStyle = 'rgba(255, 250, 240, 0.92)';
-            ctx.font = '500 15px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
-            wrapCanvasText(ctx, `${safeSender} sent you a sealed holiday card with a special surprise waiting inside.`, W / 2, cardY + 312, 376, 23);
+            ctx.fillStyle = '#fff9ed';
+            ctx.font = '500 14.5px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
+            wrapCanvasText(ctx, `${safeSender} sent you a sealed holiday greeting card with a festive surprise waiting inside.`, W / 2, cardY + 306, 355, 22);
 
-            const btnW = 316, btnH = 50, btnX = (W - btnW) / 2, btnY = cardY + 392, btnR = 25;
+            // 10. 3D Glossy Jewel Pill Button (Matches Website Screenshot!)
+            const btnW = 318, btnH = 56, btnX = (W - btnW) / 2, btnY = cardY + 394, btnR = 28;
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.48)';
+            ctx.shadowBlur = 16;
+            ctx.shadowOffsetY = 6;
             drawRoundedRectPath(ctx, btnX, btnY, btnW, btnH, btnR);
             ctx.fillStyle = foilGrad;
             ctx.fill();
-            ctx.fillStyle = '#290f02';
-            ctx.font = '800 12px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
-            ctx.fillText('✨  OPEN YOUR HOLIDAY ENVELOPE  →', W / 2, btnY + btnH / 2 + 0.5);
+            ctx.restore();
 
-            ctx.fillStyle = 'rgba(253, 246, 228, 0.78)';
-            ctx.font = 'italic 400 15px "Cormorant Garamond", Georgia, serif';
-            ctx.fillText('With warmest wishes,', W / 2, cardY + 488);
+            // Inner jewel button body
+            ctx.save();
+            drawRoundedRectPath(ctx, btnX + 2, btnY + 2, btnW - 4, btnH - 4, btnR - 2);
+            ctx.clip();
+            const btnBodyGrad = ctx.createLinearGradient(btnX, btnY, btnX, btnY + btnH);
+            btnBodyGrad.addColorStop(0, pal.btnFallback);
+            btnBodyGrad.addColorStop(1, pal.bgFallback);
+            ctx.fillStyle = btnBodyGrad;
+            ctx.fillRect(btnX, btnY, btnW, btnH);
 
-            ctx.fillStyle = '#f8e39c';
+            // Top-half specular glass highlight
+            const btnGlass = ctx.createLinearGradient(btnX, btnY, btnX, btnY + btnH * 0.54);
+            btnGlass.addColorStop(0, 'rgba(255, 255, 255, 0.30)');
+            btnGlass.addColorStop(1, 'rgba(255, 255, 255, 0.02)');
+            ctx.fillStyle = btnGlass;
+            ctx.fillRect(btnX, btnY, btnW, btnH * 0.54);
+            ctx.restore();
+
+            drawSparkleGlint(ctx, btnX + 34, btnY + btnH / 2, 6, '#fae59e');
+            ctx.fillStyle = '#fffef9';
+            ctx.font = '800 11.5px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
+            ctx.fillText('UNSEAL YOUR HOLIDAY ENVELOPE  →', W / 2 + 10, btnY + btnH / 2 + 0.5);
+
+            // 11. Warm Sign-off
+            ctx.fillStyle = 'rgba(250, 229, 158, 0.85)';
+            ctx.font = 'italic 500 15px "Cormorant Garamond", Georgia, serif';
+            ctx.fillText('With warmest wishes,', W / 2, cardY + 498);
+
+            ctx.fillStyle = '#fffdf7';
             ctx.font = 'italic 700 22px "Cormorant Garamond", Georgia, serif';
-            ctx.fillText(safeSender, W / 2, cardY + 518);
+            ctx.fillText(safeSender, W / 2, cardY + 528);
+
             ctx.restore();
             return canvas;
         }
@@ -1831,233 +1873,154 @@
                 : 'text-[10px] font-bold text-crimson-700';
 
             const previewContainer = $('outlook-email-live-preview');
-            previewContainer.innerHTML = buildOutlookRichEmailHtml(state.recipient, state.sender, encodeGiftPayloadToUrl(), activeId);
-        }
-
-        function buildOutlookRichEmailHtml(recipientName, senderName, shareUrl, styleOverride) {
-            const safeRecipient = escapeHtml(recipientName || 'Friend');
-            const safeSender = escapeHtml(senderName || 'Paul & Shanty');
-            const safeHeadline = escapeHtml(state.headline || 'Happy Holidays!');
-            const pal = resolveOutlookPalette(styleOverride);
-
-            const foilGradient = 'linear-gradient(135deg, #9a6b12 0%, #fae59e 20%, #fffef5 35%, #c9972c 52%, #fae29c 74%, #fffdf0 87%, #8f6110 100%)';
-            const crestIcons = pal.emblem === 'parol'
-                ? '&#10022; &nbsp; &#10024; &nbsp; &#10038; &nbsp; &#10024; &nbsp; &#10022;'
-                : pal.emblem === 'royal'
-                ? '&#10022; &nbsp; &#9819; &nbsp; &#10024; &nbsp; &#9819; &nbsp; &#10022;'
-                : '&#10022; &nbsp; &#10052; &nbsp; &#10024; &nbsp; &#10052; &nbsp; &#10022;';
-
-            return `
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="468" style="width:100%;max-width:468px;border-collapse:separate;mso-table-lspace:0pt;mso-table-rspace:0pt;">
-  <tr>
-    <td align="center" style="padding:8px 4px;">
-      <!-- Outer Specular Metallic Gold Foil Bevel -->
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="460" bgcolor="#d4a338" style="width:100%;max-width:460px;border-collapse:separate;border-radius:24px;background-color:#d4a338;background-image:${foilGradient};padding:3px;box-shadow:0 16px 38px rgba(0,0,0,0.42);">
-        <tr>
-          <td align="center" bgcolor="${pal.bgFallback}" style="border-radius:21px;background-color:${pal.bgFallback};background-image:${pal.bgGradient};padding:12px;">
-            <!-- Inner Hairline Gold Filigree Frame -->
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;border-collapse:separate;border-radius:15px;border:1px solid #e3b857;">
-              <tr>
-                <td align="center" style="padding:28px 26px 26px 26px;text-align:center;">
-                  <!-- Top Shimmering Starlight Crest -->
-                  <div style="margin:0 0 10px 0;font-family:'Segoe UI',Arial,sans-serif;font-size:13pt;line-height:16pt;color:#fae59e;letter-spacing:3px;">
-                    ${crestIcons}
-                  </div>
-                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 18px auto;border-collapse:separate;">
-                    <tr>
-                      <td align="center" bgcolor="${pal.crestBg}" style="border-radius:999px;border:1px solid #e3b857;background-color:${pal.crestBg};background-image:linear-gradient(135deg,rgba(255,238,180,0.22),rgba(255,238,180,0.04));padding:5px 16px;">
-                        <span style="font-family:'Segoe UI',Arial,sans-serif;font-size:8.5pt;font-weight:bold;letter-spacing:2.2px;color:#fae59e;text-transform:uppercase;">
-                          &#10024; SPECIAL HOLIDAY DELIVERY &#10024;
-                        </span>
-                      </td>
-                    </tr>
-                  </table>
-
-                  <!-- Grand Editorial Headline (Explicit pt sizing for Outlook) -->
-                  <div style="margin:0 0 8px 0;">
-                    <span style="font-family:Georgia,'Palatino Linotype','Times New Roman',serif;font-size:26pt;line-height:32pt;font-style:italic;font-weight:bold;color:#fffdf7;text-shadow:0 2px 10px rgba(0,0,0,0.38);">
-                      ${safeHeadline}
-                    </span>
-                  </div>
-
-                  <!-- Recipient Sub-heading -->
-                  <div style="margin:0 0 16px 0;">
-                    <span style="font-family:Georgia,'Times New Roman',serif;font-size:14pt;line-height:20pt;font-style:italic;color:#fae59e;">
-                      For ${safeRecipient}
-                    </span>
-                  </div>
-
-                  <!-- Gilded Diamond Divider -->
-                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="200" align="center" style="margin:0 auto 18px auto;">
-                    <tr>
-                      <td width="82" style="border-bottom:1px solid #d4a338;font-size:1px;line-height:1px;">&nbsp;</td>
-                      <td width="36" align="center" style="font-family:Georgia,serif;font-size:11pt;color:#fffdf2;">&#10022;</td>
-                      <td width="82" style="border-bottom:1px solid #d4a338;font-size:1px;line-height:1px;">&nbsp;</td>
-                    </tr>
-                  </table>
-
-                  <!-- Invitation Copy -->
-                  <div style="margin:0 0 24px 0;padding:0 8px;">
-                    <span style="font-family:'Segoe UI',Arial,sans-serif;font-size:11pt;line-height:17pt;color:#fff9eb;">
-                      <strong style="color:#ffffff;">${safeSender}</strong> sent you a sealed holiday greeting card with a festive surprise waiting inside.
-                    </span>
-                  </div>
-
-                  <!-- 3D Gilded Foil Rim + Jewel CTA Button (Dark-Mode Proof) -->
-                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 24px auto;border-collapse:separate;">
-                    <tr>
-                      <td align="center" bgcolor="#e3b857" style="border-radius:999px;background-color:#e3b857;background-image:${foilGradient};padding:2px;box-shadow:0 8px 20px rgba(0,0,0,0.36);">
-                        <a href="${shareUrl}" target="_blank" style="display:inline-block;border-radius:999px;background-color:${pal.btnFallback};background-image:${pal.btnGradient};padding:12px 26px;font-family:'Segoe UI',Arial,sans-serif;font-size:10pt;font-weight:bold;letter-spacing:1.2px;color:#fffdf7;text-decoration:none;text-transform:uppercase;">
-                          &#10024; &nbsp; UNSEAL YOUR HOLIDAY ENVELOPE &rarr;
-                        </a>
-                      </td>
-                    </tr>
-                  </table>
-
-                  <!-- Sign-off -->
-                  <div style="margin:0 0 3px 0;">
-                    <span style="font-family:Georgia,'Times New Roman',serif;font-size:10.5pt;font-style:italic;color:#f3e5ab;">
-                      With warmest wishes,
-                    </span>
-                  </div>
-                  <div>
-                    <span style="font-family:Georgia,'Times New Roman',serif;font-size:14pt;font-style:italic;font-weight:bold;color:#fffdf7;">
-                      ${safeSender}
-                    </span>
-                  </div>
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-      </table>
-    </td>
-  </tr>
-</table>`.trim();
-        }
-
-        function copyRichHtmlToClipboard(htmlString, plainFallback) {
-            // 1. Synchronous copy event interception: writes pure HTML + plain text directly
-            // onto the OS clipboard without browser background-color leakage or async gesture loss.
-            let copiedViaEvent = false;
-            const onCopy = (e) => {
-                if (!e.clipboardData) return;
-                e.clipboardData.setData('text/html', htmlString);
-                e.clipboardData.setData('text/plain', plainFallback);
-                e.preventDefault();
-                copiedViaEvent = true;
-            };
-
-            const dummy = document.createElement('textarea');
-            dummy.value = plainFallback;
-            dummy.setAttribute('readonly', '');
-            dummy.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none;';
-            document.body.appendChild(dummy);
-            document.addEventListener('copy', onCopy, true);
-
-            try {
-                dummy.focus();
-                dummy.select();
-                document.execCommand('copy');
-            } catch (err) {
-                console.warn('Synchronous execCommand copy error:', err);
-            } finally {
-                document.removeEventListener('copy', onCopy, true);
-                dummy.remove();
+            const renderedCanvas = renderGlisteningOutlookCardCanvas(state.recipient, state.sender, activeId);
+            if (renderedCanvas) {
+                const dataUrl = renderedCanvas.toDataURL('image/png');
+                const linkColor = outlookPreviewMode === 'dark' ? '#fae59e' : '#881313';
+                previewContainer.innerHTML = `
+                    <img src="${dataUrl}" alt="Glistening Holiday Card Preview" class="w-full max-w-[360px] h-auto rounded-2xl shadow-lg select-none" />
+                    <div class="mt-2 text-[11px] font-bold underline" style="color:${linkColor}">
+                        ✨ Click here to unseal ${escapeHtml(state.recipient || 'Friend')}'s Holiday Envelope &amp; Music →
+                    </div>
+                `;
             }
-
-            if (copiedViaEvent) return true;
-
-            // 2. Fallback to Async Clipboard API if execCommand was blocked
-            if (navigator.clipboard && window.ClipboardItem) {
-                navigator.clipboard.write([
-                    new ClipboardItem({
-                        'text/html': new Blob([htmlString], { type: 'text/html' }),
-                        'text/plain': new Blob([plainFallback], { type: 'text/plain' })
-                    })
-                ]).catch(e => console.warn('ClipboardItem fallback error:', e));
-                return true;
-            }
-            return false;
         }
-
         function copyRichOutlookEmail() {
-            const shareUrl = encodeGiftPayloadToUrl();
-            const html = buildOutlookRichEmailHtml(state.recipient, state.sender, shareUrl);
-            const plain = `${state.headline || 'Happy Holidays!'} ${state.recipient || 'Friend'},\n\n${state.sender || 'Paul & Shanty'} sent you a personalized holiday greeting card with a festive surprise enclosed inside.\n\nOpen your holiday envelope here:\n${shareUrl}\n\nWarmest wishes,\n${state.sender || 'Paul & Shanty'}`;
-            const ok = copyRichHtmlToClipboard(html, plain);
-            showToast(ok ? 'Clickable glistening card copied! Press Ctrl+V in Outlook.' : 'Could not copy automatically—use Copy Link instead.');
+            copyOutlookCardImageOnly();
         }
 
-        async function copyOutlookCardImageOnly() {
-            const canvas = renderGlisteningOutlookCardCanvas(state.recipient, state.sender);
+        function copyOutlookLinkCompanion(customRecipient, customUrl) {
+            const targetRecipient = customRecipient || state.recipient || 'Friend';
+            const shareUrl = customUrl || encodeGiftPayloadToUrl();
+            const safeRecipient = escapeHtml(targetRecipient);
+            // Rich HTML pastes a sleek clickable line if pasted below the card in Outlook;
+            // Plain text is the raw URL so pressing Ctrl+K on the card image and Ctrl+V pastes the clean URL!
+            const html = `<p style="margin:10px 0 14px 0;font-family:'Segoe UI',Arial,sans-serif;font-size:11.5pt;"><a href="${shareUrl}" target="_blank" style="color:#b45309;font-weight:bold;text-decoration:underline;">&#10024; Click here to unseal ${safeRecipient}'s Holiday Envelope &amp; Gift &rarr;</a></p>`;
+            const ok = copyRichHtmlToClipboard(html, shareUrl);
+            showToast(ok
+                ? `Link copied! Click the card in Outlook & press Ctrl+K (or press Ctrl+V below it).`
+                : 'Link copied to clipboard!');
+        }
+
+        async function copyOutlookCardImageOnly(customRecipient, customSender) {
+            if (document.fonts && document.fonts.ready) {
+                await document.fonts.ready;
+            }
+            const targetRecipient = customRecipient || state.recipient;
+            const targetSender = customSender || state.sender;
+            const canvas = renderGlisteningOutlookCardCanvas(targetRecipient, targetSender);
             if (!canvas) return;
             try {
                 const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
                 if (blob && navigator.clipboard && window.ClipboardItem) {
                     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-                    showToast('Card PNG image copied! Paste into Outlook, Teams, or Viber.');
+                    showToast(`Glistening card copied! Press Ctrl+V in Outlook, then click Step 2 for the link.`);
                     return;
                 }
             } catch (err) {
                 console.warn('PNG clipboard copy fallback to download:', err);
             }
             const a = document.createElement('a');
-            a.download = `Outlook-Card-${(state.recipient || 'Greeting').replace(/\s+/g, '-')}.png`;
+            a.download = `Outlook-Card-${(targetRecipient || 'Greeting').replace(/\s+/g, '-')}.png`;
             a.href = canvas.toDataURL('image/png');
             a.click();
-            showToast('Downloaded glistening card PNG!');
+            showToast('Downloaded glistening card PNG! Drag it into your Outlook email.');
         }
 
-        async function openShareModal() {
-            $('share-url-input').value = encodeGiftPayloadToUrl();
-            $('local-file-warning').classList.toggle('hidden', window.location.protocol !== 'file:');
-            updateMailtoHref();
-            const modal = $('share-modal');
-            modal.classList.remove('hidden');
-            refreshIcons(modal);
-            if (document.fonts && document.fonts.ready) {
-                await document.fonts.ready;
+        // --- 9. CLIPBOARD HELPERS, SHARE MODAL & BULK BATCH GENERATOR ---
+        function copyPlainTextToClipboard(text) {
+            const ta = document.createElement('textarea');
+            ta.value = String(text || '');
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            let ok = false;
+            try {
+                ok = document.execCommand('copy');
+            } catch (err) {
+                console.warn('Plain-text copy fallback failed:', err);
             }
+            document.body.removeChild(ta);
+            return ok;
+        }
+
+        function copyRichHtmlToClipboard(html, plainText) {
+            let copied = false;
+            const onCopy = (e) => {
+                e.preventDefault();
+                if (e.clipboardData) {
+                    e.clipboardData.setData('text/html', html);
+                    e.clipboardData.setData('text/plain', plainText || '');
+                    copied = true;
+                }
+            };
+            document.addEventListener('copy', onCopy);
+            const temp = document.createElement('textarea');
+            temp.value = plainText || ' ';
+            temp.setAttribute('readonly', '');
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            temp.style.left = '-9999px';
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+            } catch (err) {
+                console.warn('Rich HTML copy failed:', err);
+            }
+            document.body.removeChild(temp);
+            document.removeEventListener('copy', onCopy);
+            return copied || copyPlainTextToClipboard(plainText);
+        }
+
+        function copyVoucherCode() {
+            if (!state.code) return;
+            copyPlainTextToClipboard(state.code);
+            showToast(`Copied voucher code: ${state.code}`);
+        }
+
+        function openShareModal() {
+            const isLocal = window.location.protocol === 'file:';
+            $('local-file-warning').classList.toggle('hidden', !isLocal);
+            $('share-url-input').value = encodeGiftPayloadToUrl();
+            updateMailtoHref();
             renderOutlookCardStyleSelector();
+            $('share-modal').classList.remove('hidden');
+            refreshIcons($('share-modal'));
         }
 
         function closeShareModal() {
             $('share-modal').classList.add('hidden');
         }
 
-        function updateMailtoHref() {
-            const to = $('share-email-to').value.trim();
-            const shareUrl = $('share-url-input').value;
-            const subject = encodeURIComponent(`✨ Special Holiday Delivery for ${state.recipient || 'You'} from ${state.sender || 'Paul & Shanty'}`);
-            const body = encodeURIComponent(
-                `Happy Holidays, ${state.recipient || 'Friend'}!\n\n` +
-                `${state.sender || 'Paul & Shanty'} sent you a sealed holiday greeting card with a little festive surprise tucked inside.\n\n` +
-                `Tap the link below to break the wax seal and open your holiday envelope:\n${shareUrl}\n\n` +
-                `Warmest wishes this season,\n${state.sender || 'Paul & Shanty'}`
-            );
-            $('mailto-launch-btn').href = `mailto:${encodeURIComponent(to)}?subject=${subject}&body=${body}`;
-        }
-
         function copyShareUrl() {
-            const input = $('share-url-input');
-            input.select();
-            navigator.clipboard?.writeText(input.value);
-            showToast('Envelope link copied to clipboard!');
+            const url = encodeGiftPayloadToUrl();
+            $('share-url-input').value = url;
+            copyPlainTextToClipboard(url);
+            showToast('Shareable envelope link copied to clipboard!');
         }
 
-        function copyVoucherCode() {
-            navigator.clipboard?.writeText(state.code || '');
-            showToast(`Voucher code ${state.code} copied!`);
+        function updateMailtoHref() {
+            const to = ($('share-email-to')?.value || '').trim();
+            const url = encodeGiftPayloadToUrl();
+            const recipient = state.recipient || 'Friend';
+            const sender = state.sender || 'Paul & Shanty';
+            const subject = `✨ Special Holiday Delivery for ${recipient}!`;
+            const body = `${state.headline || 'Happy Holidays!'} ${recipient},\n\n${sender} sent you a sealed holiday greeting card${state.hasGift ? ' with a festive digital gift inside' : ''}.\n\nOpen your holiday envelope here:\n${url}\n\nWarmest wishes,\n${sender}`;
+            const mailtoBtn = $('mailto-launch-btn');
+            if (mailtoBtn) {
+                mailtoBtn.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            }
         }
 
-        // --- 9. BULK BATCH GENERATOR ---
         let generatedBulkRows = [];
 
         function openBulkModal() {
-            const modal = $('bulk-modal');
-            modal.classList.remove('hidden');
-            refreshIcons(modal);
+            $('bulk-modal').classList.remove('hidden');
+            refreshIcons($('bulk-modal'));
         }
 
         function closeBulkModal() {
@@ -2065,50 +2028,53 @@
         }
 
         function loadSampleBulkRows() {
-            $('bulk-csv-input').value =
-                "Zsazsa Gulmatico, zsa@clinkitsolutions.com, SDX-8492-3109, 4821, 500\n" +
-                "Shrine Ramirez, shrine@clinkitsolutions.com, SDX-9931-4402, 1930, 500\n" +
-                "Juan Zacarias, juan@clinkitsolutions.com, SDX-7710-8821, 6042, 500";
-            generateBulkBatchLinks();
+            $('bulk-csv-input').value = [
+                'Zsazsa Gulmatico, zsa@clinkitsolutions.com, SDX-8492-3109, 4821, 500',
+                'Shrine Ramirez, shrine@clinkitsolutions.com, SDX-9931-4402, 1930, 500',
+                'Juan Zacarias, juan@clinkitsolutions.com, SDX-7710-8821, 6042, 500'
+            ].join('\n');
+            showToast('Loaded sample staff rows! Click Generate All Envelope Links.');
         }
 
         function generateBulkBatchLinks() {
-            const raw = $('bulk-csv-input').value.trim();
+            const raw = ($('bulk-csv-input').value || '').trim();
             if (!raw) {
-                showToast('Paste at least one recipient row first.');
+                showToast('Please paste at least one recipient row first.');
                 return;
             }
 
+            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
             generatedBulkRows = [];
-            const lines = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
 
-            for (const line of lines) {
-                const cols = line.includes('\t') ? line.split('\t') : line.split(',');
-                const name = (cols[0] || '').trim();
-                const email = (cols[1] || '').trim();
-                const code = (cols[2] || '').trim();
-                const pin = (cols[3] || '').trim();
-                const amount = (cols[4] || state.amount).trim() || state.amount;
-
-                if (!name && !code) continue;
-                if (/^(recipient\s*name|name)$/i.test(name)) continue;
-
-                const rowRecipient = name || 'Friend';
-                const rowCode = code || state.code;
-                const rowNote = state.redeemNote.includes('credit your')
-                    ? state.redeemNote.replace(/credit your [^\s]+ wallet/, `credit your ${state.currency}${amount} wallet`)
+            lines.forEach((line, idx) => {
+                const parts = (line.includes('\t') ? line.split('\t') : line.split(',')).map(p => p.trim());
+                if (idx === 0 && /^(recipient|name)\b/i.test(parts[0] || '') && /code|email/i.test(line)) {
+                    return;
+                }
+                const name = parts[0] || `Recipient ${idx + 1}`;
+                const email = parts[1] || '';
+                const code = parts[2] || state.code || '';
+                const pin = parts[3] !== undefined && parts[3] !== '' ? parts[3] : state.pin;
+                const amount = parts[4] || state.amount || '500';
+                const rowRedeemNote = state.redeemNote.includes(`${state.currency}${state.amount}`)
+                    ? state.redeemNote.replace(`${state.currency}${state.amount}`, `${state.currency}${amount}`)
                     : state.redeemNote;
 
                 const link = encodeGiftPayloadToUrl({
                     ...state,
-                    recipient: rowRecipient,
-                    code: rowCode,
+                    recipient: name,
+                    code,
                     pin,
                     amount,
-                    redeemNote: rowNote
+                    redeemNote: rowRedeemNote
                 });
 
-                generatedBulkRows.push({ name: rowRecipient, email, code: rowCode, pin, amount, link });
+                generatedBulkRows.push({ name, email, code, pin, amount, link });
+            });
+
+            if (!generatedBulkRows.length) {
+                showToast('No valid recipient rows found to generate.');
+                return;
             }
 
             $('bulk-results-tbody').innerHTML = generatedBulkRows.map((r, idx) => `
@@ -2118,8 +2084,8 @@
                     <td class="py-2.5 px-3.5 font-mono font-semibold text-crimson-700">${escapeHtml(r.code)}</td>
                     <td class="py-2.5 px-3.5 font-bold text-stone-700">${escapeHtml(state.currency)}${escapeHtml(r.amount)}</td>
                     <td class="py-2.5 px-3.5 text-right space-x-1.5 whitespace-nowrap">
-                        <button type="button" onclick="copyBulkRowOutlook(${idx})" class="px-2.5 py-1 rounded-lg bg-crimson-700 hover:bg-crimson-600 text-gold-200 font-bold text-[11px] transition">Copy Outlook Card</button>
-                        <button type="button" onclick="copyBulkRowLink(${idx})" class="px-2.5 py-1 rounded-lg bg-cream-200 hover:bg-gold-200 text-stone-800 font-semibold text-[11px] transition">Copy Link</button>
+                        <button type="button" onclick="copyBulkRowOutlook(${idx})" class="px-2.5 py-1 rounded-lg bg-crimson-700 hover:bg-crimson-600 text-gold-200 font-bold text-[11px] transition">1. Copy Card</button>
+                        <button type="button" onclick="copyBulkRowLink(${idx})" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-900 text-gold-200 font-semibold text-[11px] transition">2. Copy Link</button>
                     </td>
                 </tr>
             `).join('');
@@ -2129,38 +2095,33 @@
             showToast(`Generated ${generatedBulkRows.length} personalized envelope links!`);
         }
 
+        function downloadBulkCsv() {
+            if (!generatedBulkRows.length) return;
+            const csvEscape = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+            const header = ['Recipient Name', 'Email', 'Voucher Code', 'PIN', 'Amount', 'Envelope Link'].join(',');
+            const rows = generatedBulkRows.map(r =>
+                [r.name, r.email, r.code, r.pin, `${state.currency}${r.amount}`, r.link].map(csvEscape).join(',')
+            );
+            const blob = new Blob(['\uFEFF' + [header, ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Holiday-EGift-Batch-Links.csv';
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('Downloaded CSV for Outlook Mail Merge!');
+        }
+
         function copyBulkRowOutlook(idx) {
             const row = generatedBulkRows[idx];
             if (!row) return;
-            const html = buildOutlookRichEmailHtml(row.name, state.sender, row.link);
-            const plain = `${state.headline || 'Happy Holidays!'} ${row.name},\n\n${state.sender || 'Paul & Shanty'} sent you a sealed holiday greeting card.\n\nOpen here:\n${row.link}`;
-            if (copyRichHtmlToClipboard(html, plain)) {
-                showToast(`Copied glistening card for ${row.name}!`);
-            }
+            copyOutlookCardImageOnly(row.name, state.sender);
         }
 
         function copyBulkRowLink(idx) {
             const row = generatedBulkRows[idx];
             if (!row) return;
-            navigator.clipboard?.writeText(row.link);
-            showToast(`Copied link for ${row.name}!`);
-        }
-
-        function downloadBulkCsv() {
-            if (!generatedBulkRows.length) return;
-            const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-            const csvLines = [
-                'Name,Email,VoucherCode,PIN,Amount,GiftLink',
-                ...generatedBulkRows.map(r => [r.name, r.email, r.code, r.pin, r.amount, r.link].map(csvEscape).join(','))
-            ];
-            const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'Holiday-EGift-MailMerge-List.csv';
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('Downloaded CSV for Outlook Mail Merge!');
+            copyOutlookLinkCompanion(row.name, row.link);
         }
 
         // --- 10. FONT-SAFE HIGH-RES KEEPSAKE CARD PNG EXPORT ---
