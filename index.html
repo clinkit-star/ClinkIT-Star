@@ -487,7 +487,7 @@
     <!-- SHARE & EXPORT MODAL                                                  -->
     <!-- ===================================================================== -->
     <div id="share-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-cream-50 rounded-3xl max-w-lg w-full border border-gold-500/40 shadow-2xl overflow-hidden">
+        <div class="bg-cream-50 rounded-3xl max-w-xl w-full border border-gold-500/40 shadow-2xl overflow-hidden">
             <div class="bg-gradient-to-r from-crimson-700 via-red-900 to-crimson-700 px-6 py-4 flex items-center justify-between text-cream-50">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-gold-400/20 text-gold-300 flex items-center justify-center">
@@ -495,7 +495,7 @@
                     </div>
                     <div>
                         <h3 class="font-serif text-lg font-bold text-gold-200 leading-tight">Send Holiday Greeting</h3>
-                        <p class="text-[11px] text-cream-100/80">Share your card &amp; attached e-gift voucher</p>
+                        <p class="text-[11px] text-cream-100/80">Designer-grade Outlook invitations &amp; shareable links</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeShareModal()" class="p-1.5 rounded-lg text-cream-100/80 hover:text-white hover:bg-white/10 transition">
@@ -503,7 +503,7 @@
                 </button>
             </div>
 
-            <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+            <div class="p-6 space-y-5 max-h-[84vh] overflow-y-auto">
                 <div id="local-file-warning" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs space-y-1">
                     <div class="font-bold flex items-center gap-1.5 text-amber-800">
                         <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0"></i>
@@ -514,38 +514,39 @@
                     </p>
                 </div>
 
-                <!-- Rich Outlook Email Card Picker -->
-                <div class="p-4 rounded-2xl bg-crimson-700/5 border border-crimson-700/20 space-y-3">
-                    <div class="flex items-center justify-between">
+                <!-- Redesigned Luxury Stationery Outlook Picker -->
+                <div class="p-4 rounded-2xl bg-stone-900/[0.03] border border-stone-300/80 space-y-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <label class="text-xs font-bold uppercase tracking-wider text-crimson-700 flex items-center gap-1.5">
-                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-gold-600"></i> Outlook Email Card Style
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-gold-600"></i> Outlook Stationery Style
                         </label>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gold-300/70 text-crimson-700">Inclusive &amp; Dark-Mode Safe</span>
+                        <div class="inline-flex items-center rounded-lg bg-stone-200/80 p-0.5 text-[10px] font-bold">
+                            <button type="button" id="preview-bg-dark-btn" onclick="setOutlookPreviewBg('dark')" class="px-2 py-0.5 rounded-md bg-stone-800 text-white transition">Outlook Dark</button>
+                            <button type="button" id="preview-bg-light-btn" onclick="setOutlookPreviewBg('light')" class="px-2 py-0.5 rounded-md text-stone-600 hover:text-stone-900 transition">Outlook Light</button>
+                        </div>
                     </div>
-                    <p class="text-xs text-stone-600 leading-relaxed">
-                        Pick how your invitation card looks when pasted into Outlook (also applies to Bulk Batch rows):
-                    </p>
 
                     <div id="outlook-card-style-selector" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
 
-                    <div class="rounded-xl border border-gold-500/35 bg-white/80 p-2.5">
-                        <div class="flex items-center justify-between mb-1.5 px-1">
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500">Outlook Paste Preview</span>
-                            <span id="outlook-preview-badge" class="text-[10px] font-semibold text-crimson-700">Wax-Sealed Envelope</span>
+                    <!-- Realistic Outlook Dark/Light Preview Canvas -->
+                    <div id="outlook-preview-surface" class="rounded-xl border border-stone-700 bg-[#1f1f1f] p-4 transition-colors">
+                        <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-white/10" id="outlook-preview-topbar">
+                            <span class="text-[10px] font-semibold tracking-wider uppercase opacity-60" id="outlook-preview-mode-text" style="color:#e5e5e5;">New Outlook Dark Mode Simulation</span>
+                            <span id="outlook-preview-badge" class="text-[10px] font-bold text-gold-300">Transparent Gold Frame</span>
                         </div>
-                        <div id="outlook-email-live-preview" class="overflow-hidden rounded-lg scale-[0.98] origin-top"></div>
+                        <div id="outlook-email-live-preview" class="overflow-x-auto"></div>
                     </div>
 
                     <button type="button" onclick="copyRichOutlookEmail()" class="w-full py-3 px-4 rounded-xl bg-crimson-700 hover:bg-crimson-600 text-gold-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition shadow-md">
                         <i data-lucide="clipboard-check" class="w-4 h-4 text-gold-300"></i>
-                        <span>Copy Selected Card (Paste in Outlook)</span>
+                        <span>Copy Invitation for Outlook (Ctrl + V)</span>
                     </button>
                 </div>
 
                 <!-- Shareable URL Box -->
                 <div>
                     <label for="share-url-input" class="block text-xs font-bold uppercase tracking-wider text-crimson-700/85 mb-1.5">Live Shareable Envelope Link</label>
-                    <p class="text-xs text-stone-500 mb-2">Direct URL for Viber, Messenger, Slack, or Teams.</p>
+                    <p class="text-xs text-stone-500 mb-2">Direct URL for Teams, Viber, Messenger, or Slack.</p>
                     <div class="flex gap-2">
                         <input type="text" id="share-url-input" readonly class="flex-1 px-3.5 py-2.5 rounded-xl bg-cream-100 border border-stone-300 text-xs font-mono text-stone-700 select-all outline-none">
                         <button type="button" onclick="copyShareUrl()" class="px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-900 text-gold-200 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
@@ -615,7 +616,7 @@
                     <textarea id="bulk-csv-input" rows="5" placeholder="Zsazsa Gulmatico, zsa@clinkitsolutions.com, SDX-8492-3109, 4821, 500&#10;Shrine Ramirez, shrine@clinkitsolutions.com, SDX-9931-4402, 1930, 500&#10;Juan Zacarias, juan@clinkitsolutions.com, SDX-7710-8821, 6042, 500" class="w-full p-3.5 rounded-2xl bg-white border border-stone-300 focus:border-gold-500 focus:ring-2 focus:ring-gold-400/30 outline-none text-xs font-mono leading-relaxed"></textarea>
 
                     <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                        <span class="text-[11px] text-stone-500">Uses your currently designed card layout, theme, message, music &amp; sender name.</span>
+                        <span class="text-[11px] text-stone-500">Uses your currently designed card layout, theme, message, music &amp; Outlook stationery style.</span>
                         <button type="button" onclick="generateBulkBatchLinks()" class="px-5 py-2.5 rounded-xl bg-crimson-700 hover:bg-crimson-600 text-gold-200 text-xs sm:text-sm font-bold flex items-center gap-2 shadow-md transition">
                             <i data-lucide="wand-2" class="w-4 h-4 text-gold-300"></i>
                             <span>Generate All Envelope Links</span>
@@ -756,13 +757,13 @@
             "Cheers to you as we wrap up the year—may the coming new year sparkle with good health, peace, and continued success!"
         ];
 
-        // Quick O(1) lookup maps
         const THEME_MAP = Object.fromEntries(CARD_THEMES.map(t => [t.id, t]));
         const ACCENT_MAP = Object.fromEntries(ACCENT_PALETTES.map(a => [a.id, a]));
         const FONT_MAP = Object.fromEntries(FONT_OPTIONS.map(f => [f.id, f]));
         const BRAND_MAP = Object.fromEntries(VOUCHER_BRANDS.map(b => [b.id, b]));
 
         let presetIdx = 0;
+        let outlookPreviewMode = 'dark';
         let state = {
             layout: 'wreath',
             theme: 'poinsettia',
@@ -775,7 +776,7 @@
             message: MESSAGE_PRESETS[0],
             font: 'script',
             motif: 'sparkles',
-            outlookCardStyle: 'wax_envelope',
+            outlookCardStyle: 'transparent_gold',
             hasGift: true,
             giftBrand: 'sodexo',
             currency: '₱',
@@ -786,14 +787,10 @@
             redeemNote: getDefaultRedeemNote('₱', '500')
         };
 
-        // Scoped icon helper to avoid expensive full-DOM scans
         function refreshIcons(rootEl) {
             if (typeof window.lucide === 'undefined') return;
-            if (rootEl) {
-                window.lucide.createIcons({ root: rootEl });
-            } else {
-                window.lucide.createIcons();
-            }
+            if (rootEl) window.lucide.createIcons({ root: rootEl });
+            else window.lucide.createIcons();
         }
 
         const $ = (id) => document.getElementById(id);
@@ -833,33 +830,31 @@
             refreshIcons();
         });
 
-        // Pure URL encoder: accepts any state object without mutating global state,
-        // and strips default portal URL & default redemption text to keep links ultra-short
         function encodeGiftPayloadToUrl(s = state) {
             const defaultNote = getDefaultRedeemNote(s.currency, s.amount);
             const compactNote = (s.redeemNote || '').trim() === defaultNote ? '' : s.redeemNote;
             const compactUrl = s.redeemUrl === DEFAULT_PORTAL_URL ? '' : s.redeemUrl;
 
             const payload = [
-                s.theme,                 // 0
-                s.accent,                // 1
-                s.snow ? 1 : 0,          // 2
-                s.recipient,             // 3
-                s.sender,                // 4
-                s.headline,              // 5
-                s.message,              // 6
-                s.font,                  // 7
-                s.motif,                 // 8
-                s.hasGift ? 1 : 0,       // 9
-                s.giftBrand,             // 10
-                s.currency,              // 11
-                s.amount,                // 12
-                s.code,                  // 13
-                s.pin,                   // 14
-                compactUrl,              // 15
-                compactNote,             // 16
-                s.musicTune || 'sleigh', // 17
-                s.layout || 'wreath'     // 18
+                s.theme,
+                s.accent,
+                s.snow ? 1 : 0,
+                s.recipient,
+                s.sender,
+                s.headline,
+                s.message,
+                s.font,
+                s.motif,
+                s.hasGift ? 1 : 0,
+                s.giftBrand,
+                s.currency,
+                s.amount,
+                s.code,
+                s.pin,
+                compactUrl,
+                compactNote,
+                s.musicTune || 'sleigh',
+                s.layout || 'wreath'
             ];
 
             const bytes = new TextEncoder().encode(JSON.stringify(payload));
@@ -904,7 +899,7 @@
             return parsed;
         }
 
-        // --- 3. EFFICIENT SELECTOR CONTROLS (RENDER ONCE + CLASS TOGGLING) ---
+        // --- 3. EFFICIENT SELECTOR CONTROLS ---
         function initSelectorControls() {
             $('layout-selector').innerHTML = CARD_LAYOUTS.map(l => `
                 <button type="button" onclick="selectLayout('${l.id}')" data-layout-btn="${l.id}" class="flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition">
@@ -953,7 +948,6 @@
             syncActiveSelectorClasses();
         }
 
-        // Updates active button classes in <1ms without destroying DOM nodes or re-running Lucide
         function syncActiveSelectorClasses() {
             document.querySelectorAll('[data-layout-btn]').forEach(btn => {
                 const active = btn.dataset.layoutBtn === state.layout;
@@ -996,7 +990,6 @@
             }
         }
 
-        // Targeted text updates so typing never interrupts falling snow or CSS shimmer animations
         function bindInputListeners() {
             const textBindings = [
                 { id: 'input-recipient', key: 'recipient', patch: () => patchLiveText('card-recipient', `For ${state.recipient || 'You'}`) },
@@ -1317,7 +1310,7 @@
             renderGiftPreviewOnly();
         }
 
-        // --- 6. PRECISION WEB AUDIO MUSIC BOX ENGINE (TONE.SEQUENCE) ---
+        // --- 6. PRECISION WEB AUDIO MUSIC BOX ENGINE ---
         let holidaySynth = null;
         let holidaySeq = null;
         let isMusicPlaying = false;
@@ -1484,58 +1477,111 @@
             refreshIcons(revealMount);
         }
 
-        // --- 8. DATA-DRIVEN INCLUSIVE OUTLOOK EMAIL CARD BUILDER ---
+        // --- 8. DESIGNER-GRADE, OUTLOOK-PROOF STATIONERY BUILDER ---
+        // Engineered specifically for New Outlook's paste sanitizer & Dark Mode:
+        // - Uses explicit <td> + <span> font sizing (Outlook strips <h2> sizes)
+        // - Zero muddy beige fills (uses transparent gold frame or deep luxury jewel tones)
+        // - Zero nested dashed boxes or clashing pink heart-envelope emojis
+        // - Clean geometric ornaments (✦, ❖, →) and un-underlined concierge CTA buttons
         const OUTLOOK_EMAIL_STYLES = [
             {
-                id: 'wax_envelope', name: 'Wax-Sealed Envelope', emoji: '💌', desc: 'Crimson & gold crest seal',
-                cardBg: '#fdfbf7', outerBorder: '#d4a338', bannerBg: '#881313', bannerBorder: '#d4a338',
-                bannerIcons: '&#10024; &#127873; &#10024;', bannerLabel: 'SPECIAL HOLIDAY DELIVERY', bannerText: '#f8e7bc',
-                pillHtml: '', greetingFn: r => `Happy Holidays, ${r}!`, titleColor: '#881313',
-                bodyColor: '#292524', senderAccent: '#062c22',
-                copyFn: s => `<strong style="color:#062c22;">${s}</strong> sent you a sealed holiday greeting card with a little festive surprise tucked inside.`,
-                innerBg: '#f7f2e8', innerBorder: '#b58420', innerTopHtml: '<div style="font-size:22px;line-height:1;margin-bottom:8px;">&#128140;</div><p style="margin:0 0 14px 0;font-size:11px;letter-spacing:1px;color:#78350f;font-weight:800;text-transform:uppercase;">Tap below to break the gold wax seal</p>',
-                btnBg: '#881313', btnBorder: '#d4a338', btnText: '#fdfbf7', btnLabel: '&#127873; Open Your Holiday Envelope',
-                signOff: 'Warmest wishes this season,', signColor: '#57534e', sigColor: '#881313'
+                id: 'transparent_gold',
+                name: 'Transparent Gold Frame',
+                swatch: 'linear-gradient(135deg,#1f1f1f 50%,#ffffff 50%)',
+                desc: 'Adapts to Dark & Light Mode',
+                isTransparent: true
             },
             {
-                id: 'parol_lantern', name: 'Golden Starlight', emoji: '🌟', desc: 'Radiant year-end glow',
-                cardBg: '#fffbeb', outerBorder: '#d97706', bannerBg: '#991b1b', bannerBorder: '#fbbf24',
-                bannerIcons: '&#10024; &#127775; &#10024;', bannerLabel: 'WARMEST SEASON’S GREETINGS', bannerText: '#fde68a',
-                pillHtml: '<div style="display:inline-block;padding:4px 14px;background-color:#fef3c7;border:1px solid #f59e0b;border-radius:999px;font-size:11px;font-weight:700;color:#92400e;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;">&#10024; Cheers &amp; Gratitude &#10024;</div>',
-                greetingFn: r => `Cheers to You, ${r}!`, titleColor: '#991b1b',
-                bodyColor: '#451a03', senderAccent: '#991b1b',
-                copyFn: s => `<strong style="color:#991b1b;">${s}</strong> sent a radiant year-end greeting for you with a special surprise waiting inside.`,
-                innerBg: '#fef3c7', innerBorder: '#d97706', innerTopHtml: '<div style="font-size:22px;margin-bottom:8px;">&#127873; &#10024; &#127873;</div>',
-                btnBg: '#b45309', btnBorder: '#fde68a', btnText: '#ffffff', btnLabel: '&#11088; Unseal Your Greeting &amp; Gift',
-                signOff: 'With appreciation and warm wishes,', signColor: '#78350f', sigColor: '#991b1b'
+                id: 'midnight_velvet',
+                name: 'Midnight & Champagne',
+                swatch: '#121624',
+                desc: 'Deep navy-noir & gold',
+                cardBg: '#121624',
+                outerBorder: '#c9a24d',
+                innerHairline: '#2a324b',
+                kickerColor: '#d4af37',
+                kickerText: '&#10022; &nbsp; S E A S O N ’ S &nbsp; G R E E T I N G S &nbsp; &#10022;',
+                titleColor: '#f8fafc',
+                dividerColor: '#c9a24d',
+                bodyColor: '#cbd5e1',
+                senderHighlight: '#f3d999',
+                btnBg: '#d4af37',
+                btnText: '#121624',
+                btnLabel: 'OPEN YOUR HOLIDAY CARD &nbsp;&rarr;',
+                footerColor: '#94a3b8'
             },
             {
-                id: 'holly_wreath', name: 'Botanical Greenery', emoji: '🌿', desc: 'Evergreen & gold ribbon',
-                cardBg: '#f4f9f4', outerBorder: '#166534', bannerBg: '#14532d', bannerBorder: '#d4a338',
-                bannerIcons: '&#127807; &#10024; &#127807;', bannerLabel: 'SEASON’S GREETINGS &amp; CHEER', bannerText: '#dcfce7',
-                pillHtml: '', greetingFn: r => `Season’s Greetings, ${r}!`, titleColor: '#14532d',
-                bodyColor: '#1c1917', senderAccent: '#166534',
-                copyFn: s => `<strong style="color:#166534;">${s}</strong> sent you a festive holiday greeting card with a special treat tucked inside.`,
-                innerBg: '#e6f2e6', innerBorder: '#15803d', innerTopHtml: '<p style="margin:0 0 12px 0;font-size:12px;color:#14532d;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;">&#127872; Your Holiday Envelope is Ready &#127872;</p>',
-                btnBg: '#15803d', btnBorder: '#d4a338', btnText: '#ffffff', btnLabel: '&#127873; Open Holiday Card &amp; Surprise',
-                signOff: 'With warmest wishes,', signColor: '#3f3f46', sigColor: '#14532d'
+                id: 'royal_bordeaux',
+                name: 'Royal Bordeaux',
+                swatch: '#3b0a14',
+                desc: 'Deep wine & warm gold',
+                cardBg: '#3b0a14',
+                outerBorder: '#d4a338',
+                innerHairline: '#691928',
+                kickerColor: '#f0d082',
+                kickerText: '&#10022; &nbsp; A &nbsp; S P E C I A L &nbsp; D E L I V E R Y &nbsp; &#10022;',
+                titleColor: '#fffbeb',
+                dividerColor: '#d4a338',
+                bodyColor: '#fde8e8',
+                senderHighlight: '#f8e7bc',
+                btnBg: '#f0d082',
+                btnText: '#3b0a14',
+                btnLabel: 'UNSEAL YOUR ENVELOPE &nbsp;&rarr;',
+                footerColor: '#f5d0d6'
             },
             {
-                id: 'north_pole_mail', name: 'Festive Express Postcard', emoji: '📮', desc: 'Priority stamp & stripes',
-                isPostcard: true
+                id: 'evergreen_atelier',
+                name: 'Evergreen Atelier',
+                swatch: '#07241c',
+                desc: 'Deep forest pine & brass',
+                cardBg: '#07241c',
+                outerBorder: '#c9a24d',
+                innerHairline: '#134638',
+                kickerColor: '#e3b857',
+                kickerText: '&#10070; &nbsp; W A R M E S T &nbsp; W I S H E S &nbsp; &#10070;',
+                titleColor: '#fdfbf7',
+                dividerColor: '#c9a24d',
+                bodyColor: '#d1fae5',
+                senderHighlight: '#f0d082',
+                btnBg: '#e3b857',
+                btnText: '#07241c',
+                btnLabel: 'OPEN GREETING &amp; SURPRISE &nbsp;&rarr;',
+                footerColor: '#a7f3d0'
             },
             {
-                id: 'winter_wonderland', name: 'Frosty Snow Globe', emoji: '❄️', desc: 'Crisp winter ice & silver',
-                cardBg: '#f0f9ff', outerBorder: '#0369a1', bannerBg: '#0c4a6e', bannerBorder: '#7dd3fc',
-                bannerIcons: '&#10052;&#65039; &#10024; &#10052;&#65039;', bannerLabel: 'WINTER WONDERLAND GREETING', bannerText: '#e0f2fe',
-                pillHtml: '', greetingFn: r => `Warm Wishes, ${r}!`, titleColor: '#0c4a6e',
-                bodyColor: '#1e293b', senderAccent: '#0369a1',
-                copyFn: s => `<strong style="color:#0369a1;">${s}</strong> sent you a sparkling holiday greeting card with a festive surprise inside.`,
-                innerBg: '#e0f2fe', innerBorder: '#0284c7', innerTopHtml: '',
-                btnBg: '#0369a1', btnBorder: '#bae6fd', btnText: '#ffffff', btnLabel: '&#10052;&#65039; Unwrap Your Holiday Greeting',
-                signOff: 'Season’s greetings,', signColor: '#475569', sigColor: '#0c4a6e'
+                id: 'executive_ribbon',
+                name: 'Executive Note',
+                swatch: '#881313',
+                desc: 'Clean left-bar signature note',
+                isExecutive: true
             }
         ];
+
+        function setOutlookPreviewBg(mode) {
+            outlookPreviewMode = mode;
+            const surface = $('outlook-preview-surface');
+            const darkBtn = $('preview-bg-dark-btn');
+            const lightBtn = $('preview-bg-light-btn');
+            const modeText = $('outlook-preview-mode-text');
+            const topBar = $('outlook-preview-topbar');
+
+            if (mode === 'dark') {
+                surface.className = 'rounded-xl border border-stone-700 bg-[#1f1f1f] p-4 transition-colors';
+                darkBtn.className = 'px-2 py-0.5 rounded-md bg-stone-800 text-white transition';
+                lightBtn.className = 'px-2 py-0.5 rounded-md text-stone-600 hover:text-stone-900 transition';
+                modeText.textContent = 'New Outlook Dark Mode Simulation';
+                modeText.style.color = '#e5e5e5';
+                topBar.className = 'flex items-center justify-between mb-2.5 pb-2 border-b border-white/10';
+            } else {
+                surface.className = 'rounded-xl border border-stone-300 bg-white p-4 transition-colors';
+                lightBtn.className = 'px-2 py-0.5 rounded-md bg-white text-stone-900 shadow-sm transition';
+                darkBtn.className = 'px-2 py-0.5 rounded-md text-stone-600 hover:text-stone-900 transition';
+                modeText.textContent = 'Outlook Light Mode Simulation';
+                modeText.style.color = '#57534e';
+                topBar.className = 'flex items-center justify-between mb-2.5 pb-2 border-b border-stone-200';
+            }
+            renderOutlookCardStyleSelector();
+        }
 
         function selectOutlookCardStyle(styleId) {
             state.outlookCardStyle = styleId;
@@ -1545,12 +1591,12 @@
         function renderOutlookCardStyleSelector() {
             const container = $('outlook-card-style-selector');
             if (!container) return;
-            const activeId = state.outlookCardStyle || 'wax_envelope';
+            const activeId = state.outlookCardStyle || 'transparent_gold';
 
             container.innerHTML = OUTLOOK_EMAIL_STYLES.map(s => `
                 <button type="button" onclick="selectOutlookCardStyle('${s.id}')"
-                    class="p-2 rounded-xl border text-left transition flex items-start gap-2 ${activeId === s.id ? 'border-crimson-700 bg-white shadow-sm ring-2 ring-crimson-700/20' : 'border-stone-200 bg-white/75 hover:bg-white hover:border-gold-400'}">
-                    <span class="text-lg leading-none mt-0.5">${s.emoji}</span>
+                    class="p-2.5 rounded-xl border text-left transition flex items-center gap-2.5 ${activeId === s.id ? 'border-crimson-700 bg-white shadow-sm ring-2 ring-crimson-700/20' : 'border-stone-200 bg-white/75 hover:bg-white hover:border-gold-400'}">
+                    <span class="w-4 h-4 rounded-full shrink-0 border border-stone-400/50 shadow-inner" style="background:${s.swatch}"></span>
                     <div class="min-w-0">
                         <span class="block text-[11px] font-bold text-stone-800 truncate">${s.name}</span>
                         <span class="block text-[9px] text-stone-500 truncate">${s.desc}</span>
@@ -1560,94 +1606,181 @@
 
             const activeObj = OUTLOOK_EMAIL_STYLES.find(s => s.id === activeId) || OUTLOOK_EMAIL_STYLES[0];
             $('outlook-preview-badge').textContent = activeObj.name;
-            $('outlook-email-live-preview').innerHTML = buildOutlookRichEmailHtml(state.recipient, state.sender, '#preview', activeId);
+            $('outlook-preview-badge').className = outlookPreviewMode === 'dark'
+                ? 'text-[10px] font-bold text-gold-300'
+                : 'text-[10px] font-bold text-crimson-700';
+
+            const previewContainer = $('outlook-email-live-preview');
+            previewContainer.style.color = outlookPreviewMode === 'dark' ? '#f3f4f6' : '#1c1917';
+            previewContainer.innerHTML = buildOutlookRichEmailHtml(state.recipient, state.sender, '#preview', activeId);
         }
 
         function buildOutlookRichEmailHtml(recipientName, senderName, shareUrl, styleOverride) {
             const safeRecipient = escapeHtml(recipientName || 'Friend');
             const safeSender = escapeHtml(senderName || 'Paul & Shanty');
-            const styleId = styleOverride || state.outlookCardStyle || 'wax_envelope';
+            const safeHeadline = escapeHtml(state.headline || 'Happy Holidays!');
+            const styleId = styleOverride || state.outlookCardStyle || 'transparent_gold';
             const cfg = OUTLOOK_EMAIL_STYLES.find(s => s.id === styleId) || OUTLOOK_EMAIL_STYLES[0];
 
-            if (cfg.isPostcard) {
+            // STYLE 1: TRANSPARENT GOLD STATIONERY FRAME
+            // No background fill to get turned into muddy gray by Outlook Dark Mode!
+            // Inherits clean white text on Outlook Dark and crisp dark text on Outlook Light.
+            if (cfg.isTransparent) {
                 return `
-<div style="font-family:'Segoe UI',Arial,sans-serif;padding:8px 0;">
-  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:520px;background-color:#fdfbf7;border:3px solid #b91c1c;border-radius:14px;overflow:hidden;">
+<div style="padding:6px 0;">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="460" style="width:100%;max-width:460px;border:1px solid #c9a24d;border-collapse:separate;">
     <tr>
-      <td bgcolor="#b91c1c" style="background-color:#b91c1c;padding:10px 18px;border-bottom:3px dashed #fde047;">
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+      <td style="padding:6px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border:1px solid #c9a24d;">
           <tr>
-            <td align="left" style="color:#fef2f2;font-family:Consolas,monospace;font-size:11px;font-weight:800;letter-spacing:1.5px;">&#9992; HOLIDAY EXPRESS • SPECIAL DELIVERY</td>
-            <td align="right"><span style="display:inline-block;padding:3px 8px;background-color:#fef08a;color:#991b1b;font-family:Consolas,monospace;font-size:10px;font-weight:800;border:1px dashed #991b1b;">&#11088; VIP GIFT</span></td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-    <tr>
-      <td bgcolor="#fdfbf7" style="background-color:#fdfbf7;padding:24px;text-align:left;">
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
-          <tr>
-            <td valign="top" style="padding-right:12px;">
-              <span style="font-size:11px;font-family:Consolas,monospace;text-transform:uppercase;color:#b91c1c;font-weight:700;">DELIVER TO:</span>
-              <h2 style="margin:4px 0 10px 0;font-family:Georgia,'Times New Roman',serif;font-size:24px;color:#1c1917;font-weight:bold;">${safeRecipient}</h2>
-            </td>
-            <td align="right" valign="top" width="76">
-              <div style="width:68px;padding:8px 4px;background-color:#fee2e2;border:2px dashed #b91c1c;text-align:center;border-radius:4px;">
-                <div style="font-size:20px;line-height:1;">&#127873;</div>
-                <div style="font-size:9px;font-family:Consolas,monospace;font-weight:800;color:#991b1b;margin-top:4px;">PRIORITY</div>
-              </div>
+            <td align="center" style="padding:34px 32px 10px 32px;font-family:'Segoe UI',Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:2.5px;color:#c9a24d;text-transform:uppercase;">
+              <span style="font-size:10px;letter-spacing:2.5px;color:#c9a24d;font-weight:700;">&#10022; &nbsp; S P E C I A L &nbsp; H O L I D A Y &nbsp; D E L I V E R Y &nbsp; &#10022;</span>
             </td>
           </tr>
+          <tr>
+            <td align="center" style="padding:8px 32px 6px 32px;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:38px;font-style:italic;font-weight:normal;">
+              <span style="font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:38px;font-style:italic;">${safeHeadline}</span>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:0 32px 16px 32px;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:24px;color:#c9a24d;font-weight:bold;">
+              <span style="font-family:Georgia,'Times New Roman',serif;font-size:16px;color:#c9a24d;">For ${safeRecipient}</span>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:0 32px 20px 32px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="140">
+                <tr>
+                  <td width="55" style="border-bottom:1px solid #c9a24d;font-size:1px;line-height:1px;">&nbsp;</td>
+                  <td width="30" align="center" style="font-size:11px;color:#c9a24d;">&#10070;</td>
+                  <td width="55" style="border-bottom:1px solid #c9a24d;font-size:1px;line-height:1px;">&nbsp;</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:0 36px 26px 36px;font-family:'Segoe UI',Arial,sans-serif;font-size:14px;line-height:23px;">
+              <span style="font-family:'Segoe UI',Arial,sans-serif;font-size:14px;line-height:23px;"><strong>${safeSender}</strong> sent you a personalized holiday card with a festive surprise enclosed inside.</span>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:0 32px 28px 32px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
+                <tr>
+                  <td align="center" bgcolor="#991b1b" style="background-color:#991b1b;border:1px solid #c9a24d;border-radius:6px;">
+                    <a href="${shareUrl}" target="_blank" style="display:inline-block;padding:12px 28px;font-family:'Segoe UI',Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:1.2px;color:#ffffff;text-decoration:none !important;text-transform:uppercase;">
+                      <span style="color:#ffffff;text-decoration:none !important;font-size:12px;font-weight:700;letter-spacing:1.2px;">OPEN YOUR ENVELOPE &nbsp;&rarr;</span>
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:0 32px 32px 32px;font-family:Georgia,'Times New Roman',serif;font-size:14px;line-height:22px;font-style:italic;">
+              <span style="font-family:Georgia,'Times New Roman',serif;font-size:13px;opacity:0.8;">Warmest wishes,</span><br>
+              <span style="font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:bold;color:#c9a24d;font-style:normal;">${safeSender}</span>
+            </td>
+          </tr>
         </table>
-        <p style="margin:6px 0 20px 0;font-size:15px;line-height:1.6;color:#292524;"><strong>${safeSender}</strong> dispatched a special holiday greeting &amp; sealed envelope straight to your inbox!</p>
-        <div style="text-align:center;padding:16px;background-color:#fef2f2;border:1px solid #fecaca;border-radius:10px;">
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
-            <tr>
-              <td align="center" bgcolor="#b91c1c" style="background-color:#b91c1c;border-radius:8px;">
-                <a href="${shareUrl}" target="_blank" style="display:inline-block;padding:13px 26px;font-family:'Segoe UI',Arial,sans-serif;font-size:14px;font-weight:800;color:#ffffff;text-decoration:none;">&#128236; Open Your Express Holiday Card</a>
-              </td>
-            </tr>
-          </table>
-        </div>
-        <p style="margin:18px 0 0 0;font-size:13px;color:#57534e;text-align:right;">Sent with warm wishes by <strong style="color:#b91c1c;">${safeSender}</strong></p>
       </td>
     </tr>
   </table>
 </div>`.trim();
             }
 
-            return `
-<div style="font-family:'Segoe UI',Arial,sans-serif;padding:8px 0;">
-  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:520px;background-color:${cfg.cardBg};border:3px solid ${cfg.outerBorder};border-radius:18px;overflow:hidden;">
+            // STYLE 5: MODERN EXECUTIVE LEFT-ACCENT NOTE (Ultra-clean, zero boxiness)
+            if (cfg.isExecutive) {
+                return `
+<div style="padding:6px 0;">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="460" style="width:100%;max-width:460px;border-left:4px solid #c9a24d;">
     <tr>
-      <td bgcolor="${cfg.bannerBg}" style="background-color:${cfg.bannerBg};padding:16px 22px;text-align:center;border-bottom:3px solid ${cfg.bannerBorder};">
-        <div style="font-size:23px;line-height:1;margin-bottom:6px;">${cfg.bannerIcons}</div>
-        <span style="font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:${cfg.bannerText};font-weight:800;">${cfg.bannerLabel}</span>
+      <td style="padding:6px 0 6px 24px;">
+        <div style="font-family:'Segoe UI',Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;color:#c9a24d;text-transform:uppercase;margin-bottom:8px;">
+          <span style="font-size:10px;letter-spacing:2px;color:#c9a24d;font-weight:700;">SEASON’S GREETINGS &nbsp;&bull;&nbsp; PRIVATE INVITATION</span>
+        </div>
+        <div style="font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:34px;font-style:italic;margin-bottom:12px;">
+          <span style="font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:34px;font-style:italic;">${safeHeadline}, ${safeRecipient}</span>
+        </div>
+        <div style="font-family:'Segoe UI',Arial,sans-serif;font-size:14px;line-height:22px;margin-bottom:20px;">
+          <span style="font-family:'Segoe UI',Arial,sans-serif;font-size:14px;line-height:22px;"><strong>${safeSender}</strong> prepared a digital holiday greeting card and enclosed a year-end token of appreciation for you.</span>
+        </div>
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+          <tr>
+            <td align="center" bgcolor="#991b1b" style="background-color:#991b1b;border-radius:6px;">
+              <a href="${shareUrl}" target="_blank" style="display:inline-block;padding:11px 24px;font-family:'Segoe UI',Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;color:#ffffff;text-decoration:none !important;text-transform:uppercase;">
+                <span style="color:#ffffff;text-decoration:none !important;font-size:12px;font-weight:700;letter-spacing:1px;">VIEW CARD &amp; GIFT &nbsp;&rarr;</span>
+              </a>
+            </td>
+          </tr>
+        </table>
+        <div style="font-family:Georgia,'Times New Roman',serif;font-size:14px;font-style:italic;margin-top:18px;">
+          <span style="font-family:Georgia,'Times New Roman',serif;font-size:14px;">Warm regards, <strong>${safeSender}</strong></span>
+        </div>
       </td>
     </tr>
+  </table>
+</div>`.trim();
+            }
+
+            // STYLES 2, 3, 4: DEEP LUXURY STATIONERY CARDS (Midnight, Bordeaux, Evergreen)
+            return `
+<div style="padding:6px 0;">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="460" bgcolor="${cfg.cardBg}" style="width:100%;max-width:460px;background-color:${cfg.cardBg};border:1px solid ${cfg.outerBorder};border-radius:10px;overflow:hidden;">
     <tr>
-      <td bgcolor="${cfg.cardBg}" style="background-color:${cfg.cardBg};padding:26px 24px;text-align:center;">
-        ${cfg.pillHtml}
-        <h2 style="margin:0 0 10px 0;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.25;color:${cfg.titleColor};font-weight:bold;">${cfg.greetingFn(safeRecipient)}</h2>
-        <p style="margin:0 0 20px 0;font-size:15px;line-height:1.6;color:${cfg.bodyColor};">${cfg.copyFn(safeSender)}</p>
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:${cfg.innerBg};border:2px dashed ${cfg.innerBorder};border-radius:14px;">
+      <td bgcolor="${cfg.cardBg}" style="background-color:${cfg.cardBg};padding:10px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border:1px solid ${cfg.innerHairline};border-radius:6px;">
           <tr>
-            <td bgcolor="${cfg.innerBg}" style="background-color:${cfg.innerBg};padding:18px 16px;text-align:center;">
-              ${cfg.innerTopHtml}
+            <td align="center" style="padding:32px 30px 10px 30px;font-family:'Segoe UI',Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:2.2px;color:${cfg.kickerColor};text-transform:uppercase;">
+              <span style="font-size:10px;letter-spacing:2.2px;color:${cfg.kickerColor};font-weight:700;">${cfg.kickerText}</span>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:6px 30px 4px 30px;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:38px;color:${cfg.titleColor};font-style:italic;">
+              <span style="font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:38px;color:${cfg.titleColor};font-style:italic;">${safeHeadline}</span>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:0 30px 16px 30px;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:24px;color:${cfg.kickerColor};">
+              <span style="font-family:Georgia,'Times New Roman',serif;font-size:16px;color:${cfg.kickerColor};">Dearest ${safeRecipient}</span>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:0 30px 20px 30px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="130">
+                <tr>
+                  <td width="50" style="border-bottom:1px solid ${cfg.dividerColor};font-size:1px;line-height:1px;">&nbsp;</td>
+                  <td width="30" align="center" style="font-size:11px;color:${cfg.dividerColor};">&#10022;</td>
+                  <td width="50" style="border-bottom:1px solid ${cfg.dividerColor};font-size:1px;line-height:1px;">&nbsp;</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:0 34px 26px 34px;font-family:'Segoe UI',Arial,sans-serif;font-size:14px;line-height:23px;color:${cfg.bodyColor};">
+              <span style="font-family:'Segoe UI',Arial,sans-serif;font-size:14px;line-height:23px;color:${cfg.bodyColor};"><strong style="color:${cfg.senderHighlight};">${safeSender}</strong> sent you a sealed holiday greeting card with a special surprise waiting inside.</span>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:0 30px 28px 30px;">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
                 <tr>
-                  <td align="center" bgcolor="${cfg.btnBg}" style="background-color:${cfg.btnBg};border:2px solid ${cfg.btnBorder};border-radius:999px;">
-                    <a href="${shareUrl}" target="_blank" style="display:inline-block;padding:13px 28px;font-family:'Segoe UI',Arial,sans-serif;font-size:14px;font-weight:800;color:${cfg.btnText};text-decoration:none;letter-spacing:0.3px;">${cfg.btnLabel}</a>
+                  <td align="center" bgcolor="${cfg.btnBg}" style="background-color:${cfg.btnBg};border-radius:6px;">
+                    <a href="${shareUrl}" target="_blank" style="display:inline-block;padding:12px 28px;font-family:'Segoe UI',Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:1px;color:${cfg.btnText};text-decoration:none !important;text-transform:uppercase;">
+                      <span style="color:${cfg.btnText};text-decoration:none !important;font-size:12px;font-weight:800;letter-spacing:1px;">${cfg.btnLabel}</span>
+                    </a>
                   </td>
                 </tr>
               </table>
             </td>
           </tr>
+          <tr>
+            <td align="center" style="padding:0 30px 30px 30px;font-family:Georgia,'Times New Roman',serif;font-size:13px;line-height:21px;color:${cfg.footerColor};font-style:italic;">
+              <span style="font-family:Georgia,'Times New Roman',serif;font-size:13px;color:${cfg.footerColor};">With warmest wishes,</span><br>
+              <span style="font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:bold;color:${cfg.senderHighlight};font-style:normal;">${safeSender}</span>
+            </td>
+          </tr>
         </table>
-        <p style="margin:20px 0 0 0;font-size:13px;line-height:1.5;color:${cfg.signColor};">
-          ${cfg.signOff}<br>
-          <strong style="color:${cfg.sigColor};font-family:Georgia,serif;font-size:16px;">${safeSender}</strong>
-        </p>
       </td>
     </tr>
   </table>
@@ -1686,9 +1819,9 @@
         async function copyRichOutlookEmail() {
             const shareUrl = encodeGiftPayloadToUrl();
             const html = buildOutlookRichEmailHtml(state.recipient, state.sender, shareUrl);
-            const plain = `Happy Holidays, ${state.recipient || 'Friend'}!\n\n${state.sender || 'Paul & Shanty'} sent you a sealed holiday greeting card with a little festive surprise tucked inside.\n\nOpen your holiday envelope here:\n${shareUrl}\n\nWarmest wishes this season,\n${state.sender || 'Paul & Shanty'}`;
+            const plain = `${state.headline || 'Happy Holidays!'} ${state.recipient || 'Friend'},\n\n${state.sender || 'Paul & Shanty'} sent you a personalized holiday greeting card with a festive surprise enclosed inside.\n\nOpen your holiday envelope here:\n${shareUrl}\n\nWarmest wishes,\n${state.sender || 'Paul & Shanty'}`;
             const ok = await copyRichHtmlToClipboard(html, plain);
-            showToast(ok ? 'Copied Card Email! Paste (Ctrl+V) directly into Outlook.' : 'Could not copy automatically—use Copy Link instead.');
+            showToast(ok ? 'Invitation copied! Press Ctrl+V in Outlook.' : 'Could not copy automatically—use Copy Link instead.');
         }
 
         function openShareModal() {
@@ -1730,7 +1863,7 @@
             showToast(`Voucher code ${state.code} copied!`);
         }
 
-        // --- 9. BULK BATCH GENERATOR (PURE, ZERO STATE MUTATION) ---
+        // --- 9. BULK BATCH GENERATOR ---
         let generatedBulkRows = [];
 
         function openBulkModal() {
@@ -1812,9 +1945,9 @@
             const row = generatedBulkRows[idx];
             if (!row) return;
             const html = buildOutlookRichEmailHtml(row.name, state.sender, row.link);
-            const plain = `Happy Holidays, ${row.name}!\n\n${state.sender || 'Paul & Shanty'} sent you a sealed holiday greeting card.\n\nOpen here:\n${row.link}`;
+            const plain = `${state.headline || 'Happy Holidays!'} ${row.name},\n\n${state.sender || 'Paul & Shanty'} sent you a sealed holiday greeting card.\n\nOpen here:\n${row.link}`;
             if (await copyRichHtmlToClipboard(html, plain)) {
-                showToast(`Copied Outlook Card email for ${row.name}!`);
+                showToast(`Copied Outlook invitation for ${row.name}!`);
             }
         }
 
