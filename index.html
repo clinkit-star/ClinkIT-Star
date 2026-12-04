@@ -537,10 +537,16 @@
                         <div id="outlook-email-live-preview" class="overflow-x-auto flex flex-col items-center"></div>
                     </div>
 
-                    <button type="button" onclick="copyRichOutlookEmail()" class="w-full py-3 px-4 rounded-xl bg-crimson-700 hover:bg-crimson-600 text-gold-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition shadow-md">
-                        <i data-lucide="clipboard-check" class="w-4 h-4 text-gold-300"></i>
-                        <span>Copy Glistening Card for Outlook (Ctrl + V)</span>
-                    </button>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button type="button" onclick="copyRichOutlookEmail()" class="sm:col-span-2 py-3 px-4 rounded-xl bg-crimson-700 hover:bg-crimson-600 text-gold-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition shadow-md">
+                            <i data-lucide="clipboard-check" class="w-4 h-4 text-gold-300"></i>
+                            <span>Copy Clickable Card for Outlook</span>
+                        </button>
+                        <button type="button" onclick="copyOutlookCardImageOnly()" class="py-3 px-3 rounded-xl bg-white hover:bg-gold-100/70 text-crimson-700 border border-gold-500/40 text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-sm" title="Copies the card as a PNG graphic for Teams, Viber, or image paste">
+                            <i data-lucide="image" class="w-4 h-4 text-gold-600"></i>
+                            <span>Copy PNG Card</span>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Shareable URL Box -->
@@ -1439,24 +1445,26 @@
         }
 
         // --- 8. GLISTENING FOIL GREETING CARD RENDERER FOR OUTLOOK ---
-        // Renders a high-definition, foil-stamped, bokeh-lit greeting card graphic wrapped in a
-        // clickable link so Outlook Dark Mode never muddies colors or shrinks calligraphy fonts.
+        // Uses Outlook-safe HTML tables layered with CSS linear/radial gradients (which New Outlook
+        // & OWA preserve and NEVER invert in Dark Mode) + longhand pt typography + synchronous clipboard copy.
         const OUTLOOK_EMAIL_STYLES = [
             {
                 id: 'match_studio',
                 name: 'Match Studio Card ✨',
                 swatch: 'linear-gradient(135deg,#9f1239,#e3b857)',
-                desc: 'Your card theme + gold shimmer',
+                desc: 'Your card palette + gold foil',
                 matchStudio: true
             },
             {
                 id: 'ruby_glisten',
                 name: 'Ruby Velvet & Foil',
                 swatch: '#881337',
-                desc: 'Crimson velvet & gilded wreath',
-                bgStops: ['#a1163e', '#6d0c27', '#3b0413'],
-                glowHex: 'rgba(255, 215, 130, 0.22)',
-                isLight: false,
+                desc: 'Crimson velvet & gold shimmer',
+                bgFallback: '#580a1c',
+                bgGradient: 'radial-gradient(circle at 50% 16%, rgba(255,232,165,0.28) 0%, rgba(255,232,165,0.05) 36%, transparent 66%), linear-gradient(125deg, rgba(255,255,255,0) 30%, rgba(255,248,220,0.14) 48%, rgba(255,255,255,0) 66%), linear-gradient(165deg, #a1163e 0%, #6d0c27 54%, #350411 100%)',
+                btnFallback: '#881337',
+                btnGradient: 'linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 50%), linear-gradient(135deg, #be123c 0%, #881337 55%, #4c0519 100%)',
+                crestBg: '#6d0c27',
                 emblem: 'wreath'
             },
             {
@@ -1464,9 +1472,11 @@
                 name: 'Celestial Midnight',
                 swatch: '#0f172a',
                 desc: 'Starry sapphire & gold bokeh',
-                bgStops: ['#1e3a5f', '#0f172a', '#060913'],
-                glowHex: 'rgba(246, 216, 140, 0.20)',
-                isLight: false,
+                bgFallback: '#0f172a',
+                bgGradient: 'radial-gradient(circle at 50% 16%, rgba(250,224,148,0.25) 0%, rgba(125,211,252,0.06) 38%, transparent 68%), linear-gradient(125deg, rgba(255,255,255,0) 30%, rgba(255,250,230,0.12) 48%, rgba(255,255,255,0) 66%), linear-gradient(165deg, #1e3a5f 0%, #0f172a 55%, #060913 100%)',
+                btnFallback: '#1e3a5f',
+                btnGradient: 'linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 50%), linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 55%, #0f172a 100%)',
+                crestBg: '#162844',
                 emblem: 'parol'
             },
             {
@@ -1474,22 +1484,46 @@
                 name: 'Evergreen & Brass',
                 swatch: '#064e3b',
                 desc: 'Deep forest satin & gold sheen',
-                bgStops: ['#0d5c46', '#063729', '#031c15'],
-                glowHex: 'rgba(243, 210, 122, 0.20)',
-                isLight: false,
+                bgFallback: '#063729',
+                bgGradient: 'radial-gradient(circle at 50% 16%, rgba(250,226,156,0.25) 0%, rgba(110,231,183,0.06) 38%, transparent 68%), linear-gradient(125deg, rgba(255,255,255,0) 30%, rgba(255,248,220,0.13) 48%, rgba(255,255,255,0) 66%), linear-gradient(165deg, #0d5c46 0%, #063729 55%, #031c15 100%)',
+                btnFallback: '#065f46',
+                btnGradient: 'linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 50%), linear-gradient(135deg, #059669 0%, #065f46 55%, #022c22 100%)',
+                crestBg: '#074434',
                 emblem: 'wreath'
             },
             {
-                id: 'champagne_pearl',
-                name: 'Champagne Pearl',
-                swatch: '#f7ebd2',
-                desc: 'Luminous pearl & ruby seal',
-                bgStops: ['#fffdf9', '#f9efd9', '#eddab4'],
-                glowHex: 'rgba(212, 163, 56, 0.22)',
-                isLight: true,
+                id: 'sugarplum_royal',
+                name: 'Royal Sugarplum',
+                swatch: '#581c87',
+                desc: 'Velvet plum & champagne foil',
+                bgFallback: '#3b0764',
+                bgGradient: 'radial-gradient(circle at 50% 16%, rgba(253,230,138,0.25) 0%, rgba(240,171,252,0.08) 38%, transparent 68%), linear-gradient(125deg, rgba(255,255,255,0) 30%, rgba(255,245,235,0.13) 48%, rgba(255,255,255,0) 66%), linear-gradient(165deg, #6b21a8 0%, #4c1d95 54%, #1e1b4b 100%)',
+                btnFallback: '#6b21a8',
+                btnGradient: 'linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 50%), linear-gradient(135deg, #9333ea 0%, #6b21a8 55%, #3b0764 100%)',
+                crestBg: '#4c1d95',
                 emblem: 'royal'
             }
         ];
+
+        function resolveOutlookPalette(styleOverride) {
+            const styleId = styleOverride || state.outlookCardStyle || 'match_studio';
+            const preset = OUTLOOK_EMAIL_STYLES.find(s => s.id === styleId) || OUTLOOK_EMAIL_STYLES[0];
+            if (!preset.matchStudio) return preset;
+
+            const studioTheme = THEME_MAP[state.theme] || CARD_THEMES[2];
+            // Always use rich jewel-toned dark backing in Outlook so Dark Mode never inverts text contrast
+            const c0 = studioTheme.isLight ? '#881337' : studioTheme.canvasBg[1];
+            const c1 = studioTheme.isLight ? '#4c0519' : studioTheme.canvasBg[0];
+            return {
+                ...preset,
+                bgFallback: c1,
+                bgGradient: `radial-gradient(circle at 50% 16%, rgba(255,232,165,0.28) 0%, rgba(255,232,165,0.05) 36%, transparent 66%), linear-gradient(125deg, rgba(255,255,255,0) 30%, rgba(255,248,220,0.14) 48%, rgba(255,255,255,0) 66%), linear-gradient(165deg, ${c0} 0%, ${c1} 65%, #09090d 100%)`,
+                btnFallback: c0,
+                btnGradient: `linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 50%), linear-gradient(135deg, ${c0} 0%, ${c1} 100%)`,
+                crestBg: c1,
+                emblem: state.layout === 'parol' ? 'parol' : state.layout === 'royal' ? 'royal' : 'wreath'
+            };
+        }
 
         function drawRoundedRectPath(ctx, x, y, w, h, r) {
             ctx.beginPath();
@@ -1578,7 +1612,6 @@
                 ctx.setLineDash([]);
                 drawSparkleGlint(ctx, cx, cy, 16, isLight ? '#b47d12' : '#fffef0');
             } else {
-                // Lush Gilded Botanical Wreath with Glossy Berries & Ribbon
                 const leafA = isLight ? '#15803d' : '#22c55e';
                 const leafB = isLight ? '#14532d' : '#16a34a';
                 for (let i = 0; i < 20; i++) {
@@ -1619,7 +1652,6 @@
                     ctx.fill();
                 });
 
-                // Top crimson-and-gold bow
                 ctx.fillStyle = '#be123c';
                 ctx.strokeStyle = foilGrad;
                 ctx.lineWidth = 1;
@@ -1633,44 +1665,33 @@
             ctx.restore();
         }
 
-        function renderGlisteningOutlookCardDataUrl(recipientName, senderName, styleOverride) {
+        function renderGlisteningOutlookCardCanvas(recipientName, senderName, styleOverride) {
             const canvas = $('outlook-card-canvas');
-            if (!canvas) return '';
+            if (!canvas) return null;
             const ctx = canvas.getContext('2d');
             const W = canvas.width;
             const H = canvas.height;
             ctx.clearRect(0, 0, W, H);
 
-            const styleId = styleOverride || state.outlookCardStyle || 'match_studio';
-            const preset = OUTLOOK_EMAIL_STYLES.find(s => s.id === styleId) || OUTLOOK_EMAIL_STYLES[0];
+            const pal = resolveOutlookPalette(styleOverride);
             const studioTheme = THEME_MAP[state.theme] || CARD_THEMES[2];
             const fontObj = FONT_MAP[state.font] || FONT_OPTIONS[0];
-
-            const isLight = preset.matchStudio ? studioTheme.isLight : preset.isLight;
-            const bgStops = preset.matchStudio
-                ? [studioTheme.canvasBg[1], studioTheme.canvasBg[0], isLight ? '#e6d5b8' : '#09090d']
-                : preset.bgStops;
-            const emblemType = preset.matchStudio ? (state.layout === 'parol' ? 'parol' : state.layout === 'royal' ? 'royal' : 'wreath') : preset.emblem;
-
+            const bgStops = [pal.btnFallback, pal.bgFallback, '#09090d'];
             const cardX = 20, cardY = 14, cardW = 480, cardH = 586, cardR = 24;
 
-            // 1. Floating Physical Card Drop Shadow (works cleanly on both Dark & Light Outlook!)
             ctx.save();
             ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
             ctx.shadowBlur = 22;
-            ctx.shadowOffsetX = 0;
             ctx.shadowOffsetY = 9;
             drawRoundedRectPath(ctx, cardX, cardY, cardW, cardH, cardR);
             ctx.fillStyle = bgStops[1];
             ctx.fill();
             ctx.restore();
 
-            // 2. Clip to Rounded Card Surface
             ctx.save();
             drawRoundedRectPath(ctx, cardX, cardY, cardW, cardH, cardR);
             ctx.clip();
 
-            // Rich Velvet / Satin Base Gradient
             const baseGrad = ctx.createRadialGradient(W / 2, cardY + 130, 20, W / 2, cardY + 300, 430);
             baseGrad.addColorStop(0, bgStops[0]);
             baseGrad.addColorStop(0.58, bgStops[1]);
@@ -1678,18 +1699,14 @@
             ctx.fillStyle = baseGrad;
             ctx.fillRect(cardX, cardY, cardW, cardH);
 
-            // Soft Glistening Bokeh Orbs
             const bokehSeeds = [
                 [85, 85, 34, 0.11], [430, 95, 42, 0.10], [140, 175, 22, 0.08],
                 [385, 185, 28, 0.09], [70, 310, 48, 0.07], [448, 340, 52, 0.08],
-                [115, 490, 36, 0.09], [410, 505, 40, 0.09], [260, 75, 58, 0.12],
-                [195, 115, 16, 0.12], [330, 120, 18, 0.12], [95, 220, 14, 0.10],
-                [420, 240, 15, 0.10], [160, 545, 20, 0.08], [355, 540, 22, 0.08]
+                [115, 490, 36, 0.09], [410, 505, 40, 0.09], [260, 75, 58, 0.12]
             ];
             bokehSeeds.forEach(([bx, by, br, alpha]) => {
                 const bGrad = ctx.createRadialGradient(bx, by, 0, bx, by, br);
-                bGrad.addColorStop(0, isLight ? `rgba(212, 163, 56, ${alpha * 1.4})` : `rgba(255, 236, 175, ${alpha})`);
-                bGrad.addColorStop(0.65, isLight ? `rgba(212, 163, 56, ${alpha * 0.45})` : `rgba(243, 198, 95, ${alpha * 0.35})`);
+                bGrad.addColorStop(0, `rgba(255, 236, 175, ${alpha})`);
                 bGrad.addColorStop(1, 'rgba(255, 236, 175, 0)');
                 ctx.fillStyle = bGrad;
                 ctx.beginPath();
@@ -1697,94 +1714,30 @@
                 ctx.fill();
             });
 
-            // Diagonal Glossy Satin Light Sheen across card stock
-            const sheenGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH * 0.85);
-            sheenGrad.addColorStop(0, 'rgba(255,255,255,0)');
-            sheenGrad.addColorStop(0.36, 'rgba(255,255,255,0)');
-            sheenGrad.addColorStop(0.48, isLight ? 'rgba(255,255,255,0.45)' : 'rgba(255,250,230,0.09)');
-            sheenGrad.addColorStop(0.54, isLight ? 'rgba(255,255,255,0.65)' : 'rgba(255,250,230,0.14)');
-            sheenGrad.addColorStop(0.66, 'rgba(255,255,255,0)');
-            sheenGrad.addColorStop(1, 'rgba(255,255,255,0)');
-            ctx.fillStyle = sheenGrad;
-            ctx.fillRect(cardX, cardY, cardW, cardH);
-
-            // 3. Multi-Stop Specular Metallic Gold Foil Gradient
             const foilGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
-            if (isLight) {
-                foilGrad.addColorStop(0, '#8a5a10');
-                foilGrad.addColorStop(0.22, '#c89328');
-                foilGrad.addColorStop(0.4, '#e5b94c');
-                foilGrad.addColorStop(0.55, '#9a6812');
-                foilGrad.addColorStop(0.78, '#d4a134');
-                foilGrad.addColorStop(1, '#7c4f0c');
-            } else {
-                foilGrad.addColorStop(0, '#a3741c');
-                foilGrad.addColorStop(0.18, '#f5d77f');
-                foilGrad.addColorStop(0.32, '#fffef4');
-                foilGrad.addColorStop(0.5, '#c9972c');
-                foilGrad.addColorStop(0.72, '#fae29c');
-                foilGrad.addColorStop(0.86, '#fffdf0');
-                foilGrad.addColorStop(1, '#9b6c15');
-            }
+            foilGrad.addColorStop(0, '#a3741c');
+            foilGrad.addColorStop(0.22, '#f5d77f');
+            foilGrad.addColorStop(0.4, '#fffef4');
+            foilGrad.addColorStop(0.58, '#c9972c');
+            foilGrad.addColorStop(0.82, '#fae29c');
+            foilGrad.addColorStop(1, '#9b6c15');
 
-            // Outer & Inner Metallic Foil Borders
             ctx.strokeStyle = foilGrad;
             ctx.lineWidth = 2.6;
             drawRoundedRectPath(ctx, cardX + 12, cardY + 12, cardW - 24, cardH - 24, 18);
             ctx.stroke();
 
-            ctx.lineWidth = 1;
-            ctx.globalAlpha = 0.68;
-            drawRoundedRectPath(ctx, cardX + 20, cardY + 20, cardW - 40, cardH - 40, 13);
-            ctx.stroke();
-            ctx.globalAlpha = 1;
-
-            // Corner Filigree Accents
-            const corners = [
-                [cardX + 28, cardY + 28, 1, 1],
-                [cardX + cardW - 28, cardY + 28, -1, 1],
-                [cardX + 28, cardY + cardH - 28, 1, -1],
-                [cardX + cardW - 28, cardY + cardH - 28, -1, -1]
-            ];
-            ctx.strokeStyle = foilGrad;
-            ctx.lineWidth = 1.6;
-            corners.forEach(([cx, cy, sx, sy]) => {
-                ctx.beginPath();
-                ctx.moveTo(cx, cy + sy * 18);
-                ctx.quadraticCurveTo(cx, cy, cx + sx * 18, cy);
-                ctx.stroke();
-            });
-
-            // 4. Top Holiday Crest & Sparkles
-            drawCardCrestIllustration(ctx, W / 2, cardY + 78, emblemType, foilGrad, isLight);
+            drawCardCrestIllustration(ctx, W / 2, cardY + 78, pal.emblem, foilGrad, false);
             drawSparkleGlint(ctx, W / 2 - 54, cardY + 62, 7.5);
             drawSparkleGlint(ctx, W / 2 + 56, cardY + 68, 6.5);
-            drawSparkleGlint(ctx, cardX + 44, cardY + 44, 8);
-            drawSparkleGlint(ctx, cardX + cardW - 44, cardY + 148, 7);
-            drawSparkleGlint(ctx, cardX + 52, cardY + cardH - 64, 7);
-
-            // 5. Foil Kicker Capsule
-            const pillW = 248, pillH = 24, pillX = (W - pillW) / 2, pillY = cardY + 132;
-            ctx.fillStyle = isLight ? 'rgba(180, 130, 30, 0.10)' : 'rgba(255, 235, 175, 0.12)';
-            drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 12);
-            ctx.fill();
-            ctx.strokeStyle = foilGrad;
-            ctx.lineWidth = 1;
-            ctx.stroke();
 
             ctx.fillStyle = foilGrad;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.font = '700 10px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
-            ctx.fillText('✦   SPECIAL HOLIDAY DELIVERY   ✦', W / 2, pillY + pillH / 2 + 0.5);
+            ctx.fillText('✦   SPECIAL HOLIDAY DELIVERY   ✦', W / 2, cardY + 144);
 
-            // 6. Grand Calligraphic Headline (Auto-scaled & Foil-Lit)
             const headlineText = state.headline || 'Happy Holidays!';
-            ctx.save();
-            ctx.shadowColor = isLight ? 'rgba(120, 80, 10, 0.16)' : 'rgba(0, 0, 0, 0.45)';
-            ctx.shadowBlur = 10;
-            ctx.shadowOffsetY = 3;
-
             let baseFontSpec = fontObj.canvasFont || 'italic 700 58px "Great Vibes", Georgia, serif';
             ctx.font = baseFontSpec;
             const measured = ctx.measureText(headlineText).width;
@@ -1793,96 +1746,35 @@
                 baseFontSpec = baseFontSpec.replace(/(\d+)px/, (_, sz) => `${Math.max(28, Math.floor(Number(sz) * scale))}px`);
                 ctx.font = baseFontSpec;
             }
-            const titleGrad = ctx.createLinearGradient(W / 2 - 150, cardY + 185, W / 2 + 150, cardY + 235);
-            if (isLight) {
-                titleGrad.addColorStop(0, '#7f1d1d');
-                titleGrad.addColorStop(0.5, '#991b1b');
-                titleGrad.addColorStop(1, '#78350f');
-            } else {
-                titleGrad.addColorStop(0, '#f8e39c');
-                titleGrad.addColorStop(0.45, '#fffef7');
-                titleGrad.addColorStop(1, '#e0b24c');
-            }
-            ctx.fillStyle = titleGrad;
+            ctx.fillStyle = '#fffef7';
             ctx.fillText(headlineText, W / 2, cardY + 206);
-            ctx.restore();
 
-            // 7. Recipient Line
-            const safeRec = recipientName || 'Friend';
-            ctx.fillStyle = isLight ? '#92400e' : '#f8e7bc';
+            ctx.fillStyle = '#f8e7bc';
             ctx.font = 'italic 600 22px "Cormorant Garamond", Georgia, serif';
-            ctx.fillText(`For ${safeRec}`, W / 2, cardY + 250);
+            ctx.fillText(`For ${recipientName || 'Friend'}`, W / 2, cardY + 252);
 
-            // 8. Glistening Diamond Divider
-            const divY = cardY + 276;
-            ctx.strokeStyle = foilGrad;
-            ctx.lineWidth = 1.2;
-            ctx.beginPath();
-            ctx.moveTo(W / 2 - 88, divY);
-            ctx.lineTo(W / 2 - 14, divY);
-            ctx.moveTo(W / 2 + 14, divY);
-            ctx.lineTo(W / 2 + 88, divY);
-            ctx.stroke();
-            drawSparkleGlint(ctx, W / 2, divY, 6.5, isLight ? '#b47d12' : '#fffdf5');
-
-            // 9. Warm Invitation Copy
             const safeSender = senderName || 'Paul & Shanty';
-            const copyText = `${safeSender} sent you a sealed holiday card with a special surprise waiting inside.`;
-            ctx.fillStyle = isLight ? '#292524' : 'rgba(255, 250, 240, 0.92)';
+            ctx.fillStyle = 'rgba(255, 250, 240, 0.92)';
             ctx.font = '500 15px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
-            wrapCanvasText(ctx, copyText, W / 2, cardY + 312, 376, 23);
+            wrapCanvasText(ctx, `${safeSender} sent you a sealed holiday card with a special surprise waiting inside.`, W / 2, cardY + 312, 376, 23);
 
-            // 10. 3D Embossed Glistening CTA Button
-            const btnW = 316, btnH = 52, btnX = (W - btnW) / 2, btnY = cardY + 388, btnR = 26;
-            ctx.save();
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.36)';
-            ctx.shadowBlur = 14;
-            ctx.shadowOffsetY = 5;
+            const btnW = 316, btnH = 50, btnX = (W - btnW) / 2, btnY = cardY + 392, btnR = 25;
             drawRoundedRectPath(ctx, btnX, btnY, btnW, btnH, btnR);
-            const btnGrad = ctx.createLinearGradient(btnX, btnY, btnX + btnW, btnY + btnH);
-            if (isLight) {
-                btnGrad.addColorStop(0, '#881313');
-                btnGrad.addColorStop(0.5, '#b91c1c');
-                btnGrad.addColorStop(1, '#7f1d1d');
-            } else {
-                btnGrad.addColorStop(0, '#d4a338');
-                btnGrad.addColorStop(0.35, '#fae59e');
-                btnGrad.addColorStop(0.52, '#fffcf0');
-                btnGrad.addColorStop(0.75, '#e3b857');
-                btnGrad.addColorStop(1, '#b58420');
-            }
-            ctx.fillStyle = btnGrad;
+            ctx.fillStyle = foilGrad;
             ctx.fill();
-            ctx.restore();
-
-            // Glossy top bevel on button
-            ctx.save();
-            drawRoundedRectPath(ctx, btnX + 2, btnY + 2, btnW - 4, btnH / 2 - 2, btnR);
-            ctx.fillStyle = isLight ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.34)';
-            ctx.fill();
-            ctx.restore();
-
-            ctx.strokeStyle = isLight ? foilGrad : '#ffffff';
-            ctx.lineWidth = 1.2;
-            drawRoundedRectPath(ctx, btnX, btnY, btnW, btnH, btnR);
-            ctx.stroke();
-
-            ctx.fillStyle = isLight ? '#fffbeb' : '#290f02';
-            ctx.font = '800 12.5px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
+            ctx.fillStyle = '#290f02';
+            ctx.font = '800 12px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
             ctx.fillText('✨  OPEN YOUR HOLIDAY ENVELOPE  →', W / 2, btnY + btnH / 2 + 0.5);
-            drawSparkleGlint(ctx, btnX + btnW - 18, btnY + 8, 8.5, '#ffffff');
 
-            // 11. Warm Sign-Off
-            ctx.fillStyle = isLight ? '#57534e' : 'rgba(253, 246, 228, 0.78)';
+            ctx.fillStyle = 'rgba(253, 246, 228, 0.78)';
             ctx.font = 'italic 400 15px "Cormorant Garamond", Georgia, serif';
-            ctx.fillText('With warmest wishes,', W / 2, cardY + 486);
+            ctx.fillText('With warmest wishes,', W / 2, cardY + 488);
 
-            ctx.fillStyle = isLight ? '#881313' : '#f8e39c';
+            ctx.fillStyle = '#f8e39c';
             ctx.font = 'italic 700 22px "Cormorant Garamond", Georgia, serif';
-            ctx.fillText(safeSender, W / 2, cardY + 516);
-
+            ctx.fillText(safeSender, W / 2, cardY + 518);
             ctx.restore();
-            return canvas.toDataURL('image/png');
+            return canvas;
         }
 
         function setOutlookPreviewBg(mode) {
@@ -1945,63 +1837,148 @@
         function buildOutlookRichEmailHtml(recipientName, senderName, shareUrl, styleOverride) {
             const safeRecipient = escapeHtml(recipientName || 'Friend');
             const safeSender = escapeHtml(senderName || 'Paul & Shanty');
-            const cardDataUrl = renderGlisteningOutlookCardDataUrl(recipientName, senderName, styleOverride);
+            const safeHeadline = escapeHtml(state.headline || 'Happy Holidays!');
+            const pal = resolveOutlookPalette(styleOverride);
+
+            const foilGradient = 'linear-gradient(135deg, #9a6b12 0%, #fae59e 20%, #fffef5 35%, #c9972c 52%, #fae29c 74%, #fffdf0 87%, #8f6110 100%)';
+            const crestIcons = pal.emblem === 'parol'
+                ? '&#10022; &nbsp; &#10024; &nbsp; &#10038; &nbsp; &#10024; &nbsp; &#10022;'
+                : pal.emblem === 'royal'
+                ? '&#10022; &nbsp; &#9819; &nbsp; &#10024; &nbsp; &#9819; &nbsp; &#10022;'
+                : '&#10022; &nbsp; &#10052; &nbsp; &#10024; &nbsp; &#10052; &nbsp; &#10022;';
 
             return `
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="460" style="width:100%;max-width:460px;border-collapse:collapse;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="468" style="width:100%;max-width:468px;border-collapse:separate;mso-table-lspace:0pt;mso-table-rspace:0pt;">
   <tr>
-    <td align="center" style="padding:4px 0 8px 0;">
-      <a href="${shareUrl}" target="_blank" style="text-decoration:none;border:0;display:inline-block;">
-        <img src="${cardDataUrl}" width="450" height="536" alt="Holiday Greeting Card for ${safeRecipient} from ${safeSender} — Click to Open Envelope" style="display:block;width:450px;max-width:100%;height:auto;border:0;outline:none;" />
-      </a>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" style="padding:2px 12px 10px 12px;font-family:'Segoe UI',Arial,sans-serif;font-size:12px;line-height:18px;">
-      <a href="${shareUrl}" target="_blank" style="color:#c9972c;font-weight:700;text-decoration:underline;">
-        &#10024; Click the card above or tap here to unseal your interactive card &amp; music &rarr;
-      </a>
+    <td align="center" style="padding:8px 4px;">
+      <!-- Outer Specular Metallic Gold Foil Bevel -->
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="460" bgcolor="#d4a338" style="width:100%;max-width:460px;border-collapse:separate;border-radius:24px;background-color:#d4a338;background-image:${foilGradient};padding:3px;box-shadow:0 16px 38px rgba(0,0,0,0.42);">
+        <tr>
+          <td align="center" bgcolor="${pal.bgFallback}" style="border-radius:21px;background-color:${pal.bgFallback};background-image:${pal.bgGradient};padding:12px;">
+            <!-- Inner Hairline Gold Filigree Frame -->
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;border-collapse:separate;border-radius:15px;border:1px solid #e3b857;">
+              <tr>
+                <td align="center" style="padding:28px 26px 26px 26px;text-align:center;">
+                  <!-- Top Shimmering Starlight Crest -->
+                  <div style="margin:0 0 10px 0;font-family:'Segoe UI',Arial,sans-serif;font-size:13pt;line-height:16pt;color:#fae59e;letter-spacing:3px;">
+                    ${crestIcons}
+                  </div>
+                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 18px auto;border-collapse:separate;">
+                    <tr>
+                      <td align="center" bgcolor="${pal.crestBg}" style="border-radius:999px;border:1px solid #e3b857;background-color:${pal.crestBg};background-image:linear-gradient(135deg,rgba(255,238,180,0.22),rgba(255,238,180,0.04));padding:5px 16px;">
+                        <span style="font-family:'Segoe UI',Arial,sans-serif;font-size:8.5pt;font-weight:bold;letter-spacing:2.2px;color:#fae59e;text-transform:uppercase;">
+                          &#10024; SPECIAL HOLIDAY DELIVERY &#10024;
+                        </span>
+                      </td>
+                    </tr>
+                  </table>
+
+                  <!-- Grand Editorial Headline (Explicit pt sizing for Outlook) -->
+                  <div style="margin:0 0 8px 0;">
+                    <span style="font-family:Georgia,'Palatino Linotype','Times New Roman',serif;font-size:26pt;line-height:32pt;font-style:italic;font-weight:bold;color:#fffdf7;text-shadow:0 2px 10px rgba(0,0,0,0.38);">
+                      ${safeHeadline}
+                    </span>
+                  </div>
+
+                  <!-- Recipient Sub-heading -->
+                  <div style="margin:0 0 16px 0;">
+                    <span style="font-family:Georgia,'Times New Roman',serif;font-size:14pt;line-height:20pt;font-style:italic;color:#fae59e;">
+                      For ${safeRecipient}
+                    </span>
+                  </div>
+
+                  <!-- Gilded Diamond Divider -->
+                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="200" align="center" style="margin:0 auto 18px auto;">
+                    <tr>
+                      <td width="82" style="border-bottom:1px solid #d4a338;font-size:1px;line-height:1px;">&nbsp;</td>
+                      <td width="36" align="center" style="font-family:Georgia,serif;font-size:11pt;color:#fffdf2;">&#10022;</td>
+                      <td width="82" style="border-bottom:1px solid #d4a338;font-size:1px;line-height:1px;">&nbsp;</td>
+                    </tr>
+                  </table>
+
+                  <!-- Invitation Copy -->
+                  <div style="margin:0 0 24px 0;padding:0 8px;">
+                    <span style="font-family:'Segoe UI',Arial,sans-serif;font-size:11pt;line-height:17pt;color:#fff9eb;">
+                      <strong style="color:#ffffff;">${safeSender}</strong> sent you a sealed holiday greeting card with a festive surprise waiting inside.
+                    </span>
+                  </div>
+
+                  <!-- 3D Gilded Foil Rim + Jewel CTA Button (Dark-Mode Proof) -->
+                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 24px auto;border-collapse:separate;">
+                    <tr>
+                      <td align="center" bgcolor="#e3b857" style="border-radius:999px;background-color:#e3b857;background-image:${foilGradient};padding:2px;box-shadow:0 8px 20px rgba(0,0,0,0.36);">
+                        <a href="${shareUrl}" target="_blank" style="display:inline-block;border-radius:999px;background-color:${pal.btnFallback};background-image:${pal.btnGradient};padding:12px 26px;font-family:'Segoe UI',Arial,sans-serif;font-size:10pt;font-weight:bold;letter-spacing:1.2px;color:#fffdf7;text-decoration:none;text-transform:uppercase;">
+                          &#10024; &nbsp; UNSEAL YOUR HOLIDAY ENVELOPE &rarr;
+                        </a>
+                      </td>
+                    </tr>
+                  </table>
+
+                  <!-- Sign-off -->
+                  <div style="margin:0 0 3px 0;">
+                    <span style="font-family:Georgia,'Times New Roman',serif;font-size:10.5pt;font-style:italic;color:#f3e5ab;">
+                      With warmest wishes,
+                    </span>
+                  </div>
+                  <div>
+                    <span style="font-family:Georgia,'Times New Roman',serif;font-size:14pt;font-style:italic;font-weight:bold;color:#fffdf7;">
+                      ${safeSender}
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
     </td>
   </tr>
 </table>`.trim();
         }
 
         function copyRichHtmlToClipboard(htmlString, plainFallback) {
-            // Copy from a clean, zero-background isolated iframe so Chrome/Edge keeps the
-            // clickable glistening card image intact without leaking page background colors.
-            let ok = false;
-            const iframe = document.createElement('iframe');
-            iframe.style.cssText = 'position:fixed;left:-9999px;top:0;width:540px;height:660px;opacity:0;pointer-events:none;border:0;';
-            document.body.appendChild(iframe);
+            // 1. Synchronous copy event interception: writes pure HTML + plain text directly
+            // onto the OS clipboard without browser background-color leakage or async gesture loss.
+            let copiedViaEvent = false;
+            const onCopy = (e) => {
+                if (!e.clipboardData) return;
+                e.clipboardData.setData('text/html', htmlString);
+                e.clipboardData.setData('text/plain', plainFallback);
+                e.preventDefault();
+                copiedViaEvent = true;
+            };
+
+            const dummy = document.createElement('textarea');
+            dummy.value = plainFallback;
+            dummy.setAttribute('readonly', '');
+            dummy.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none;';
+            document.body.appendChild(dummy);
+            document.addEventListener('copy', onCopy, true);
+
             try {
-                const doc = iframe.contentDocument || iframe.contentWindow.document;
-                doc.open();
-                doc.write(`<!DOCTYPE html><html><body style="margin:0;padding:0;background:transparent;">${htmlString}</body></html>`);
-                doc.close();
-                iframe.contentWindow.focus();
-                const range = doc.createRange();
-                range.selectNodeContents(doc.body);
-                const sel = iframe.contentWindow.getSelection();
-                sel.removeAllRanges();
-                sel.addRange(range);
-                ok = doc.execCommand('copy');
-                sel.removeAllRanges();
+                dummy.focus();
+                dummy.select();
+                document.execCommand('copy');
             } catch (err) {
-                console.warn('Isolated iframe copy fallback:', err);
+                console.warn('Synchronous execCommand copy error:', err);
             } finally {
-                iframe.remove();
+                document.removeEventListener('copy', onCopy, true);
+                dummy.remove();
             }
 
-            if (!ok && navigator.clipboard && window.ClipboardItem) {
+            if (copiedViaEvent) return true;
+
+            // 2. Fallback to Async Clipboard API if execCommand was blocked
+            if (navigator.clipboard && window.ClipboardItem) {
                 navigator.clipboard.write([
                     new ClipboardItem({
                         'text/html': new Blob([htmlString], { type: 'text/html' }),
                         'text/plain': new Blob([plainFallback], { type: 'text/plain' })
                     })
-                ]).catch(e => console.warn('ClipboardItem error:', e));
+                ]).catch(e => console.warn('ClipboardItem fallback error:', e));
                 return true;
             }
-            return ok;
+            return false;
         }
 
         function copyRichOutlookEmail() {
@@ -2009,7 +1986,27 @@
             const html = buildOutlookRichEmailHtml(state.recipient, state.sender, shareUrl);
             const plain = `${state.headline || 'Happy Holidays!'} ${state.recipient || 'Friend'},\n\n${state.sender || 'Paul & Shanty'} sent you a personalized holiday greeting card with a festive surprise enclosed inside.\n\nOpen your holiday envelope here:\n${shareUrl}\n\nWarmest wishes,\n${state.sender || 'Paul & Shanty'}`;
             const ok = copyRichHtmlToClipboard(html, plain);
-            showToast(ok ? 'Glistening card copied! Press Ctrl+V in Outlook.' : 'Could not copy automatically—use Copy Link instead.');
+            showToast(ok ? 'Clickable glistening card copied! Press Ctrl+V in Outlook.' : 'Could not copy automatically—use Copy Link instead.');
+        }
+
+        async function copyOutlookCardImageOnly() {
+            const canvas = renderGlisteningOutlookCardCanvas(state.recipient, state.sender);
+            if (!canvas) return;
+            try {
+                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                if (blob && navigator.clipboard && window.ClipboardItem) {
+                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                    showToast('Card PNG image copied! Paste into Outlook, Teams, or Viber.');
+                    return;
+                }
+            } catch (err) {
+                console.warn('PNG clipboard copy fallback to download:', err);
+            }
+            const a = document.createElement('a');
+            a.download = `Outlook-Card-${(state.recipient || 'Greeting').replace(/\s+/g, '-')}.png`;
+            a.href = canvas.toDataURL('image/png');
+            a.click();
+            showToast('Downloaded glistening card PNG!');
         }
 
         async function openShareModal() {
@@ -2132,12 +2129,9 @@
             showToast(`Generated ${generatedBulkRows.length} personalized envelope links!`);
         }
 
-        async function copyBulkRowOutlook(idx) {
+        function copyBulkRowOutlook(idx) {
             const row = generatedBulkRows[idx];
             if (!row) return;
-            if (document.fonts && document.fonts.ready) {
-                await document.fonts.ready;
-            }
             const html = buildOutlookRichEmailHtml(row.name, state.sender, row.link);
             const plain = `${state.headline || 'Happy Holidays!'} ${row.name},\n\n${state.sender || 'Paul & Shanty'} sent you a sealed holiday greeting card.\n\nOpen here:\n${row.link}`;
             if (copyRichHtmlToClipboard(html, plain)) {
