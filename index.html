@@ -537,19 +537,25 @@
                         <div id="outlook-email-live-preview" class="overflow-x-auto flex flex-col items-center"></div>
                     </div>
 
+                    <label class="flex items-center gap-2 text-xs text-stone-700 cursor-pointer select-none px-1">
+                        <input type="checkbox" id="outlook-include-text-link" onchange="renderOutlookCardStyleSelector()" class="rounded border-stone-300 text-crimson-700 focus:ring-crimson-700">
+                        <span>Also include a small backup text link underneath the clickable PNG card</span>
+                    </label>
+
                     <div class="p-3 rounded-xl bg-amber-50/90 border border-gold-400/40 text-[11px] text-stone-700 leading-relaxed">
-                        <strong class="text-crimson-700">How to keep the full shimmer in Outlook:</strong>
-                        Click <strong>Step 1</strong> and press <kbd class="px-1.5 py-0.5 bg-white border border-stone-300 rounded text-[10px] font-mono">Ctrl+V</kbd> in Outlook to paste the glistening card graphic (immune to Dark Mode). Then click <strong>Step 2</strong>—either click the pasted card in Outlook and press <kbd class="px-1.5 py-0.5 bg-white border border-stone-300 rounded text-[10px] font-mono">Ctrl+K</kbd> to make the whole card clickable, or press <kbd class="px-1.5 py-0.5 bg-white border border-stone-300 rounded text-[10px] font-mono">Ctrl+V</kbd> right below it!
+                        <strong class="text-crimson-700">1-Click Clickable Card:</strong>
+                        Click below and press <kbd class="px-1.5 py-0.5 bg-white border border-stone-300 rounded text-[10px] font-mono">Ctrl+V</kbd> in Outlook—the glistening PNG card is <strong>already hyperlinked</strong> to your envelope!
+                        <span class="block mt-1 text-stone-500"><em>Tip: While editing an Outlook draft, hold <strong>Ctrl + Click</strong> on the picture to test it; once sent, recipients just click the picture normally.</em></span>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <button type="button" onclick="copyOutlookCardImageOnly()" class="py-3 px-3.5 rounded-xl bg-crimson-700 hover:bg-crimson-600 text-gold-200 text-xs font-bold flex items-center justify-center gap-2 transition shadow-md">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <button type="button" onclick="copyClickableOutlookCard()" class="sm:col-span-2 py-3 px-4 rounded-xl bg-crimson-700 hover:bg-crimson-600 text-gold-200 text-xs font-bold flex items-center justify-center gap-2 transition shadow-md">
                             <i data-lucide="sparkles" class="w-4 h-4 text-gold-300 shrink-0"></i>
-                            <span>Step 1: Copy Glistening Card</span>
+                            <span>Copy Clickable Glistening Card (Paste in Outlook)</span>
                         </button>
-                        <button type="button" onclick="copyOutlookLinkCompanion()" class="py-3 px-3.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-gold-200 border border-gold-500/40 text-xs font-bold flex items-center justify-center gap-2 transition shadow-sm">
+                        <button type="button" onclick="copyShareUrl()" class="py-3 px-3.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-gold-200 border border-gold-500/40 text-xs font-bold flex items-center justify-center gap-2 transition shadow-sm">
                             <i data-lucide="link" class="w-4 h-4 text-gold-300 shrink-0"></i>
-                            <span>Step 2: Copy Link (Ctrl+K / Below)</span>
+                            <span>Copy Link Only</span>
                         </button>
                     </div>
                 </div>
@@ -820,6 +826,13 @@
         document.addEventListener('DOMContentLoaded', () => {
             initSelectorControls();
             bindInputListeners();
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => {
+                    if (!$('share-modal').classList.contains('hidden')) {
+                        renderOutlookCardStyleSelector();
+                    }
+                });
+            }
 
             const hash = window.location.hash;
             if (hash && hash.startsWith('#gift=')) {
@@ -873,7 +886,12 @@
             let bin = '';
             for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
             const base64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-            return `${window.location.href.split('#')[0]}#gift=${base64}`;
+            const rawBase = window.location.href.split('#')[0];
+            // Ensure Outlook never strips non-HTTP(S) links when testing from local/preview environments
+            const safeBase = /^https?:/i.test(window.location.protocol)
+                ? rawBase
+                : 'https://clinkit-star.github.io/ClinkIT-Star/';
+            return `${safeBase}#gift=${base64}`;
         }
 
         function decodeGiftPayload(base64Url) {
@@ -1876,55 +1894,53 @@
             const renderedCanvas = renderGlisteningOutlookCardCanvas(state.recipient, state.sender, activeId);
             if (renderedCanvas) {
                 const dataUrl = renderedCanvas.toDataURL('image/png');
+                const shareUrl = encodeGiftPayloadToUrl();
+                const includeBackupText = !!$('outlook-include-text-link')?.checked;
                 const linkColor = outlookPreviewMode === 'dark' ? '#fae59e' : '#881313';
                 previewContainer.innerHTML = `
-                    <img src="${dataUrl}" alt="Glistening Holiday Card Preview" class="w-full max-w-[360px] h-auto rounded-2xl shadow-lg select-none" />
-                    <div class="mt-2 text-[11px] font-bold underline" style="color:${linkColor}">
+                    <a href="${escapeHtml(shareUrl)}" target="_blank" rel="noopener noreferrer" title="Click to test opening ${escapeHtml(state.recipient || 'Friend')}'s Holiday Envelope" class="inline-block transition transform hover:scale-[1.01]">
+                        <img src="${dataUrl}" alt="Clickable Glistening Holiday Card Preview" class="w-full max-w-[360px] h-auto rounded-2xl shadow-lg select-none cursor-pointer" />
+                    </a>
+                    ${includeBackupText ? `
+                    <a href="${escapeHtml(shareUrl)}" target="_blank" rel="noopener noreferrer" class="mt-2 text-[11px] font-bold underline" style="color:${linkColor}">
                         ✨ Click here to unseal ${escapeHtml(state.recipient || 'Friend')}'s Holiday Envelope &amp; Music →
-                    </div>
+                    </a>` : ''}
                 `;
             }
         }
-        function copyRichOutlookEmail() {
-            copyOutlookCardImageOnly();
-        }
 
-        function copyOutlookLinkCompanion(customRecipient, customUrl) {
-            const targetRecipient = customRecipient || state.recipient || 'Friend';
-            const shareUrl = customUrl || encodeGiftPayloadToUrl();
-            const safeRecipient = escapeHtml(targetRecipient);
-            // Rich HTML pastes a sleek clickable line if pasted below the card in Outlook;
-            // Plain text is the raw URL so pressing Ctrl+K on the card image and Ctrl+V pastes the clean URL!
-            const html = `<p style="margin:10px 0 14px 0;font-family:'Segoe UI',Arial,sans-serif;font-size:11.5pt;"><a href="${shareUrl}" target="_blank" style="color:#b45309;font-weight:bold;text-decoration:underline;">&#10024; Click here to unseal ${safeRecipient}'s Holiday Envelope &amp; Gift &rarr;</a></p>`;
-            const ok = copyRichHtmlToClipboard(html, shareUrl);
-            showToast(ok
-                ? `Link copied! Click the card in Outlook & press Ctrl+K (or press Ctrl+V below it).`
-                : 'Link copied to clipboard!');
-        }
-
-        async function copyOutlookCardImageOnly(customRecipient, customSender) {
-            if (document.fonts && document.fonts.ready) {
-                await document.fonts.ready;
-            }
-            const targetRecipient = customRecipient || state.recipient;
-            const targetSender = customSender || state.sender;
+        function buildClickableOutlookCardHtml(targetRecipient, targetSender, shareUrl) {
             const canvas = renderGlisteningOutlookCardCanvas(targetRecipient, targetSender);
-            if (!canvas) return;
-            try {
-                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-                if (blob && navigator.clipboard && window.ClipboardItem) {
-                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-                    showToast(`Glistening card copied! Press Ctrl+V in Outlook, then click Step 2 for the link.`);
-                    return;
-                }
-            } catch (err) {
-                console.warn('PNG clipboard copy fallback to download:', err);
+            if (!canvas) return '';
+            const dataUrl = canvas.toDataURL('image/png');
+            const safeRecipient = escapeHtml(targetRecipient || 'Friend');
+            const safeHref = escapeHtml(shareUrl);
+            const includeBackupText = !!$('outlook-include-text-link')?.checked;
+
+            const backupHtml = includeBackupText
+                ? `<p style="margin:8px 0 0 0;padding:0;font-family:'Segoe UI',Arial,sans-serif;font-size:11pt;"><a href="${safeHref}" target="_blank" rel="noopener noreferrer" style="color:#b45309;font-weight:bold;text-decoration:underline;">&#10024; Click here to unseal ${safeRecipient}'s Holiday Envelope &amp; Gift &rarr;</a></p>`
+                : '';
+
+            return `<div style="margin:4px 0 14px 0;padding:0;"><p style="margin:0;padding:0;line-height:1;"><a href="${safeHref}" target="_blank" rel="noopener noreferrer" title="Click to open ${safeRecipient}'s Holiday Envelope" style="display:inline-block;text-decoration:none;border:0;outline:none;cursor:pointer;"><img src="${dataUrl}" width="380" height="499" alt="Special Holiday Delivery for ${safeRecipient} — Click to Unseal Your Holiday Envelope" border="0" style="width:380px;max-width:100%;height:auto;border:0;outline:none;text-decoration:none;vertical-align:middle;" /></a></p>${backupHtml}</div>`;
+        }
+
+        function copyClickableOutlookCard(customRecipient, customSender, customUrl) {
+            const targetRecipient = customRecipient || state.recipient || 'Friend';
+            const targetSender = customSender || state.sender || 'Paul & Shanty';
+            const shareUrl = customUrl || encodeGiftPayloadToUrl();
+            const html = buildClickableOutlookCardHtml(targetRecipient, targetSender, shareUrl);
+            if (!html) {
+                showToast('Could not render card graphic. Please try again.');
+                return;
             }
-            const a = document.createElement('a');
-            a.download = `Outlook-Card-${(targetRecipient || 'Greeting').replace(/\s+/g, '-')}.png`;
-            a.href = canvas.toDataURL('image/png');
-            a.click();
-            showToast('Downloaded glistening card PNG! Drag it into your Outlook email.');
+            const ok = copyRichHtmlToClipboard(html, `${targetRecipient}'s Holiday Envelope: ${shareUrl}`);
+            showToast(ok
+                ? `Clickable glistening card copied! Press Ctrl+V in Outlook.`
+                : 'Copied envelope link to clipboard!');
+        }
+
+        function copyRichOutlookEmail() {
+            copyClickableOutlookCard();
         }
 
         // --- 9. CLIPBOARD HELPERS, SHARE MODAL & BULK BATCH GENERATOR ---
@@ -2084,8 +2100,8 @@
                     <td class="py-2.5 px-3.5 font-mono font-semibold text-crimson-700">${escapeHtml(r.code)}</td>
                     <td class="py-2.5 px-3.5 font-bold text-stone-700">${escapeHtml(state.currency)}${escapeHtml(r.amount)}</td>
                     <td class="py-2.5 px-3.5 text-right space-x-1.5 whitespace-nowrap">
-                        <button type="button" onclick="copyBulkRowOutlook(${idx})" class="px-2.5 py-1 rounded-lg bg-crimson-700 hover:bg-crimson-600 text-gold-200 font-bold text-[11px] transition">1. Copy Card</button>
-                        <button type="button" onclick="copyBulkRowLink(${idx})" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-900 text-gold-200 font-semibold text-[11px] transition">2. Copy Link</button>
+                        <button type="button" onclick="copyBulkRowOutlook(${idx})" class="px-2.5 py-1 rounded-lg bg-crimson-700 hover:bg-crimson-600 text-gold-200 font-bold text-[11px] transition">Copy Clickable Card</button>
+                        <button type="button" onclick="copyBulkRowLink(${idx})" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-900 text-gold-200 font-semibold text-[11px] transition">Copy Link</button>
                     </td>
                 </tr>
             `).join('');
@@ -2115,13 +2131,14 @@
         function copyBulkRowOutlook(idx) {
             const row = generatedBulkRows[idx];
             if (!row) return;
-            copyOutlookCardImageOnly(row.name, state.sender);
+            copyClickableOutlookCard(row.name, state.sender, row.link);
         }
 
         function copyBulkRowLink(idx) {
             const row = generatedBulkRows[idx];
             if (!row) return;
-            copyOutlookLinkCompanion(row.name, row.link);
+            copyPlainTextToClipboard(row.link);
+            showToast(`Copied envelope link for ${row.name}!`);
         }
 
         // --- 10. FONT-SAFE HIGH-RES KEEPSAKE CARD PNG EXPORT ---
