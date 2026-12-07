@@ -175,15 +175,30 @@
                     <div>
                         <div class="flex items-center justify-between mb-2">
                             <label class="block text-xs font-bold uppercase tracking-wider text-crimson-700/85">1. Card Graphical Layout</label>
-                            <span class="text-[11px] font-medium text-stone-500">Illustrated frames</span>
+                            <span class="text-[11px] font-medium text-stone-500">2026 Official BG included</span>
                         </div>
                         <div id="layout-selector" class="grid grid-cols-2 gap-2.5"></div>
+
+                        <!-- Optional Custom Image Background Uploader -->
+                        <div class="mt-2.5 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-cream-100/90 border border-gold-500/25">
+                            <div class="min-w-0">
+                                <span class="block text-[11px] font-bold text-crimson-700 truncate"> Exact Artwork File (Optional)</span>
+                                <span id="custom-bg-status" class="block text-[10px] text-stone-500 truncate">Using built-in 2026 Parol vector BG</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-white hover:bg-gold-100 text-crimson-700 border border-gold-500/35 text-[11px] font-bold transition shadow-sm">
+                                    <span>Upload BG</span>
+                                    <input type="file" id="custom-bg-upload" accept="image/*" onchange="handleCustomBgUpload(event)" class="hidden">
+                                </label>
+                                <button type="button" id="clear-custom-bg-btn" onclick="clearCustomBgUpload()" class="hidden px-2 py-1 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-700 text-[10px] font-bold transition">Reset</button>
+                            </div>
+                        </div>
                     </div>
 
                     <div>
                         <div class="flex items-center justify-between mb-2">
                             <label class="block text-xs font-bold uppercase tracking-wider text-crimson-700/85">2. Festive Color Palette</label>
-                            <span class="text-[11px] font-medium text-stone-500">18 themes</span>
+                            <span class="text-[11px] font-medium text-stone-500">19 themes</span>
                         </div>
                         <div id="theme-selector" class="grid grid-cols-3 gap-2 max-h-44 overflow-y-auto pr-1"></div>
                     </div>
@@ -685,7 +700,11 @@
         const getDefaultRedeemNote = (currency = '₱', amount = '500') =>
             `Open the Pluxee Philippines (Sodexo+) App, tap 'Add Voucher', and enter the 10-digit code & PIN above to credit your ${currency}${amount} wallet.`;
 
+        let customBgDataUrl = null;
+        let customBgImageEl = null;
+
         const CARD_LAYOUTS = [
+            { id: 'parol_2026', name: '2026 Parol Fiesta', subtitle: 'Official ClinkIT Parol BG', icon: 'sparkles' },
             { id: 'wreath', name: 'Botanical Wreath', subtitle: 'Winter greenery & gold crest', icon: 'flower-2' },
             { id: 'parol', name: 'Radiant Starlight', subtitle: 'Golden star lantern & rays', icon: 'star' },
             { id: 'postcard', name: 'Festive Express', subtitle: 'Special stamp & stripes', icon: 'stamp' },
@@ -693,6 +712,7 @@
         ];
 
         const CARD_THEMES = [
+            { id: 'parol_cream_2026', name: '2026 Parol Cream', bgClass: 'bg-[#FDF2C5]', borderClass: 'border-[#158A43]/40', textClass: 'text-[#2B1B17]', subtextClass: 'text-[#3D2722]', swatch: '#FDF2C5', canvasBg: ['#FDF2C5', '#FBEBA8'], canvasText: '#2B1B17', isLight: true },
             { id: 'emerald', name: 'Evergreen & Gold', bgClass: 'bg-gradient-to-br from-[#062c22] via-[#0b3f31] to-[#041f18]', borderClass: 'border-gold-400/50', textClass: 'text-cream-50', subtextClass: 'text-cream-100/85', swatch: '#062c22', canvasBg: ['#062c22', '#0b3f31'], canvasText: '#fdfbf7', isLight: false },
             { id: 'crimson', name: 'Royal Crimson', bgClass: 'bg-gradient-to-br from-[#6e1212] via-[#8b1818] to-[#4a0a0a]', borderClass: 'border-gold-300/60', textClass: 'text-cream-50', subtextClass: 'text-cream-100/85', swatch: '#7c1616', canvasBg: ['#6e1212', '#8b1818'], canvasText: '#fdfbf7', isLight: false },
             { id: 'poinsettia', name: 'Ruby Velvet', bgClass: 'bg-gradient-to-br from-[#881337] via-[#9f1239] to-[#4c0519]', borderClass: 'border-amber-200/65', textClass: 'text-rose-50', subtextClass: 'text-rose-100/90', swatch: '#9f1239', canvasBg: ['#881337', '#9f1239'], canvasText: '#fff1f2', isLight: false },
@@ -783,10 +803,10 @@
         let presetIdx = 0;
         let outlookPreviewMode = 'dark';
         let state = {
-            layout: 'wreath',
-            theme: 'poinsettia',
-            accent: 'gold',
-            snow: true,
+            layout: 'parol_2026',
+            theme: 'parol_cream_2026',
+            accent: 'berry',
+            snow: false,
             musicTune: 'sleigh',
             recipient: 'Zsazsa',
             sender: 'Paul & Shanty',
@@ -794,7 +814,7 @@
             message: MESSAGE_PRESETS[0],
             font: 'script',
             motif: 'sparkles',
-            outlookCardStyle: 'match_studio',
+            outlookCardStyle: 'parol_2026_bg',
             hasGift: true,
             giftBrand: 'sodexo',
             currency: '₱',
@@ -1042,11 +1062,16 @@
                 });
             });
 
-            const currEl = $('input-currency');
-            if (currEl) {
-                currEl.addEventListener('change', (e) => {
+            const currencyEl = $('input-currency');
+            if (currencyEl) {
+                currencyEl.addEventListener('change', (e) => {
+                    const oldCur = state.currency;
                     state.currency = e.target.value;
-                    patchLiveText('gift-amount', `${state.currency}${state.amount || '0'}`);
+                    if (state.redeemNote.includes(`${oldCur}${state.amount}`)) {
+                        state.redeemNote = state.redeemNote.replace(`${oldCur}${state.amount}`, `${state.currency}${state.amount}`);
+                        $('input-redeem-note').value = state.redeemNote;
+                    }
+                    renderGiftPreviewOnly();
                 });
             }
 
@@ -1056,44 +1081,104 @@
             }
         }
 
-        function syncInputsFromState() {
-            $('input-recipient').value = state.recipient || '';
-            $('input-sender').value = state.sender || '';
-            $('input-headline').value = state.headline || '';
-            $('input-message').value = state.message || '';
-            $('input-music-tune').value = state.musicTune || 'sleigh';
-            $('toggle-gift').checked = !!state.hasGift;
-            $('gift-fields-container').classList.toggle('hidden', !state.hasGift);
-            $('gift-active-dot').classList.toggle('hidden', !state.hasGift);
-            $('input-currency').value = state.currency || '₱';
-            $('input-amount').value = state.amount || '500';
-            $('input-code').value = state.code || '';
-            $('input-pin').value = state.pin || '';
-            $('input-redeem-url').value = state.redeemUrl || DEFAULT_PORTAL_URL;
-            $('input-redeem-note').value = state.redeemNote || '';
-            syncActiveSelectorClasses();
-        }
-
-        function patchLiveText(slotName, textValue) {
+        function patchLiveText(slotName, value) {
             document.querySelectorAll(`[data-slot="${slotName}"]`).forEach(el => {
-                el.textContent = textValue;
+                el.textContent = value;
             });
         }
 
-        // --- 4. STUDIO INTERACTION HANDLERS ---
+        function syncInputsFromState() {
+            const map = {
+                'input-recipient': state.recipient,
+                'input-sender': state.sender,
+                'input-headline': state.headline,
+                'input-message': state.message,
+                'input-music-tune': state.musicTune,
+                'input-currency': state.currency,
+                'input-amount': state.amount,
+                'input-code': state.code,
+                'input-pin': state.pin,
+                'input-redeem-url': state.redeemUrl,
+                'input-redeem-note': state.redeemNote
+            };
+            Object.entries(map).forEach(([id, val]) => {
+                const el = $(id);
+                if (el && val !== undefined) el.value = val;
+            });
+            const toggleEl = $('toggle-gift');
+            if (toggleEl) toggleEl.checked = !!state.hasGift;
+            $('gift-fields-container')?.classList.toggle('hidden', !state.hasGift);
+            $('gift-active-dot')?.classList.toggle('hidden', !state.hasGift);
+            syncActiveSelectorClasses();
+        }
+
         function switchEditorTab(tab) {
             const isCard = tab === 'card';
             $('panel-card').classList.toggle('hidden', !isCard);
             $('panel-gift').classList.toggle('hidden', isCard);
-            $('tab-card-btn').className = `flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition ${isCard ? 'bg-crimson-700 text-gold-200 shadow-sm' : 'text-stone-600 hover:text-crimson-700 hover:bg-cream-200/50'}`;
-            $('tab-gift-btn').className = `flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition ${!isCard ? 'bg-crimson-700 text-gold-200 shadow-sm' : 'text-stone-600 hover:text-crimson-700 hover:bg-cream-200/50'}`;
+            $('tab-card-btn').className = isCard
+                ? 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition bg-crimson-700 text-gold-200 shadow-sm'
+                : 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition text-stone-600 hover:text-crimson-700 hover:bg-cream-200/50';
+            $('tab-gift-btn').className = !isCard
+                ? 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition bg-crimson-700 text-gold-200 shadow-sm'
+                : 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition text-stone-600 hover:text-crimson-700 hover:bg-cream-200/50';
         }
 
-        function selectLayout(id) { state.layout = id; syncActiveSelectorClasses(); renderCardPreviewOnly(); }
+        // --- 4. STUDIO CONTROLS & HANDLERS ---
+        function selectLayout(id) {
+            state.layout = id;
+            if (id === 'parol_2026') {
+                state.theme = 'parol_cream_2026';
+                state.accent = 'berry';
+            }
+            syncActiveSelectorClasses();
+            renderCardPreviewOnly();
+        }
         function selectTheme(id) { state.theme = id; syncActiveSelectorClasses(); renderCardPreviewOnly(); }
         function selectAccent(id) { state.accent = id; syncActiveSelectorClasses(); renderCardPreviewOnly(); }
         function selectFont(id) { state.font = id; syncActiveSelectorClasses(); renderCardPreviewOnly(); }
         function selectMotif(id) { state.motif = id; syncActiveSelectorClasses(); renderCardPreviewOnly(); }
+
+        function handleCustomBgUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const dataUrl = e.target.result;
+                const img = new Image();
+                img.onload = () => {
+                    customBgDataUrl = dataUrl;
+                    customBgImageEl = img;
+                    state.layout = 'parol_2026';
+                    state.theme = 'parol_cream_2026';
+                    state.accent = 'berry';
+                    state.outlookCardStyle = 'parol_2026_bg';
+                    $('custom-bg-status').textContent = `Loaded: ${file.name}`;
+                    $('clear-custom-bg-btn').classList.remove('hidden');
+                    syncActiveSelectorClasses();
+                    renderCardPreviewOnly();
+                    if (!$('share-modal').classList.contains('hidden')) {
+                        renderOutlookCardStyleSelector();
+                    }
+                    showToast('Applied your custom 2026 Holiday Background!');
+                };
+                img.src = dataUrl;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearCustomBgUpload() {
+            customBgDataUrl = null;
+            customBgImageEl = null;
+            if ($('custom-bg-upload')) $('custom-bg-upload').value = '';
+            $('custom-bg-status').textContent = 'Using built-in 2026 Parol vector BG';
+            $('clear-custom-bg-btn').classList.add('hidden');
+            renderCardPreviewOnly();
+            if (!$('share-modal').classList.contains('hidden')) {
+                renderOutlookCardStyleSelector();
+            }
+            showToast('Restored built-in 2026 Parol vector background.');
+        }
 
         function toggleSnowEffect() {
             state.snow = !state.snow;
@@ -1168,7 +1253,188 @@
         }
 
         // --- 5. ILLUSTRATED CARD & E-GIFT HTML BUILDERS ---
+        function buildCircledCrimsonStarSvg(cx, cy, r) {
+            const outerR = r * 0.92;
+            const innerR = r * 0.42;
+            let pts = [];
+            let facets = '';
+            for (let i = 0; i < 5; i++) {
+                const a1 = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+                const a2 = a1 + Math.PI / 5;
+                const x1 = cx + Math.cos(a1) * outerR;
+                const y1 = cy + Math.sin(a1) * outerR;
+                const x2 = cx + Math.cos(a2) * innerR;
+                const y2 = cy + Math.sin(a2) * innerR;
+                pts.push(`${x1.toFixed(1)},${y1.toFixed(1)}`, `${x2.toFixed(1)},${y2.toFixed(1)}`);
+                facets += `<polygon points="${cx},${cy} ${x1.toFixed(1)},${y1.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" fill="#9E063A" opacity="0.45"/>`;
+            }
+            return `
+                <circle cx="${cx}" cy="${cy}" r="${r}" fill="#FDF2C5" stroke="#D80B51" stroke-width="${Math.max(1.4, r * 0.08).toFixed(1)}"/>
+                <polygon points="${pts.join(' ')}" fill="#D80B51"/>
+                ${facets}
+            `;
+        }
+
+        function buildJaggedWreathSvgPath(cx, cy, rInner, rOuter, teeth = 36) {
+            const outerPts = [];
+            const innerPts = [];
+            const totalSteps = teeth * 2;
+            for (let i = 0; i < totalSteps; i++) {
+                const a = (i * Math.PI * 2) / totalSteps;
+                const rOut = i % 2 === 0 ? rOuter : rOuter - (rOuter - rInner) * 0.28;
+                const rIn = i % 2 === 0 ? rInner : rInner + (rOuter - rInner) * 0.26;
+                outerPts.push(`${(cx + Math.cos(a) * rOut).toFixed(1)},${(cy + Math.sin(a) * rOut).toFixed(1)}`);
+                innerPts.unshift(`${(cx + Math.cos(a) * rIn).toFixed(1)},${(cy + Math.sin(a) * rIn).toFixed(1)}`);
+            }
+            return `M ${outerPts[0]} L ${outerPts.slice(1).join(' L ')} Z M ${innerPts[0]} L ${innerPts.slice(1).join(' L ')} Z`;
+        }
+
+        function buildWreathCordAndBulbsSvg(cx, cy, rMid, amp, bulbCount) {
+            const cordPts = [];
+            for (let i = 0; i <= 90; i++) {
+                const a = (i * Math.PI * 2) / 90;
+                const r = rMid + Math.sin(a * 6) * amp;
+                cordPts.push(`${(cx + Math.cos(a) * r).toFixed(1)},${(cy + Math.sin(a) * r).toFixed(1)}`);
+            }
+            const bulbColors = ['#F9A8D4', '#BEF264', '#FEF08A'];
+            let bulbs = '';
+            for (let i = 0; i < bulbCount; i++) {
+                const a = (i * Math.PI * 2) / bulbCount + 0.35;
+                const r = rMid + Math.sin(a * 6) * amp;
+                const bx = (cx + Math.cos(a) * r).toFixed(1);
+                const by = (cy + Math.sin(a) * r).toFixed(1);
+                bulbs += `<circle cx="${bx}" cy="${by}" r="3.8" fill="${bulbColors[i % 3]}" stroke="#FFFFFF" stroke-width="1.3"/>`;
+            }
+            return `<polyline points="${cordPts.join(' ')}" fill="none" stroke="#F5B82E" stroke-width="2.2" stroke-linecap="round"/>${bulbs}`;
+        }
+
+        function buildParol2026CenterMedallionSvg() {
+            const cx = 110, cy = 110;
+            const wreathPath = buildJaggedWreathSvgPath(cx, cy, 72, 96, 38);
+            const cordSvg = buildWreathCordAndBulbsSvg(cx, cy, 84, 5.5, 9);
+
+            // 5 small circled stars between main star tips
+            let subStars = '';
+            for (let i = 0; i < 5; i++) {
+                const a = -Math.PI / 2 + Math.PI / 5 + (i * 2 * Math.PI) / 5;
+                subStars += buildCircledCrimsonStarSvg(cx + Math.cos(a) * 53, cy + Math.sin(a) * 53, 14.5);
+            }
+
+            // 5 main golden star rays with crimson diamond tips & green leaves + inner crimson pentagon
+            const rTip = 75, rPent = 35;
+            const pentPts = [];
+            let raysSvg = '';
+            for (let i = 0; i < 5; i++) {
+                const aMid = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+                const aL = aMid - Math.PI / 5;
+                const aR = aMid + Math.PI / 5;
+                const tx = cx + Math.cos(aMid) * rTip, ty = cy + Math.sin(aMid) * rTip;
+                const lx = cx + Math.cos(aL) * rPent, ly = cy + Math.sin(aL) * rPent;
+                const rx = cx + Math.cos(aR) * rPent, ry = cy + Math.sin(aR) * rPent;
+                pentPts.push(`${lx.toFixed(1)},${ly.toFixed(1)}`);
+
+                // Ray base triangle
+                raysSvg += `<polygon points="${lx.toFixed(1)},${ly.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)} ${rx.toFixed(1)},${ry.toFixed(1)}" fill="#FDE047" stroke="#D80B51" stroke-width="1.3" stroke-linejoin="round"/>`;
+
+                // Crimson diamond facet at outer tip
+                const kL_x = lx + (tx - lx) * 0.56, kL_y = ly + (ty - ly) * 0.56;
+                const kR_x = rx + (tx - rx) * 0.56, kR_y = ry + (ty - ry) * 0.56;
+                const kM_x = cx + Math.cos(aMid) * (rTip * 0.54), kM_y = cy + Math.sin(aMid) * (rTip * 0.54);
+                raysSvg += `<polygon points="${tx.toFixed(1)},${ty.toFixed(1)} ${kR_x.toFixed(1)},${kR_y.toFixed(1)} ${kM_x.toFixed(1)},${kM_y.toFixed(1)} ${kL_x.toFixed(1)},${kL_y.toFixed(1)}" fill="#D80B51"/>`;
+
+                // Pair of green leaves at base of ray
+                const deg = (aMid * 180) / Math.PI + 90;
+                const bx = cx + Math.cos(aMid) * (rPent + 4), by = cy + Math.sin(aMid) * (rPent + 4);
+                raysSvg += `
+                    <g transform="translate(${bx.toFixed(1)},${by.toFixed(1)}) rotate(${deg.toFixed(1)})">
+                        <path d="M -1.5,0 C -11,-4 -12,-14 -3,-17 C -1,-11 -1,-5 -1.5,0 Z" fill="#158A43"/>
+                        <path d="M 1.5,0 C 11,-4 12,-14 3,-17 C 1,-11 1,-5 1.5,0 Z" fill="#158A43"/>
+                    </g>`;
+            }
+
+            // Center pentagon + golden circle + clinking toast glasses
+            const centerEmblem = `
+                <polygon points="${pentPts.join(' ')}" fill="#D80B51" stroke="#FDE047" stroke-width="1.5" stroke-linejoin="round"/>
+                <circle cx="${cx}" cy="${cy}" r="18.5" fill="#F7B731"/>
+                <g transform="translate(${cx},${cy})">
+                    <g transform="translate(-5.5, 2) rotate(-22)">
+                        <path d="M -3.5,-7 L 3.5,-7 L 2.2,1.5 C 1.8,3.5 -1.8,3.5 -2.2,1.5 Z" fill="#D80B51"/>
+                        <line x1="0" y1="3" x2="0" y2="8.5" stroke="#D80B51" stroke-width="1.5"/>
+                        <line x1="-2.8" y1="8.5" x2="2.8" y2="8.5" stroke="#D80B51" stroke-width="1.4" stroke-linecap="round"/>
+                    </g>
+                    <g transform="translate(5.5, 2) rotate(22)">
+                        <path d="M -3.5,-7 L 3.5,-7 L 2.2,1.5 C 1.8,3.5 -1.8,3.5 -2.2,1.5 Z" fill="#D80B51"/>
+                        <line x1="0" y1="3" x2="0" y2="8.5" stroke="#D80B51" stroke-width="1.5"/>
+                        <line x1="-2.8" y1="8.5" x2="2.8" y2="8.5" stroke="#D80B51" stroke-width="1.4" stroke-linecap="round"/>
+                    </g>
+                    <line x1="0" y1="-12.5" x2="0" y2="-9" stroke="#D80B51" stroke-width="1.3" stroke-linecap="round"/>
+                    <line x1="-4.5" y1="-11" x2="-2.5" y2="-8.2" stroke="#D80B51" stroke-width="1.3" stroke-linecap="round"/>
+                    <line x1="4.5" y1="-11" x2="2.5" y2="-8.2" stroke="#D80B51" stroke-width="1.3" stroke-linecap="round"/>
+                </g>
+            `;
+
+            return `
+            <svg class="w-36 h-36 sm:w-40 sm:h-40 festive-emblem-glow" viewBox="0 0 220 220" fill="none">
+                <path d="${wreathPath}" fill="#158A43" fill-rule="evenodd" stroke="#0E6931" stroke-width="1"/>
+                ${cordSvg}
+                ${subStars}
+                ${raysSvg}
+                ${centerEmblem}
+            </svg>`;
+        }
+
+        function buildParol2026CornerOverlaySvg() {
+            const cornerUnit = (cx, cy, starX, starY) => `
+                <path d="${buildJaggedWreathSvgPath(cx, cy, 62, 86, 32)}" fill="#158A43" fill-rule="evenodd" stroke="#0E6931" stroke-width="1"/>
+                ${buildWreathCordAndBulbsSvg(cx, cy, 74, 4.5, 10)}
+                ${buildCircledCrimsonStarSvg(starX, starY, 24)}
+            `;
+            const asterisk = (x, y) => `
+                <g transform="translate(${x},${y})">
+                    <line x1="-7" y1="-3" x2="7" y2="3" stroke="#D80B51" stroke-width="1.5" stroke-linecap="round"/>
+                    <line x1="-5" y1="6" x2="5" y2="-6" stroke="#D80B51" stroke-width="1.5" stroke-linecap="round"/>
+                    <line x1="-1" y1="-7.5" x2="1" y2="7.5" stroke="#D80B51" stroke-width="1.5" stroke-linecap="round"/>
+                    <circle cx="-6" cy="-7" r="1.2" fill="#D80B51"/>
+                    <circle cx="7" cy="-4" r="1.2" fill="#D80B51"/>
+                    <circle cx="5" cy="7" r="1.2" fill="#D80B51"/>
+                </g>`;
+            const miniGoldStar = (x, y, rot = 12) => `
+                <polygon transform="translate(${x},${y}) rotate(${rot})" points="0,-8 2.3,-2.5 8,-2 3.6,1.8 5,7.5 0,4.3 -5,7.5 -3.6,1.8 -8,-2 -2.3,-2.5" fill="#F6C23E"/>`;
+
+            return `
+                <!-- 4 Corner Parol Arcs & Stars -->
+                <svg class="absolute top-0 left-0 w-24 h-24 sm:w-28 sm:h-28 pointer-events-none" viewBox="0 0 110 110">${cornerUnit(0, 0, 29, 29)}</svg>
+                <svg class="absolute top-0 right-0 w-24 h-24 sm:w-28 sm:h-28 pointer-events-none" viewBox="0 0 110 110">${cornerUnit(110, 0, 81, 29)}</svg>
+                <svg class="absolute bottom-0 left-0 w-24 h-24 sm:w-28 sm:h-28 pointer-events-none" viewBox="0 0 110 110">${cornerUnit(0, 110, 29, 81)}</svg>
+                <svg class="absolute bottom-0 right-0 w-24 h-24 sm:w-28 sm:h-28 pointer-events-none" viewBox="0 0 110 110">${cornerUnit(110, 110, 81, 81)}</svg>
+                <!-- Scattered Festive Sparkles, Gold Stars & Green Rings -->
+                <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 440 560" preserveAspectRatio="none">
+                    ${miniGoldStar(96, 74, -15)}
+                    ${asterisk(88, 152)}
+                    <circle cx="34" cy="142" r="3.6" fill="none" stroke="#158A43" stroke-width="1.3"/>
+                    <circle cx="152" cy="44" r="3.5" fill="none" stroke="#158A43" stroke-width="1.3"/>
+                    ${asterisk(322, 62)}
+                    ${miniGoldStar(316, 136, 18)}
+                    ${asterisk(372, 186)}
+                    <circle cx="396" cy="130" r="3.6" fill="none" stroke="#158A43" stroke-width="1.3"/>
+                    ${asterisk(32, 386)}
+                    ${miniGoldStar(94, 434, -12)}
+                    <circle cx="88" cy="496" r="3.6" fill="none" stroke="#158A43" stroke-width="1.3"/>
+                    ${miniGoldStar(162, 518, 14)}
+                    ${asterisk(352, 442)}
+                    ${miniGoldStar(406, 402, 10)}
+                    <circle cx="312" cy="514" r="3.6" fill="none" stroke="#158A43" stroke-width="1.3"/>
+                </svg>
+            `;
+        }
+
         function buildLayoutIllustrationHtml(layoutId, accentHex, motifIcon) {
+            if (layoutId === 'parol_2026') {
+                if (customBgDataUrl) {
+                    return `<div class="h-32 sm:h-36"></div>`;
+                }
+                return `<div class="relative flex flex-col items-center -mt-3 mb-1">${buildParol2026CenterMedallionSvg()}</div>`;
+            }
             if (layoutId === 'parol') {
                 return `
                 <div class="relative flex flex-col items-center mb-3">
@@ -1217,10 +1483,14 @@
         }
 
         function buildCardHtml() {
-            const theme = THEME_MAP[state.theme] || CARD_THEMES[2];
-            const accent = ACCENT_MAP[state.accent] || ACCENT_PALETTES[0];
+            const isParol2026 = state.layout === 'parol_2026';
+            const theme = THEME_MAP[state.theme] || CARD_THEMES[0];
+            const accent = ACCENT_MAP[state.accent] || ACCENT_PALETTES[4];
             const font = FONT_MAP[state.font] || FONT_OPTIONS[0];
-            const accentHex = theme.isLight ? accent.darkHex : accent.hex;
+            const accentHex = isParol2026 && state.theme === 'parol_cream_2026'
+                ? '#C80E4B'
+                : (theme.isLight ? accent.darkHex : accent.hex);
+            const secondaryAccentHex = isParol2026 && state.theme === 'parol_cream_2026' ? '#158A43' : accentHex;
             const motifObj = MOTIF_OPTIONS.find(m => m.id === state.motif) || MOTIF_OPTIONS[0];
 
             const snowHtml = state.snow ? SNOWFLAKES_CONFIG.map(s =>
@@ -1228,31 +1498,43 @@
             ).join('') : '';
 
             const outerStripe = state.layout === 'postcard' ? 'p-1.5 airmail-border' : '';
+            const customBgStyle = (isParol2026 && customBgDataUrl)
+                ? `background-image:url('${customBgDataUrl}'); background-size:cover; background-position:center;`
+                : '';
+
+            const parolOverlayHtml = (isParol2026 && !customBgDataUrl)
+                ? buildParol2026CornerOverlaySvg()
+                : '';
+
+            const innerFrameHtml = isParol2026
+                ? ''
+                : `<div class="absolute inset-3 rounded-2xl border pointer-events-none" style="border-color:${accentHex}45"></div>`;
 
             return `
             <div class="rounded-3xl shadow-2xl overflow-hidden ${outerStripe}">
-                <div class="relative rounded-[22px] ${theme.bgClass} ${theme.textClass} border-2 ${theme.borderClass} px-6 py-8 sm:px-9 sm:py-10 text-center overflow-hidden">
+                <div class="relative rounded-[22px] ${theme.bgClass} ${theme.textClass} border-2 ${theme.borderClass} px-6 py-8 sm:px-9 sm:py-10 text-center overflow-hidden" style="${customBgStyle}">
+                    ${parolOverlayHtml}
                     ${snowHtml}
-                    <div class="absolute inset-3 rounded-2xl border pointer-events-none" style="border-color:${accentHex}45"></div>
+                    ${innerFrameHtml}
 
                     <div class="relative z-10 flex flex-col items-center">
                         ${buildLayoutIllustrationHtml(state.layout, accentHex, motifObj.icon)}
 
-                        <span data-slot="card-recipient" class="inline-block px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.2em] mb-3" style="background:${accent.badgeBg}; color:${accentHex}; border:1px solid ${accentHex}40">
+                        <span data-slot="card-recipient" class="inline-block px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.2em] mb-2.5" style="background:${secondaryAccentHex}16; color:${secondaryAccentHex}; border:1px solid ${secondaryAccentHex}45">
                             For ${escapeHtml(state.recipient || 'You')}
                         </span>
 
-                        <h2 data-slot="card-headline" class="${font.familyClass} ${font.sizeClass} leading-tight mb-4" style="color:${accentHex}">
+                        <h2 data-slot="card-headline" class="${font.familyClass} ${font.sizeClass} leading-tight mb-3.5" style="color:${accentHex}">
                             ${escapeHtml(state.headline || 'Happy Holidays!')}
                         </h2>
 
-                        <div class="w-24 h-px mb-5" style="background:linear-gradient(90deg,transparent,${accentHex},transparent)"></div>
+                        <div class="w-24 h-px mb-4" style="background:linear-gradient(90deg,transparent,${accentHex},transparent)"></div>
 
                         <p data-slot="card-message" class="font-serif text-base sm:text-lg leading-relaxed ${theme.subtextClass} whitespace-pre-line max-w-sm mx-auto mb-6">${escapeHtml(state.message)}</p>
 
-                        <div class="pt-2">
-                            <span class="block text-[10px] uppercase tracking-[0.22em] opacity-70 mb-1">Warmest wishes,</span>
-                            <span data-slot="card-sender" class="font-serif italic text-lg sm:text-xl font-semibold" style="color:${accentHex}">${escapeHtml(state.sender || 'Paul & Shanty')}</span>
+                        <div class="pt-1 pb-2">
+                            <span class="block text-[10px] uppercase tracking-[0.22em] opacity-75 mb-1">Warmest wishes,</span>
+                            <span data-slot="card-sender" class="font-serif italic text-lg sm:text-xl font-bold" style="color:${secondaryAccentHex}">${escapeHtml(state.sender || 'Paul & Shanty')}</span>
                         </div>
                     </div>
                 </div>
@@ -1468,9 +1750,14 @@
         }
 
         // --- 8. GLISTENING FOIL GREETING CARD RENDERER FOR OUTLOOK ---
-        // Uses Outlook-safe HTML tables layered with CSS linear/radial gradients (which New Outlook
-        // & OWA preserve and NEVER invert in Dark Mode) + longhand pt typography + synchronous clipboard copy.
         const OUTLOOK_EMAIL_STYLES = [
+            {
+                id: 'parol_2026_bg',
+                name: '2026 Official Parol ✨',
+                swatch: 'linear-gradient(135deg,#FDF2C5 35%,#D80B51 70%,#158A43 100%)',
+                desc: 'Cream Parol wreath & corner stars',
+                isParol2026: true
+            },
             {
                 id: 'match_studio',
                 name: 'Match Studio Card ✨',
@@ -1529,9 +1816,13 @@
         ];
 
         function resolveOutlookPalette(styleOverride) {
-            const styleId = styleOverride || state.outlookCardStyle || 'match_studio';
+            const styleId = styleOverride || state.outlookCardStyle || 'parol_2026_bg';
             const preset = OUTLOOK_EMAIL_STYLES.find(s => s.id === styleId) || OUTLOOK_EMAIL_STYLES[0];
+            if (preset.isParol2026) return preset;
             if (!preset.matchStudio) return preset;
+            if (state.layout === 'parol_2026' && state.theme === 'parol_cream_2026') {
+                return OUTLOOK_EMAIL_STYLES[0];
+            }
 
             const studioTheme = THEME_MAP[state.theme] || CARD_THEMES[2];
             // Always use rich jewel-toned dark backing in Outlook so Dark Mode never inverts text contrast
@@ -1548,41 +1839,352 @@
             };
         }
 
-        function drawRoundedRectPath(ctx, x, y, w, h, r) {
+        // --- CANVAS 2D RENDERER FOR 2026 OFFICIAL CLINKIT PAROL BACKGROUND ---
+        function drawCanvasCircledCrimsonStar(ctx, cx, cy, r) {
+            ctx.save();
             ctx.beginPath();
-            ctx.moveTo(x + r, y);
-            ctx.lineTo(x + w - r, y);
-            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-            ctx.lineTo(x + w, y + h - r);
-            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-            ctx.lineTo(x + r, y + h);
-            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-            ctx.lineTo(x, y + r);
-            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fillStyle = '#FDF2C5';
+            ctx.fill();
+            ctx.lineWidth = Math.max(1.5, r * 0.08);
+            ctx.strokeStyle = '#D80B51';
+            ctx.stroke();
+
+            const outerR = r * 0.92;
+            const innerR = r * 0.42;
+            ctx.beginPath();
+            for (let i = 0; i < 5; i++) {
+                const a1 = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+                const a2 = a1 + Math.PI / 5;
+                const x1 = cx + Math.cos(a1) * outerR, y1 = cy + Math.sin(a1) * outerR;
+                const x2 = cx + Math.cos(a2) * innerR, y2 = cy + Math.sin(a2) * innerR;
+                if (i === 0) ctx.moveTo(x1, y1);
+                else ctx.lineTo(x1, y1);
+                ctx.lineTo(x2, y2);
+            }
+            ctx.closePath();
+            ctx.fillStyle = '#D80B51';
+            ctx.fill();
+
+            // 3D folded parol star facets
+            ctx.fillStyle = 'rgba(130, 5, 48, 0.42)';
+            for (let i = 0; i < 5; i++) {
+                const a1 = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+                const a2 = a1 + Math.PI / 5;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(cx + Math.cos(a1) * outerR, cy + Math.sin(a1) * outerR);
+                ctx.lineTo(cx + Math.cos(a2) * innerR, cy + Math.sin(a2) * innerR);
+                ctx.closePath();
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawCanvasJaggedWreath(ctx, cx, cy, rInner, rOuter, teeth, bulbCount) {
+            ctx.save();
+            const steps = teeth * 2;
+            ctx.beginPath();
+            for (let i = 0; i < steps; i++) {
+                const a = (i * Math.PI * 2) / steps;
+                const rOut = i % 2 === 0 ? rOuter : rOuter - (rOuter - rInner) * 0.28;
+                const px = cx + Math.cos(a) * rOut, py = cy + Math.sin(a) * rOut;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            for (let i = steps - 1; i >= 0; i--) {
+                const a = (i * Math.PI * 2) / steps;
+                const rIn = i % 2 === 0 ? rInner : rInner + (rOuter - rInner) * 0.26;
+                const px = cx + Math.cos(a) * rIn, py = cy + Math.sin(a) * rIn;
+                if (i === steps - 1) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fillStyle = '#158A43';
+            ctx.fill('evenodd');
+            ctx.strokeStyle = '#0E6931';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            // Wavy yellow string light cord
+            const rMid = (rInner + rOuter) / 2;
+            const amp = (rOuter - rInner) * 0.23;
+            ctx.beginPath();
+            for (let i = 0; i <= 96; i++) {
+                const a = (i * Math.PI * 2) / 96;
+                const r = rMid + Math.sin(a * 6) * amp;
+                const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = '#F5B82E';
+            ctx.lineWidth = Math.max(2, (rOuter - rInner) * 0.09);
+            ctx.stroke();
+
+            // Pastel light bulbs
+            const bulbColors = ['#F9A8D4', '#BEF264', '#FEF08A'];
+            const bulbR = Math.max(3.4, (rOuter - rInner) * 0.16);
+            for (let i = 0; i < bulbCount; i++) {
+                const a = (i * Math.PI * 2) / bulbCount + 0.35;
+                const r = rMid + Math.sin(a * 6) * amp;
+                ctx.beginPath();
+                ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, bulbR, 0, Math.PI * 2);
+                ctx.fillStyle = bulbColors[i % 3];
+                ctx.fill();
+                ctx.lineWidth = 1.4;
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function drawCanvasCenterParolMedallion(ctx, cx, cy, scaleR) {
+            ctx.save();
+            drawCanvasJaggedWreath(ctx, cx, cy, scaleR * 0.75, scaleR, 38, 9);
+
+            // 5 small circled crimson stars in star valleys
+            for (let i = 0; i < 5; i++) {
+                const a = -Math.PI / 2 + Math.PI / 5 + (i * 2 * Math.PI) / 5;
+                drawCanvasCircledCrimsonStar(ctx, cx + Math.cos(a) * (scaleR * 0.55), cy + Math.sin(a) * (scaleR * 0.55), scaleR * 0.15);
+            }
+
+            const rTip = scaleR * 0.78;
+            const rPent = scaleR * 0.36;
+            const pentPts = [];
+
+            for (let i = 0; i < 5; i++) {
+                const aMid = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+                const aL = aMid - Math.PI / 5;
+                const aR = aMid + Math.PI / 5;
+                const tx = cx + Math.cos(aMid) * rTip, ty = cy + Math.sin(aMid) * rTip;
+                const lx = cx + Math.cos(aL) * rPent, ly = cy + Math.sin(aL) * rPent;
+                const rx = cx + Math.cos(aR) * rPent, ry = cy + Math.sin(aR) * rPent;
+                pentPts.push([lx, ly]);
+
+                // Golden star ray
+                ctx.beginPath();
+                ctx.moveTo(lx, ly);
+                ctx.lineTo(tx, ty);
+                ctx.lineTo(rx, ry);
+                ctx.closePath();
+                ctx.fillStyle = '#FDE047';
+                ctx.fill();
+                ctx.strokeStyle = '#D80B51';
+                ctx.lineWidth = Math.max(1.2, scaleR * 0.015);
+                ctx.stroke();
+
+                // Crimson diamond tip
+                ctx.beginPath();
+                ctx.moveTo(tx, ty);
+                ctx.lineTo(rx + (tx - rx) * 0.56, ry + (ty - ry) * 0.56);
+                ctx.lineTo(cx + Math.cos(aMid) * (rTip * 0.54), cy + Math.sin(aMid) * (rTip * 0.54));
+                ctx.lineTo(lx + (tx - lx) * 0.56, ly + (ty - ly) * 0.56);
+                ctx.closePath();
+                ctx.fillStyle = '#D80B51';
+                ctx.fill();
+
+                // Green leaf pair
+                ctx.save();
+                ctx.translate(cx + Math.cos(aMid) * (rPent + scaleR * 0.04), cy + Math.sin(aMid) * (rPent + scaleR * 0.04));
+                ctx.rotate(aMid + Math.PI / 2);
+                const ls = scaleR / 96;
+                ctx.scale(ls, ls);
+                ctx.fillStyle = '#158A43';
+                for (const dir of [-1, 1]) {
+                    ctx.beginPath();
+                    ctx.moveTo(1.5 * dir, 0);
+                    ctx.bezierCurveTo(11 * dir, -4, 12 * dir, -14, 3 * dir, -17);
+                    ctx.bezierCurveTo(1 * dir, -11, 1 * dir, -5, 1.5 * dir, 0);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            // Inner crimson pentagon
+            ctx.beginPath();
+            pentPts.forEach(([px, py], idx) => idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py));
+            ctx.closePath();
+            ctx.fillStyle = '#D80B51';
+            ctx.fill();
+            ctx.strokeStyle = '#FDE047';
+            ctx.lineWidth = Math.max(1.4, scaleR * 0.016);
+            ctx.stroke();
+
+            // Golden circle + Clinking toast glasses
+            ctx.beginPath();
+            ctx.arc(cx, cy, scaleR * 0.19, 0, Math.PI * 2);
+            ctx.fillStyle = '#F7B731';
+            ctx.fill();
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            const gs = scaleR / 96;
+            ctx.scale(gs, gs);
+            for (const side of [-1, 1]) {
+                ctx.save();
+                ctx.translate(5.5 * side, 2);
+                ctx.rotate(side * 0.38);
+                ctx.fillStyle = '#D80B51';
+                ctx.beginPath();
+                ctx.moveTo(-3.4, -7);
+                ctx.lineTo(3.4, -7);
+                ctx.lineTo(2.1, 2);
+                ctx.quadraticCurveTo(0, 4, -2.1, 2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = '#D80B51';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(0, 3);
+                ctx.lineTo(0, 8.5);
+                ctx.moveTo(-2.8, 8.5);
+                ctx.lineTo(2.8, 8.5);
+                ctx.stroke();
+                ctx.restore();
+            }
+            ctx.strokeStyle = '#D80B51';
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.moveTo(0, -12.5); ctx.lineTo(0, -9);
+            ctx.moveTo(-4.5, -11); ctx.lineTo(-2.5, -8.2);
+            ctx.moveTo(4.5, -11); ctx.lineTo(2.5, -8.2);
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.restore();
+        }
+
+        function drawParol2026BackgroundOnCanvas(ctx, x, y, w, h) {
+            ctx.save();
+            if (customBgImageEl) {
+                // Draw uploaded exact image cover-fitted
+                const imgRatio = customBgImageEl.width / customBgImageEl.height;
+                const boxRatio = w / h;
+                let drawW = w, drawH = h, drawX = x, drawY = y;
+                if (imgRatio > boxRatio) {
+                    drawW = h * imgRatio;
+                    drawX = x - (drawW - w) / 2;
+                } else {
+                    drawH = w / imgRatio;
+                    drawY = y - (drawH - h) / 2;
+                }
+                ctx.drawImage(customBgImageEl, drawX, drawY, drawW, drawH);
+                ctx.restore();
+                return;
+            }
+
+            // Warm buttery cream backdrop
+            ctx.fillStyle = '#FDF2C5';
+            ctx.fillRect(x, y, w, h);
+
+            const unit = w / 480;
+            // 4 Corner Parol Wreath Arcs & Stars
+            const cOuter = 96 * unit, cInner = 70 * unit, starOff = 32 * unit, starR = 25 * unit;
+            const corners = [
+                [x, y, x + starOff, y + starOff],
+                [x + w, y, x + w - starOff, y + starOff],
+                [x, y + h, x + starOff, y + h - starOff],
+                [x + w, y + h, x + w - starOff, y + h - starOff]
+            ];
+            corners.forEach(([cx, cy, sx, sy]) => {
+                drawCanvasJaggedWreath(ctx, cx, cy, cInner, cOuter, 32, 10);
+                drawCanvasCircledCrimsonStar(ctx, sx, sy, starR);
+            });
+
+            // Top-center ClinkIT Parol Medallion
+            drawCanvasCenterParolMedallion(ctx, x + w / 2, y + 106 * unit, 76 * unit);
+
+            // Scattered crimson asterisk sparkles, gold stars & green rings
+            const drawAsterisk = (ax, ay) => {
+                ctx.save();
+                ctx.translate(x + ax * unit, y + ay * unit);
+                ctx.scale(unit, unit);
+                ctx.strokeStyle = '#D80B51';
+                ctx.lineWidth = 1.6;
+                ctx.lineCap = 'round';
+                [[-7, -3, 7, 3], [-5, 6, 5, -6], [-1, -7.5, 1, 7.5]].forEach(([x1, y1, x2, y2]) => {
+                    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+                });
+                ctx.fillStyle = '#D80B51';
+                [[-6, -7], [7, -4], [5, 7]].forEach(([dx, dy]) => {
+                    ctx.beginPath(); ctx.arc(dx, dy, 1.3, 0, Math.PI * 2); ctx.fill();
+                });
+                ctx.restore();
+            };
+
+            const drawMiniStar = (sx, sy, rot) => {
+                ctx.save();
+                ctx.translate(x + sx * unit, y + sy * unit);
+                ctx.rotate(rot);
+                ctx.scale(unit * 0.95, unit * 0.95);
+                ctx.beginPath();
+                for (let i = 0; i < 5; i++) {
+                    const a1 = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+                    const a2 = a1 + Math.PI / 5;
+                    const x1 = Math.cos(a1) * 8.5, y1 = Math.sin(a1) * 8.5;
+                    const x2 = Math.cos(a2) * 3.6, y2 = Math.sin(a2) * 3.6;
+                    if (i === 0) ctx.moveTo(x1, y1); else ctx.lineTo(x1, y1);
+                    ctx.lineTo(x2, y2);
+                }
+                ctx.closePath();
+                ctx.fillStyle = '#F6C23E';
+                ctx.fill();
+                ctx.restore();
+            };
+
+            const drawRing = (rx, ry) => {
+                ctx.beginPath();
+                ctx.arc(x + rx * unit, y + ry * unit, 3.8 * unit, 0, Math.PI * 2);
+                ctx.strokeStyle = '#158A43';
+                ctx.lineWidth = 1.4 * unit;
+                ctx.stroke();
+            };
+
+            drawMiniStar(105, 76, -0.25);
+            drawAsterisk(96, 158);
+            drawRing(36, 152);
+            drawRing(156, 42);
+
+            drawAsterisk(350, 62);
+            drawMiniStar(346, 144, 0.3);
+            drawAsterisk(402, 198);
+            drawRing(432, 140);
+
+            drawAsterisk(34, 424);
+            drawMiniStar(102, 476, -0.2);
+            drawRing(96, 548);
+            drawMiniStar(174, 574, 0.25);
+
+            drawAsterisk(382, 486);
+            drawMiniStar(440, 440, 0.18);
+            drawRing(340, 568);
+
+            ctx.restore();
+        }
+
+        function drawRoundedRectPath(ctx, x, y, w, h, r) {
+            const radius = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.arcTo(x + w, y, x + w, y + h, radius);
+            ctx.arcTo(x + w, y + h, x, y + h, radius);
+            ctx.arcTo(x, y + h, x, y, radius);
+            ctx.arcTo(x, y, x + w, y, radius);
             ctx.closePath();
         }
 
-        function drawSparkleGlint(ctx, cx, cy, outerR, colorHex = '#fffdf2') {
+        function drawSparkleGlint(ctx, cx, cy, r, colorHex = '#fae59e') {
             ctx.save();
-            const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, outerR * 1.4);
-            glow.addColorStop(0, 'rgba(255, 252, 230, 0.9)');
-            glow.addColorStop(0.4, 'rgba(245, 212, 120, 0.35)');
-            glow.addColorStop(1, 'rgba(245, 212, 120, 0)');
-            ctx.fillStyle = glow;
-            ctx.beginPath();
-            ctx.arc(cx, cy, outerR * 1.4, 0, Math.PI * 2);
-            ctx.fill();
-
             ctx.fillStyle = colorHex;
             ctx.beginPath();
-            const innerR = outerR * 0.22;
             for (let i = 0; i < 8; i++) {
-                const angle = (i * Math.PI) / 4;
-                const rad = i % 2 === 0 ? outerR : innerR;
-                const px = cx + Math.cos(angle) * rad;
-                const py = cy + Math.sin(angle) * rad;
+                const rad = i % 2 === 0 ? r : r * 0.28;
+                const a = (i * Math.PI) / 4;
+                const px = cx + Math.cos(a) * rad;
+                const py = cy + Math.sin(a) * rad;
                 if (i === 0) ctx.moveTo(px, py);
-                else ctx.quadraticCurveTo(cx, cy, px, py);
+                else ctx.lineTo(px, py);
             }
             ctx.closePath();
             ctx.fill();
@@ -1626,6 +2228,131 @@
             const pal = resolveOutlookPalette(styleOverride);
             const fontObj = FONT_MAP[state.font] || FONT_OPTIONS[0];
             const cardX = 14, cardY = 12, cardW = W - 28, cardH = H - 24, cardR = 24;
+
+            // SPECIAL BRANCH: 2026 OFFICIAL CLINKIT PAROL CREAM BACKGROUND
+            if (pal.isParol2026) {
+                ctx.save();
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
+                ctx.shadowBlur = 18;
+                ctx.shadowOffsetY = 7;
+                drawRoundedRectPath(ctx, cardX, cardY, cardW, cardH, cardR);
+                ctx.fillStyle = '#FDF2C5';
+                ctx.fill();
+                ctx.restore();
+
+                const inX = cardX + 2, inY = cardY + 2, inW = cardW - 4, inH = cardH - 4, inR = 22;
+                ctx.save();
+                drawRoundedRectPath(ctx, inX, inY, inW, inH, inR);
+                ctx.clip();
+
+                drawParol2026BackgroundOnCanvas(ctx, inX, inY, inW, inH);
+
+                // Subtle outer festive border
+                ctx.strokeStyle = 'rgba(21, 138, 67, 0.35)';
+                ctx.lineWidth = 2;
+                drawRoundedRectPath(ctx, inX + 1, inY + 1, inW - 2, inH - 2, inR);
+                ctx.stroke();
+
+                // Delivery pill badge below top Parol medallion
+                const pillW = 248, pillH = 28, pillX = (W - pillW) / 2, pillY = inY + 190;
+                drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 14);
+                ctx.fillStyle = 'rgba(216, 11, 81, 0.09)';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(216, 11, 81, 0.38)';
+                ctx.lineWidth = 1.1;
+                ctx.stroke();
+
+                ctx.fillStyle = '#C80E4B';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.font = '800 9.8px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
+                ctx.fillText('✨  SPECIAL HOLIDAY DELIVERY  ✨', W / 2, pillY + pillH / 2 + 0.5);
+
+                // Calligraphic Headline in Rich Parol Crimson
+                const headlineText = state.headline || 'Happy Holidays!';
+                let baseFontSpec = fontObj.canvasFont || 'italic 700 54px "Playfair Display", Georgia, serif';
+                ctx.font = baseFontSpec;
+                const measured = ctx.measureText(headlineText).width;
+                if (measured > 350) {
+                    const scale = 350 / measured;
+                    baseFontSpec = baseFontSpec.replace(/(\d+)px/, (_, sz) => `${Math.max(28, Math.floor(Number(sz) * scale))}px`);
+                    ctx.font = baseFontSpec;
+                }
+                ctx.fillStyle = '#C80E4B';
+                ctx.fillText(headlineText, W / 2, inY + 262);
+
+                // Recipient Sub-heading in Festive Evergreen
+                ctx.fillStyle = '#137A3B';
+                ctx.font = 'italic 700 22px "Cormorant Garamond", Georgia, serif';
+                ctx.fillText(`For ${recipientName || 'Friend'}`, W / 2, inY + 308);
+
+                // Crimson & Gold Divider
+                const divY = inY + 336;
+                ctx.strokeStyle = 'rgba(216, 11, 81, 0.32)';
+                ctx.lineWidth = 1.1;
+                ctx.beginPath();
+                ctx.moveTo(W / 2 - 95, divY); ctx.lineTo(W / 2 - 14, divY);
+                ctx.moveTo(W / 2 + 14, divY); ctx.lineTo(W / 2 + 95, divY);
+                ctx.stroke();
+                ctx.fillStyle = '#F5B82E';
+                ctx.font = '700 13px Georgia, serif';
+                ctx.fillText('✦', W / 2, divY + 0.5);
+
+                // Invitation Copy
+                const safeSender = senderName || 'Paul & Shanty';
+                ctx.fillStyle = '#33201B';
+                ctx.font = '600 13.8px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
+                wrapCanvasText(ctx, `${safeSender} sent you a sealed holiday greeting card with a festive surprise waiting inside.`, W / 2, inY + 368, 330, 20.5);
+
+                // Glossy Crimson & Gold Foil CTA Button
+                const btnW = 304, btnH = 52, btnX = (W - btnW) / 2, btnY = inY + 436, btnR = 26;
+                const btnFoil = ctx.createLinearGradient(btnX, btnY, btnX + btnW, btnY + btnH);
+                btnFoil.addColorStop(0, '#b58420');
+                btnFoil.addColorStop(0.5, '#fde047');
+                btnFoil.addColorStop(1, '#b58420');
+
+                ctx.save();
+                ctx.shadowColor = 'rgba(158, 6, 58, 0.32)';
+                ctx.shadowBlur = 14;
+                ctx.shadowOffsetY = 5;
+                drawRoundedRectPath(ctx, btnX, btnY, btnW, btnH, btnR);
+                ctx.fillStyle = btnFoil;
+                ctx.fill();
+                ctx.restore();
+
+                ctx.save();
+                drawRoundedRectPath(ctx, btnX + 2, btnY + 2, btnW - 4, btnH - 4, btnR - 2);
+                ctx.clip();
+                const btnBg = ctx.createLinearGradient(btnX, btnY, btnX, btnY + btnH);
+                btnBg.addColorStop(0, '#E11D5B');
+                btnBg.addColorStop(1, '#9E063A');
+                ctx.fillStyle = btnBg;
+                ctx.fillRect(btnX, btnY, btnW, btnH);
+
+                const btnSheen = ctx.createLinearGradient(btnX, btnY, btnX, btnY + btnH * 0.52);
+                btnSheen.addColorStop(0, 'rgba(255,255,255,0.28)');
+                btnSheen.addColorStop(1, 'rgba(255,255,255,0)');
+                ctx.fillStyle = btnSheen;
+                ctx.fillRect(btnX, btnY, btnW, btnH * 0.52);
+                ctx.restore();
+
+                drawSparkleGlint(ctx, btnX + 30, btnY + btnH / 2, 5.5, '#FEF08A');
+                ctx.fillStyle = '#FFFDF7';
+                ctx.font = '800 11px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
+                ctx.fillText('UNSEAL YOUR HOLIDAY ENVELOPE  →', W / 2 + 8, btnY + btnH / 2 + 0.5);
+
+                // Warm Sign-off centered cleanly between bottom corner wreaths
+                ctx.fillStyle = '#6E473B';
+                ctx.font = 'italic 600 14.5px "Cormorant Garamond", Georgia, serif';
+                ctx.fillText('With warmest wishes,', W / 2, inY + 522);
+
+                ctx.fillStyle = '#137A3B';
+                ctx.font = 'italic 700 21px "Cormorant Garamond", Georgia, serif';
+                ctx.fillText(safeSender, W / 2, inY + 548);
+
+                ctx.restore();
+                return canvas;
+            }
 
             // 1. Soft Ambient Drop Shadow
             ctx.save();
@@ -1871,7 +2598,7 @@
         function renderOutlookCardStyleSelector() {
             const container = $('outlook-card-style-selector');
             if (!container) return;
-            const activeId = state.outlookCardStyle || 'match_studio';
+            const activeId = state.outlookCardStyle || 'parol_2026_bg';
 
             container.innerHTML = OUTLOOK_EMAIL_STYLES.map(s => `
                 <button type="button" onclick="selectOutlookCardStyle('${s.id}')"
@@ -2148,56 +2875,71 @@
             }
             const canvas = $('export-canvas');
             const ctx = canvas.getContext('2d');
-            const theme = THEME_MAP[state.theme] || CARD_THEMES[2];
-            const accent = ACCENT_MAP[state.accent] || ACCENT_PALETTES[0];
+            const isParol2026 = state.layout === 'parol_2026';
+            const theme = THEME_MAP[state.theme] || CARD_THEMES[0];
+            const accent = ACCENT_MAP[state.accent] || ACCENT_PALETTES[4];
             const font = FONT_MAP[state.font] || FONT_OPTIONS[0];
-            const accentHex = theme.isLight ? accent.darkHex : accent.hex;
+            const accentHex = isParol2026 && state.theme === 'parol_cream_2026'
+                ? '#C80E4B'
+                : (theme.isLight ? accent.darkHex : accent.hex);
+            const senderHex = isParol2026 && state.theme === 'parol_cream_2026' ? '#137A3B' : accentHex;
 
-            const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-            grad.addColorStop(0, theme.canvasBg[0]);
-            grad.addColorStop(1, theme.canvasBg[1]);
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            if (isParol2026) {
+                drawParol2026BackgroundOnCanvas(ctx, 0, 0, canvas.width, canvas.height);
+            } else {
+                const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                grad.addColorStop(0, theme.canvasBg[0]);
+                grad.addColorStop(1, theme.canvasBg[1]);
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            ctx.strokeStyle = accentHex;
-            ctx.lineWidth = 6;
-            ctx.strokeRect(42, 42, canvas.width - 84, canvas.height - 84);
-            ctx.lineWidth = 2;
-            ctx.strokeRect(62, 62, canvas.width - 124, canvas.height - 124);
+                ctx.strokeStyle = accentHex;
+                ctx.lineWidth = 6;
+                ctx.strokeRect(42, 42, canvas.width - 84, canvas.height - 84);
+                ctx.lineWidth = 2;
+                ctx.strokeRect(62, 62, canvas.width - 124, canvas.height - 124);
+            }
+
+            ctx.textAlign = 'center';
+            if (!isParol2026) {
+                ctx.fillStyle = accentHex;
+                ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
+                const layoutBadge = state.layout === 'parol' ? '✦ RADIANT STARLIGHT EDITION ✦'
+                    : state.layout === 'postcard' ? '✉ SPECIAL HOLIDAY EXPRESS ✉'
+                    : state.layout === 'royal' ? '♛ ROYAL HOLIDAY EDITION ♛'
+                    : '❄ SEASON’S GREETINGS ❄';
+                ctx.fillText(layoutBadge, canvas.width / 2, 165);
+            }
+
+            const topOffset = isParol2026 ? 175 : 0;
+
+            ctx.fillStyle = senderHex;
+            ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText(`FOR ${(state.recipient || 'YOU').toUpperCase()}`, canvas.width / 2, 245 + topOffset);
 
             ctx.fillStyle = accentHex;
-            ctx.textAlign = 'center';
-            ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
-            const layoutBadge = state.layout === 'parol' ? '✦ RADIANT STARLIGHT EDITION ✦'
-                : state.layout === 'postcard' ? '✉ SPECIAL HOLIDAY EXPRESS ✉'
-                : state.layout === 'royal' ? '♛ ROYAL HOLIDAY EDITION ♛'
-                : '❄ SEASON’S GREETINGS ❄';
-            ctx.fillText(layoutBadge, canvas.width / 2, 165);
-
-            ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
-            ctx.fillText(`FOR ${(state.recipient || 'YOU').toUpperCase()}`, canvas.width / 2, 245);
-
             ctx.font = font.canvasFont;
-            ctx.fillText(state.headline || 'Happy Holidays!', canvas.width / 2, 360);
+            ctx.fillText(state.headline || 'Happy Holidays!', canvas.width / 2, 355 + topOffset);
 
             ctx.beginPath();
-            ctx.moveTo(canvas.width / 2 - 140, 415);
-            ctx.lineTo(canvas.width / 2 + 140, 415);
+            ctx.moveTo(canvas.width / 2 - 140, 405 + topOffset);
+            ctx.lineTo(canvas.width / 2 + 140, 405 + topOffset);
             ctx.strokeStyle = accentHex;
             ctx.lineWidth = 2;
             ctx.stroke();
 
             ctx.fillStyle = theme.canvasText;
-            ctx.font = '400 30px "Cormorant Garamond", Georgia, serif';
-            wrapCanvasText(ctx, state.message || '', canvas.width / 2, 495, 660, 46);
+            ctx.font = '500 30px "Cormorant Garamond", Georgia, serif';
+            wrapCanvasText(ctx, state.message || '', canvas.width / 2, 475 + topOffset, 640, 45);
 
-            ctx.fillStyle = accentHex;
-            ctx.font = 'italic 600 36px "Cormorant Garamond", Georgia, serif';
-            ctx.fillText(`Warmest wishes, ${state.sender || 'Paul & Shanty'}`, canvas.width / 2, 980);
+            ctx.fillStyle = senderHex;
+            ctx.font = 'italic 700 36px "Cormorant Garamond", Georgia, serif';
+            ctx.fillText(`Warmest wishes, ${state.sender || 'Paul & Shanty'}`, canvas.width / 2, 1005);
 
             if (state.hasGift) {
+                ctx.fillStyle = accentHex;
                 ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
-                ctx.fillText(`Includes a ${state.currency}${state.amount} Digital Gift Voucher`, canvas.width / 2, 1065);
+                ctx.fillText(`Includes a ${state.currency}${state.amount} Digital Gift Voucher`, canvas.width / 2, 1075);
             }
 
             const link = document.createElement('a');
